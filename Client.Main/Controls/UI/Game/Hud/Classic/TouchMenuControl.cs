@@ -77,7 +77,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             (1, 5), // Exit
         };
 
-        /// <summary>The Skill entry toggles the Skill Imprint screen. The bell has no action.</summary>
+        /// <summary>The Skill entry toggles the Skill Imprint screen.</summary>
         public SkillImprintControl ImprintPanel { get; set; }
 
         /// <summary>The Potions entry toggles the five-slot Potion Imprint screen.</summary>
@@ -109,8 +109,8 @@ namespace Client.Main.Controls.UI.Game.Hud
             AutoViewSize = false;
             _entries = new[]
             {
-                new MenuEntry("Forge", "Interface/DH/mi_menu_forge.OZP", null),
-                new MenuEntry("Guide", "Interface/DH/mi_menu_guide.OZP", null),
+                new MenuEntry("Forge", "Interface/DH/mi_menu_forge.OZP", OpenMoveWindow),
+                new MenuEntry("Guide", "Interface/DH/mi_menu_guide.OZP", OpenMuHelper),
                 new MenuEntry("Allocate", "Interface/DH/mi_menu_allocate.OZP", OpenMastery),
                 new MenuEntry("Friend", "Interface/DH/mi_menu_friend.OZP", OpenFriends),
                 // The Skill book opens the Skill Imprint screen.
@@ -134,6 +134,44 @@ namespace Client.Main.Controls.UI.Game.Hud
         {
             _open = false;
             UpdateBounds();
+        }
+
+        // "Forge" opens the warp list, which otherwise needs the M key.
+        private void OpenMoveWindow()
+        {
+            Close();
+            if (Scene is GameScene { MoveCommandWindow: { } window } && !NpcShopControl.Instance.Visible)
+                MuGame.ScheduleOnMainThread(window.ToggleVisibility);
+        }
+
+        // "Guide" opens the MU Helper window, which otherwise needs the Home key.
+        private void OpenMuHelper()
+        {
+            Close();
+            if (Scene is GameScene { MuHelper: { } helper })
+                MuGame.ScheduleOnMainThread(() => helper.Window.Toggle());
+        }
+
+        // The bell opens the character window, which otherwise needs the C key.
+        private void ToggleCharacterInfo()
+        {
+            if (Scene is not GameScene scene)
+                return;
+
+            foreach (var control in scene.Controls.GetSnapshotArray())
+            {
+                if (control is not Character.CharacterInfoWindowControl window)
+                    continue;
+
+                MuGame.ScheduleOnMainThread(() =>
+                {
+                    if (window.Visible)
+                        window.HideWindow();
+                    else
+                        window.ShowWindow();
+                });
+                return;
+            }
         }
 
         // "Skill" toggles the Skill Imprint screen.
@@ -329,10 +367,9 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             if (_notifRect.Contains(p))
             {
-                // Notification no longer opens a panel; it only closes the fold-out.
                 Scene?.SetMouseInputConsumed();
-                _open = false;
-                UpdateBounds();
+                Close();
+                ToggleCharacterInfo();
                 return;
             }
 
