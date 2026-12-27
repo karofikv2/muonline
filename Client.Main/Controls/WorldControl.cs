@@ -815,7 +815,7 @@ namespace Client.Main.Controls
             (_queuedForInitialization.Contains(obj) ||
              _initializationHiddenStates.ContainsKey(obj));
 
-        internal async Task PrepareInitialRenderResourcesAsync(string phaseName)
+        internal async Task PrepareInitialRenderResourcesAsync(string phaseName, Action<float> progress = null)
         {
             PrepareInitialVisibilitySnapshot();
             if (Terrain != null)
@@ -854,13 +854,23 @@ namespace Client.Main.Controls
                 preparedInSlice++;
                 preparedTotal++;
 
-                if (preparedInSlice < 4 &&
-                    Stopwatch.GetElapsedTime(sliceStarted).TotalMilliseconds < 2d)
+#if ANDROID
+                // Every placed model of the map is prepared here, behind the loading screen: a few per frame
+                // took long enough to look like a hang.
+                const int maxPerSlice = 64;
+                const double sliceMs = 10d;
+#else
+                const int maxPerSlice = 4;
+                const double sliceMs = 2d;
+#endif
+                if (preparedInSlice < maxPerSlice &&
+                    Stopwatch.GetElapsedTime(sliceStarted).TotalMilliseconds < sliceMs)
                 {
                     continue;
                 }
 
                 preparedInSlice = 0;
+                progress?.Invoke((i + 1) / (float)modelsToPrepare.Count);
                 await MuGame.YieldToNextFrameAsync(
                     $"{phaseName}.{preparedTotal}",
                     MainThreadDispatcher.WorkPriority.High);

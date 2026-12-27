@@ -236,7 +236,12 @@ namespace Client.Main.Scenes
                     MainThreadDispatcher.WorkPriority.Critical);
                 nextWorld.PrepareInitialVisibilitySnapshot();
                 await nextWorld.PrepareInitialRenderResourcesAsync(
-                    $"MapChange.{worldType.Name}.PrewarmModel");
+                    $"MapChange.{worldType.Name}.PrewarmModel",
+                    done =>
+                    {
+                        if (_loadingScreen != null)
+                            _loadingScreen.Progress = 0.45f + 0.25f * done;
+                    });
                 _scene.Hero.PrepareRenderResourcesForFirstFrame();
 
                 _loadingScreen.Progress = 0.7f;

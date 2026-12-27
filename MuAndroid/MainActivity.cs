@@ -23,11 +23,22 @@ namespace MuAndroid
         AlwaysRetainTaskState = true,
         LaunchMode = LaunchMode.SingleInstance,
         ScreenOrientation = ScreenOrientation.Landscape,
+        // Every change that is not listed here makes Android recreate the activity, which ends the running game:
+        // folding, unfolding and rotating a foldable also change the layout, the smallest width and the density.
         ConfigurationChanges =
             ConfigChanges.Orientation |
             ConfigChanges.Keyboard |
             ConfigChanges.KeyboardHidden |
-            ConfigChanges.ScreenSize)]
+            ConfigChanges.Navigation |
+            ConfigChanges.Touchscreen |
+            ConfigChanges.ScreenSize |
+            ConfigChanges.SmallestScreenSize |
+            ConfigChanges.ScreenLayout |
+            ConfigChanges.Density |
+            ConfigChanges.FontScale |
+            ConfigChanges.LayoutDirection |
+            ConfigChanges.Locale |
+            ConfigChanges.UiMode)]
     public class MainActivity : AndroidGameActivity
     {
         private Client.Main.MuGame _game;
@@ -376,6 +387,15 @@ namespace MuAndroid
                 Android.Util.Log.Error("MuAndroidCrash", $"Startup failed! Saved to: {path}\n{msg}");
                 throw;
             }
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+
+            // The game keeps its services in static fields, which are disposed with it. Android may keep the process
+            // and create the next activity in it, where the game cannot start again: end the process instead.
+            Process.KillProcess(Process.MyPid());
         }
 
         /// <summary>
