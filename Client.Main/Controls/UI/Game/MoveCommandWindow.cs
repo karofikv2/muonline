@@ -553,6 +553,38 @@ namespace Client.Main.Controls.UI.Game
             _currentScrollOffset = Math.Clamp(_currentScrollOffset + delta, 0, max);
         }
 
+        private const int DragThreshold = 8;
+        private bool _listPressed, _listDragged;
+        private int _dragStartY, _dragStartOffset;
+
+        /// <summary>Scrolls the list with a finger; returns true while (and when) the gesture is a drag, not a tap.</summary>
+        private bool UpdateListDrag(OrnatePointer pointer, Point position)
+        {
+            if (pointer.Pressed)
+            {
+                _listPressed = OrnateListRect.Contains(position);
+                _listDragged = false;
+                _dragStartY = position.Y;
+                _dragStartOffset = _currentScrollOffset;
+            }
+
+            if (!_listPressed)
+                return false;
+
+            int moved = position.Y - _dragStartY;
+            if (pointer.Down && (_listDragged || Math.Abs(moved) > DragThreshold))
+            {
+                _listDragged = true;
+                _currentScrollOffset = _dragStartOffset;
+                ScrollOrnate((int)MathF.Round(-moved / (float)ORNATE_ROW_HEIGHT));
+            }
+
+            bool dragged = _listDragged;
+            if (!pointer.Down)
+                _listPressed = _listDragged = false;
+            return dragged;
+        }
+
         private void UpdateOrnate(MouseState mouse, CharacterState playerState)
         {
             for (int i = 0; i < _currentlyDisplayableMaps.Count; i++)
@@ -576,6 +608,12 @@ namespace Client.Main.Controls.UI.Game
             }
 
             _ornateHoveredRow = -1;
+            if (UpdateListDrag(ornatePointer, pointer))
+            {
+                Scene?.SetMouseInputConsumed();
+                return;
+            }
+
             int visible = Math.Min(_maxVisibleItems, _currentlyDisplayableMaps.Count - _currentScrollOffset);
             for (int i = 0; i < visible; i++)
             {

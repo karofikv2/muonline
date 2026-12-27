@@ -115,7 +115,7 @@ namespace Client.Main.Objects.Player
         /// Must equal "Movement Speed Factor" in the global base attribute values of the server's game configuration:
         /// with another value the server and the client drift apart and the server pulls the character back.
         /// </summary>
-        private const float ServerMovementSpeedFactor = 2f;
+        private const float ServerMovementSpeedFactor = 1.5f;
         private const float BaseWalkSpeedUnits = 12f;
         private const float BaseRunSpeedUnits = 15f;
         private const float WingFastSpeedUnits = 16f;
@@ -2341,8 +2341,8 @@ namespace Client.Main.Objects.Player
             }
 
             MoveSpeed = Constants.MOVE_SPEED * (speedUnits / BaseWalkSpeedUnits) * ServerMovementSpeedFactor;
-            // Boosted movement is faster than any run: walking legs would slide over the ground.
-            return _runFrames >= RunActivationFrames || (ServerMovementSpeedFactor > 1f && isAboutToMove);
+            // Boosted movement outside of towns is as fast as a run: walking legs would slide over the ground.
+            return _runFrames >= RunActivationFrames || (ServerMovementSpeedFactor > 1f && isAboutToMove && !isInSafeZone);
         }
 
         private static bool IsTwoHandedWeaponKind(WeaponKind kind) =>

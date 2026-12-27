@@ -22,7 +22,10 @@ namespace Client.Main.Scenes
     /// </summary>
     internal sealed class GameSceneMuHelperController
     {
-        private const double TickMs = 150;
+        private const double TickMs = 60;
+        private const double SkillFailureMs = 4000; // without mana this long: basic attacks, when they are allowed
+        private const float ZenPickupRange = 3f; // zen is not worth leaving the monsters for
+        private const int ManaPotionThreshold = 30;
         private const double BuffConfirmMs = 3000;
         private const double IgnoreMs = 10000; // unreachable drops / targets and drops already requested
         private const float PickupDistance = 2f; // OpenMU accepts pick-ups up to 3 tiles away
@@ -30,6 +33,7 @@ namespace Client.Main.Scenes
         private const ushort HealSkillId = 26;
         private static readonly ushort[] DrainLifeSkillIds = { 214, 458 };
         private static readonly short[] HealingPotionIds = { 3, 2, 1, 0 }; // large, medium, small healing potion, apple
+        private static readonly short[] ManaPotionIds = { 6, 5, 4 }; // large, medium, small mana potion
         private static readonly ScopeObjectType[] DropTypes = { ScopeObjectType.Item, ScopeObjectType.Money };
 
         // Buff skill -> magic effect, so "recast when expired" can see the effect is gone.
@@ -51,6 +55,7 @@ namespace Client.Main.Scenes
         private double _nextTickMs, _nextPotionMs, _awaySinceMs;
         private ushort _targetId;
         private int _comboStep;
+        private double _castFailingSinceMs = -1;
 
         public GameSceneMuHelperController(GameScene scene)
         {
@@ -137,7 +142,7 @@ namespace Client.Main.Scenes
             _origin = hero.Location;
             _targetId = 0;
             _comboStep = 0;
-            _awaySinceMs = -1;
+            _awaySinceMs = _castFailingSinceMs = -1;
             _nextTickMs = _nextPotionMs = 0;
             Array.Fill(_slotLastUse, double.MinValue);
             _ignoredIds.Clear();
@@ -180,11 +185,19 @@ namespace Client.Main.Scenes
 
         private void DrinkPotion(MuHelperConfig c, CharacterState state, double now)
         {
-            if (!c.UseHealPotion || now < _nextPotionMs || HpPercent(state) > c.PotionThreshold)
+            if (!c.UseHealPotion || now < _nextPotionMs)
                 return;
 
+            if (HpPercent(state) <= c.PotionThreshold)
+                DrinkFirst(HealingPotionIds, state, now);
+            else if (state.MaximumMana > 0 && state.CurrentMana * 100L / state.MaximumMana <= ManaPotionThreshold)
+                DrinkFirst(ManaPotionIds, state, now);
+        }
+
+        private void DrinkFirst(short[] potionIds, CharacterState state, double now)
+        {
             var items = state.GetInventoryItems();
-            foreach (short id in HealingPotionIds)
+            foreach (short id in potionIds)
             {
                 foreach (var (slot, data) in items)
                 {
@@ -306,7 +319,8 @@ namespace Client.Main.Scenes
                     if (IsIgnored(drop.Id, now))
                         continue;
                     float distance = Vector2.Distance(hero.Location, new Vector2(drop.PositionX, drop.PositionY));
-                    if (distance > range || distance >= bestDistance || !ShouldPickUp(c, drop))
+                    if (distance > (drop is MoneyScopeObject ? Math.Min(range, ZenPickupRange) : range) ||
+                        distance >= bestDistance || !ShouldPickUp(c, drop))
                         continue;
                     best = drop;
                     bestDistance = distance;
@@ -394,7 +408,10 @@ namespace Client.Main.Scenes
 
         private void Attack(MuHelperConfig c, HeroObject hero, WalkableWorldControl world, CharacterState state, int range, double now)
         {
-            var target = FindTarget(world, hero, range, now);
+            float reach = FindSkill(state, c.BasicSkillId) is { } basicSkill ? SkillDatabase.GetSkillRange(basicSkill.SkillId) : 0;
+            if (reach <= 0)
+                reach = hero.GetAttackRangeTiles();
+            var target = FindTarget(world, hero, range, now, reach);
             if (target == null)
             {
                 if (Vector2.Distance(hero.Location, _origin) > AtOrigin)
@@ -423,19 +440,24 @@ namespace Client.Main.Scenes
                 if (!InSkillRange(hero, target, skill.SkillId))
                 {
                     if (!TargetStuck(hero, target, now))
-                        hero.MoveTo(target.Location);
+                        hero.MoveTo(GetCastPosition(world, hero, target, SkillDatabase.GetSkillRange(skill.SkillId)));
                     return;
                 }
 
                 if (Skills.CastSkillFromHotbar(skill, target))
                 {
                     _targetApproach.Reset();
+                    _castFailingSinceMs = -1;
                     if (slot >= 0) _slotLastUse[slot] = now;
                     if (combo) _comboStep++;
                     return;
                 }
 
-                if (!c.FallbackBasicAttack)
+                // A cooldown or a mana potion on its way is over in a moment: running after monsters to hit them
+                // by hand is only for a skill which stays unusable.
+                if (_castFailingSinceMs < 0)
+                    _castFailingSinceMs = now;
+                if (!c.FallbackBasicAttack || now - _castFailingSinceMs < SkillFailureMs)
                     return;
             }
 
@@ -451,6 +473,28 @@ namespace Client.Main.Scenes
             }
 
             hero.Attack(target);
+        }
+
+        /// <summary>
+        /// Where to stand to reach the target: the start position when it is close enough, which keeps the hero in the
+        /// middle of the monsters, else the nearest tile in range on the way to the target.
+        /// </summary>
+        private Vector2 GetCastPosition(WorldControl world, HeroObject hero, MonsterObject target, float skillRange)
+        {
+            if (Vector2.Distance(hero.Location, _origin) > AtOrigin && Vector2.Distance(_origin, target.Location) <= skillRange - 1f)
+                return _origin;
+
+            Vector2 offset = hero.Location - target.Location;
+            float distance = offset.Length();
+            for (float stay = skillRange - 1f; stay >= 1f && distance > 0f; stay -= 1f)
+            {
+                Vector2 tile = target.Location + offset * (stay / distance);
+                tile = new Vector2(MathF.Round(tile.X), MathF.Round(tile.Y));
+                if (stay < distance && world.IsWalkable(tile))
+                    return tile;
+            }
+
+            return target.Location;
         }
 
         /// <summary>True (and the target is skipped for a while) when walking to it made no progress.</summary>
@@ -511,10 +555,14 @@ namespace Client.Main.Scenes
             return count;
         }
 
-        /// <summary>Keeps the current target while it is alive and inside the hunting area, else takes the nearest monster.</summary>
-        private MonsterObject FindTarget(WalkableWorldControl world, HeroObject hero, int range, double now)
+        /// <summary>
+        /// Keeps the current target while it is alive, inside the hunting area and within <paramref name="reach"/>, else
+        /// takes the nearest monster.
+        /// </summary>
+        private MonsterObject FindTarget(WalkableWorldControl world, HeroObject hero, int range, double now, float reach = float.MaxValue)
         {
-            if (_targetId != 0 && world.TryGetWalkerById(_targetId, out var walker) && walker is MonsterObject current && IsHuntable(current, world, range))
+            if (_targetId != 0 && world.TryGetWalkerById(_targetId, out var walker) && walker is MonsterObject current && IsHuntable(current, world, range) &&
+                Vector2.Distance(hero.Location, current.Location) <= reach)
                 return current;
 
             MonsterObject best = null;
