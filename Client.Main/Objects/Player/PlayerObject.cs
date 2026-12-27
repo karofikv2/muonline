@@ -3578,6 +3578,7 @@ namespace Client.Main.Objects.Player
             if (npc == null)
                 return;
 
+            LocalMoveRequestCount++;
             _movementIntent = true;
             OnPlayerMoved();
 

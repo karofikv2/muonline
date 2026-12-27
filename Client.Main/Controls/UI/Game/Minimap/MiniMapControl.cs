@@ -65,6 +65,8 @@ namespace Client.Main.Controls.UI.Game
         private const float MaxZoom = 1800f;
         private const float ZoomStep = 200f;
         private const float MarkerHoverRadius = 10f;
+        private const float MarkerTapRadius = 13f;
+        private const int ButtonSize = 42;
 
         private static readonly byte[] BuxCode = { 0xFC, 0xCF, 0xAB };
         private static readonly Color PortalMarkerColor = new(190, 120, 255);
@@ -131,7 +133,7 @@ namespace Client.Main.Controls.UI.Game
             AutoViewSize = false;
             ControlSize = new Point(WindowWidth, WindowHeight);
             ViewSize = ControlSize;
-            Interactive = false;
+            Interactive = true; // a tap on the map walks there
             Visible = false;
         }
 
@@ -569,6 +571,14 @@ namespace Client.Main.Controls.UI.Game
             }
         }
 
+        public void Toggle()
+        {
+            if (Visible)
+                Hide();
+            else
+                Show();
+        }
+
         public void Show()
         {
             if (Visible)
@@ -623,6 +633,15 @@ namespace Client.Main.Controls.UI.Game
                 _nextMapRefresh = 0;
             }
 
+            if (MuGame.Instance.UiMouseState.LeftButton == ButtonState.Pressed &&
+                MuGame.Instance.PrevUiMouseState.LeftButton == ButtonState.Released &&
+                DisplayRectangle.Contains(mousePosition))
+            {
+                Scene?.SetMouseInputConsumed();
+                if (HandleTap(mousePosition, mapRectangle))
+                    return;
+            }
+
             // Refresh the off-screen surface outside the HUD batch. Hover stays
             // responsive on every frame, including after a zoom or layout change.
             double now = gameTime.TotalGameTime.TotalSeconds;
@@ -637,6 +656,134 @@ namespace Client.Main.Controls.UI.Game
             }
 
             UpdateTooltip(mousePosition, mapRectangle);
+        }
+
+        private Rectangle CloseButtonRect(Rectangle map) => ButtonRect(map.Right, map.Y + 2);
+        private Rectangle ZoomOutButtonRect(Rectangle map) => ButtonRect(map.Right, map.Bottom - (int)MathF.Round((ButtonSize + 2) * Scale));
+        private Rectangle ZoomInButtonRect(Rectangle map) => ButtonRect(map.Right, map.Bottom - (int)MathF.Round((ButtonSize * 2 + 10) * Scale));
+
+        private Rectangle ButtonRect(int right, int top)
+        {
+            int size = Math.Max(1, (int)MathF.Round(ButtonSize * Scale));
+            return new Rectangle(right - size, top, size, size);
+        }
+
+        /// <summary>Handles a tap inside the window; returns true when it closed the map.</summary>
+        private bool HandleTap(Point position, Rectangle map)
+        {
+            if (CloseButtonRect(map).Contains(position))
+            {
+                Hide();
+                return true;
+            }
+
+            int zoomDirection = ZoomInButtonRect(map).Contains(position) ? 1 : ZoomOutButtonRect(map).Contains(position) ? -1 : 0;
+            if (zoomDirection != 0)
+            {
+                _zoom = MathHelper.Clamp(_zoom + zoomDirection * ZoomStep, MinZoom, MaxZoom);
+                _nextMapRefresh = 0;
+                return false;
+            }
+
+            // A finger is wider than a marker: a tap next to one means the marker (portal, NPC).
+            Vector2 point = position.ToVector2();
+            float closest = MarkerTapRadius * Scale * MarkerTapRadius * Scale;
+            foreach (var marker in _hoverTargets)
+            {
+                float distance = Vector2.DistanceSquared(position.ToVector2(), marker.Position);
+                if (distance < closest)
+                {
+                    closest = distance;
+                    point = marker.Position;
+                }
+            }
+
+            if (TryGetTileAt(point, map, out Vector2 tile))
+                _gameScene.AutoWalk?.WalkTo(tile);
+            return false;
+        }
+
+        /// <summary>Inverse of <see cref="TryGetLocalMapPosition"/>: the map tile under a screen position.</summary>
+        private bool TryGetTileAt(Vector2 position, Rectangle map, out Vector2 tile)
+        {
+            tile = default;
+            if (_terrainMapTexture == null || !TryGetPlayer(out PlayerObject player))
+                return false;
+
+            Rectangle source = GetMapSourceRectangle(player);
+            Vector2 drawScale = new(
+                MapSize * MapCoverageScale / source.Width,
+                MapSize * MapCoverageScale / source.Height);
+            Vector2 center = new(MapSize / 2f, MapSize / 2f);
+            Vector2 local = new(
+                (position.X - map.X) / map.Width * MapSize,
+                (position.Y - map.Y) / map.Height * MapSize);
+            float radius = MapSize * 0.48f;
+            if (Vector2.DistanceSquared(local, center) > radius * radius)
+                return false;
+
+            Vector2 relative = Vector2.Transform(local - center, Matrix.CreateRotationZ(-MapRotation)) / drawScale;
+            // The terrain texture is transposed: its X axis is the tile's Y.
+            tile = new Vector2(
+                MathF.Round(relative.Y + source.Y + source.Height * 0.5f - TerrainTexturePadding),
+                MathF.Round(relative.X + source.X + source.Width * 0.5f - TerrainTexturePadding));
+            return tile.X >= 0 && tile.Y >= 0 && tile.X < TerrainSize && tile.Y < TerrainSize;
+        }
+
+        private void DrawWalkRoute(SpriteBatch spriteBatch, Rectangle source, Vector2 drawScale, Vector2 center)
+        {
+            Texture2D pixel = GraphicsManager.Instance.Pixel;
+            if (pixel == null || _gameScene.AutoWalk is not { Target: { } target } walk)
+                return;
+
+            if (walk.Route is { } route)
+            {
+                for (int i = walk.Progress + 2; i < route.Count - 2; i += 3)
+                {
+                    if (TryGetLocalMapPosition(route[i], source, drawScale, center, out Vector2 dot))
+                        spriteBatch.Draw(pixel, new Rectangle((int)dot.X - 1, (int)dot.Y - 1, 3, 3), OverlayTheme.Hero * 0.85f);
+                }
+            }
+
+            if (!TryGetLocalMapPosition(target, source, drawScale, center, out Vector2 position))
+                return;
+
+            // Destination: a cross in the hero colour.
+            Vector2 a = new(6f, 6f), b = new(6f, -6f);
+            DrawLine(spriteBatch, pixel, position - a, position + a, Color.Black * 0.9f, 5f);
+            DrawLine(spriteBatch, pixel, position - b, position + b, Color.Black * 0.9f, 5f);
+            DrawLine(spriteBatch, pixel, position - a, position + a, OverlayTheme.Hero, 2f);
+            DrawLine(spriteBatch, pixel, position - b, position + b, OverlayTheme.Hero, 2f);
+        }
+
+        private void DrawTouchControls(SpriteBatch spriteBatch)
+        {
+            Rectangle map = GetMapScreenRectangle();
+            DrawTouchButton(spriteBatch, CloseButtonRect(map), "X");
+            DrawTouchButton(spriteBatch, ZoomInButtonRect(map), "+");
+            DrawTouchButton(spriteBatch, ZoomOutButtonRect(map), "-");
+
+            if (_font == null)
+                return;
+
+            string hint = _gameScene.AutoWalk?.Target is { } target
+                ? $"Đang đi tới X:{(int)target.X}  Y:{(int)target.Y}"
+                : "Chạm vào bản đồ để đi tới";
+            const float scale = 0.42f;
+            Vector2 size = _font.MeasureString(hint) * scale;
+            DrawTextWithShadow(spriteBatch, hint, new Vector2(map.Center.X - size.X * 0.5f, map.Bottom - size.Y - 2f * Scale), OverlayTheme.Hero, scale);
+        }
+
+        private void DrawTouchButton(SpriteBatch spriteBatch, Rectangle rectangle, string label)
+        {
+            Texture2D pixel = GraphicsManager.Instance.Pixel;
+            if (pixel == null)
+                return;
+
+            spriteBatch.Draw(pixel, rectangle, OverlayTheme.Hero * (0.55f * Alpha));
+            rectangle.Inflate(-1, -1);
+            spriteBatch.Draw(pixel, rectangle, OverlayTheme.Dark * (0.92f * Alpha));
+            DrawCenteredText(spriteBatch, label, rectangle, OverlayTheme.Hero, 0.62f);
         }
 
         private void UpdateTooltip(Point mousePosition, Rectangle mapRectangle)
@@ -688,6 +835,7 @@ namespace Client.Main.Controls.UI.Game
             {
                 DrawMapSurface(spriteBatch);
                 DrawOverlayCaption(spriteBatch);
+                DrawTouchControls(spriteBatch);
                 DrawTooltip(spriteBatch);
             }
             finally
@@ -829,6 +977,7 @@ namespace Client.Main.Controls.UI.Game
                         DrawStaticMarkers(spriteBatch, source, drawScale, center);
                         DrawWorldMarkers(spriteBatch, player, source, drawScale, center);
                         DrawCastleSiegeMarkers(spriteBatch, source, drawScale, center);
+                        DrawWalkRoute(spriteBatch, source, drawScale, center);
                         TryGetLocalMapPosition(GetPlayerTilePosition(player), source, drawScale, center, out Vector2 playerMapPosition);
                         playerMapPosition.X = MathHelper.Clamp(playerMapPosition.X, 8f, MapSize - 8f);
                         playerMapPosition.Y = MathHelper.Clamp(playerMapPosition.Y, 8f, MapSize - 8f);
@@ -866,7 +1015,7 @@ namespace Client.Main.Controls.UI.Game
                 return;
             }
 
-            DrawCenteredText(spriteBatch, "Map unavailable", destination, OverlayTheme.Caption * 0.55f, 0.35f);
+            DrawCenteredText(spriteBatch, "Không có bản đồ", destination, OverlayTheme.Caption * 0.55f, 0.35f);
         }
 
         private void DrawIsometricMapLayer(

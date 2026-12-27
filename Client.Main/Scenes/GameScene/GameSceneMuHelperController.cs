@@ -85,7 +85,7 @@ namespace Client.Main.Scenes
             if (!MuHelperState.IsRunning)
             {
                 if (_active)
-                    Finish("MU Helper stopped.");
+                    Finish("Đã tắt tự đánh.");
                 return;
             }
 
@@ -104,11 +104,11 @@ namespace Client.Main.Scenes
             double now = gameTime.TotalGameTime.TotalMilliseconds;
             if (!_active)
                 Begin(hero, world);
-            if (hero.IsDead) { Stop("MU Helper stopped: character died."); return; }
-            if (!ReferenceEquals(world, _world)) { Stop("MU Helper stopped: map changed."); return; }
+            if (hero.IsDead) { Stop("Tự đánh dừng: nhân vật đã chết."); return; }
+            if (!ReferenceEquals(world, _world)) { Stop("Tự đánh dừng: đã đổi map."); return; }
             if (world.Terrain.RequestTerrainFlag((int)hero.Location.X, (int)hero.Location.Y).HasFlag(TWFlags.SafeZone))
             {
-                Stop("MU Helper stopped: entered a safe zone.");
+                Stop("Tự đánh dừng: đang ở vùng an toàn.");
                 return;
             }
             if (now < _nextTickMs) return;
@@ -145,7 +145,7 @@ namespace Client.Main.Scenes
             _targetApproach.Reset();
             _buffCasts.Clear();
             _hud.Visible = true;
-            Chat("MU Helper started.");
+            Chat("Đã bật tự đánh.");
         }
 
         private void Stop(string message)
@@ -168,7 +168,7 @@ namespace Client.Main.Scenes
         private void UpdateHud()
         {
             var elapsed = DateTime.UtcNow - MuHelperState.StartedAtUtc;
-            string text = $"MU HELPER  {(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}  -  {MuHelperState.TotalZenCost:N0} zen";
+            string text = $"TỰ ĐÁNH  {(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}  -  {MuHelperState.TotalZenCost:N0} zen";
             if (_hud.Text != text)
                 _hud.Text = text;
         }

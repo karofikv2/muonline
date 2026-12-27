@@ -9,6 +9,7 @@ using Client.Main.Helpers;
 using Client.Main.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace Client.Main.Controls.UI.Game.Map
 {
@@ -40,7 +41,7 @@ namespace Client.Main.Controls.UI.Game.Map
             _characterState = characterState;
 
             AutoViewSize = false;
-            Interactive = false;
+            Interactive = true;
             BackgroundColor = Color.Transparent;
             BorderColor = Color.Transparent;
             BorderThickness = 0;
@@ -48,6 +49,9 @@ namespace Client.Main.Controls.UI.Game.Map
             RefreshLayout();
             RefreshData();
         }
+
+        /// <summary>Runs when the bar is tapped (opens the map, which otherwise needs the Tab key).</summary>
+        public Action? Tapped { get; init; }
 
         public Point GetBuffAnchor(int gap)
         {
@@ -73,6 +77,16 @@ namespace Client.Main.Controls.UI.Game.Map
             base.Update(gameTime);
             RefreshLayout();
             RefreshData();
+
+            var mouse = MuGame.Instance.UiMouseState;
+            if (Visible && Tapped != null &&
+                mouse.LeftButton == ButtonState.Pressed &&
+                MuGame.Instance.PrevUiMouseState.LeftButton == ButtonState.Released &&
+                DisplayRectangle.Contains(mouse.Position))
+            {
+                Scene?.SetMouseInputConsumed();
+                MuGame.ScheduleOnMainThread(Tapped);
+            }
         }
 
         public override void Draw(GameTime gameTime)
@@ -188,7 +202,8 @@ namespace Client.Main.Controls.UI.Game.Map
 
             int separatorGap = ScaleValue(6, wScale);
             int mapMaxWidth = Math.Max(1, (int)(coordsX - rect.X - padX - separatorGap));
-            string clippedMap = ClipTextWithEllipsis(_font, _mapName, _mapScale, mapMaxWidth);
+            // The arrow marks the bar as a button: it opens the map.
+            string clippedMap = ClipTextWithEllipsis(_font, Tapped != null ? _mapName + " \u25BC" : _mapName, _mapScale, mapMaxWidth);
 
             if (!string.IsNullOrEmpty(clippedMap))
             {

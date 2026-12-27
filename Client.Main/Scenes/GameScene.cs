@@ -74,6 +74,7 @@ namespace Client.Main.Scenes
         internal GensWindow GensInfo { get; private set; }
         internal CashShopWindow CashShopWindow { get; private set; }
         internal GameSceneMuHelperController MuHelper { get; private set; }
+        internal GameSceneAutoWalkController AutoWalk { get; private set; }
         internal LetterReadWindow LetterRead { get; private set; }
         internal LetterComposeWindow LetterCompose { get; private set; }
         internal MiniGameScoreWindow MiniGameScore { get; private set; }
@@ -392,6 +393,7 @@ namespace Client.Main.Scenes
 
             _characterInfoWindow = new CharacterInfoWindowControl { X = 20, Y = 50, Visible = false };
             Controls.Add(_characterInfoWindow);
+            AutoWalk = new GameSceneAutoWalkController(this);
             _miniMap = new MiniMapControl(this);
             Controls.Add(_miniMap);
             _partyPanel = new PartyPanelControl();
@@ -466,7 +468,7 @@ namespace Client.Main.Scenes
                 _duelController.IsDuelAttackTarget);
             ApplyUiThemeVisibility();
 
-            _currentLocationControl = new CurrentLocationControl(characterState);
+            _currentLocationControl = new CurrentLocationControl(characterState) { Tapped = _miniMap.Toggle };
             Controls.Add(_currentLocationControl);
             _activeBuffsPanel = new ActiveBuffsPanel(characterState, _currentLocationControl);
             Controls.Add(_activeBuffsPanel);
@@ -935,6 +937,7 @@ namespace Client.Main.Scenes
             long skillUpdateStarted = UpdatePassProfiler.Start();
             _skillController?.Update();
             MuHelper?.Update(gameTime);
+            AutoWalk?.Update();
             UpdatePassProfiler.AddGameSkillUpdate(skillUpdateStarted);
 
             long attackInputStarted = UpdatePassProfiler.Start();

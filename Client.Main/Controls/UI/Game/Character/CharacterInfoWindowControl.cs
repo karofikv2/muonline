@@ -1169,7 +1169,7 @@ namespace Client.Main.Controls.UI.Game.Character
             if (_networkManager == null || !_networkManager.IsConnected || _networkManager.CurrentState < ClientConnectionState.InGame)
             {
                 _logger.LogWarning("Cannot increase stat: Not connected to game server or invalid state.");
-                MessageWindow.Show("Cannot add stat points: Not connected to server or not in game.");
+                MessageWindow.Show("Chưa cộng điểm được: mất kết nối máy chủ.");
                 return;
             }
 
@@ -1187,7 +1187,7 @@ namespace Client.Main.Controls.UI.Game.Character
                 !(_characterState.Class == CharacterClassNumber.DarkLord || _characterState.Class == CharacterClassNumber.LordEmperor))
             {
                 _logger.LogInformation("Cannot add Leadership points for non-Dark Lord character.");
-                MessageWindow.Show("Only Dark Lords can add Leadership points.");
+                MessageWindow.Show("Chỉ Dark Lord cộng được điểm Thống lĩnh.");
                 return;
             }
 
@@ -1200,7 +1200,7 @@ namespace Client.Main.Controls.UI.Game.Character
             else
             {
                 _logger.LogError("CharacterService is null. Cannot send stat increase request.");
-                MessageWindow.Show("Internal error: Could not add points.");
+                MessageWindow.Show("Lỗi: chưa cộng điểm được.");
             }
         }
 

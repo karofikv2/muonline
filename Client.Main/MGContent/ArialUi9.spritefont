@@ -21,12 +21,20 @@
         <End>ſ</End>
       </CharacterRegion>
       <CharacterRegion>
+        <Start>&#x01A0;</Start>
+        <End>&#x01B0;</End>
+      </CharacterRegion>
+      <CharacterRegion>
         <Start>̀</Start>
         <End>ͯ</End>
       </CharacterRegion>
       <CharacterRegion>
         <Start>Ѐ</Start>
         <End>ԯ</End>
+      </CharacterRegion>
+      <CharacterRegion>
+        <Start>&#x1EA0;</Start>
+        <End>&#x1EF9;</End>
       </CharacterRegion>
       <CharacterRegion>
         <Start>–</Start>

@@ -24,7 +24,7 @@ namespace Client.Main.Controls.UI.Game.Character
         private const int BannerHeight = 24;
         private const int CardHeaderHeight = 24, DetailLineHeight = 16, CardGap = 6;
 
-        private static readonly string[] StatNames = { "Strength", "Agility", "Vitality", "Energy", "Command" };
+        private static readonly string[] StatNames = { "Sức mạnh", "Nhanh nhẹn", "Thể lực", "Năng lượng", "Thống lĩnh" };
         private static readonly Color AddedColor = new(130, 220, 130);
 
         private sealed class OrnateStatCard
@@ -54,11 +54,11 @@ namespace Client.Main.Controls.UI.Game.Character
         /// <summary>Rebuilds the Modern layout and its texts; called when the snapshot changes.</summary>
         private void BuildOrnate(CharacterInfoSnapshot s)
         {
-            _ornateName = string.IsNullOrEmpty(s.Name) ? "Character" : s.Name;
+            _ornateName = string.IsNullOrEmpty(s.Name) ? "Nhân vật" : s.Name;
             _ornateClass = CharacterClassDatabase.GetClassName(s.Class);
             _ornateEmblem = CharacterClasses.EmblemFor(s.Class);
-            _ornateLevel = s.MasterLevel > 0 ? $"Level {s.Level}   ·   Master {s.MasterLevel}" : $"Level {s.Level}";
-            _ornateResets = s.Resets is ushort resets ? $"Resets {resets}" : string.Empty;
+            _ornateLevel = s.MasterLevel > 0 ? $"Cấp {s.Level}   ·   Master {s.MasterLevel}" : $"Cấp {s.Level}";
+            _ornateResets = s.Resets is ushort resets ? $"Reset {resets}" : string.Empty;
 
             ulong previous = s.Level > 1 ? (ulong)((s.Level - 1 + 9) * (s.Level - 1) * (s.Level - 1) * 10) : 0;
             ulong inLevel = s.Experience >= previous ? s.Experience - previous : 0;
@@ -68,8 +68,8 @@ namespace Client.Main.Controls.UI.Game.Character
 
             ushort points = s.MasterLevel > 0 && s.LevelUpPoints == 0 ? s.MasterLevelUpPoints : s.LevelUpPoints;
             _ornatePoints = s.LevelUpPoints > 0
-                ? (s.LevelUpPoints == 1 ? "1 point to distribute" : $"{s.LevelUpPoints} points to distribute")
-                : points > 0 ? $"{points} master points" : string.Empty;
+                ? $"Còn {s.LevelUpPoints} điểm để cộng"
+                : points > 0 ? $"{points} điểm Master" : string.Empty;
 
             _ornateCards.Clear();
             int statCount = s.IsDarkLordFamily ? 5 : 4;
@@ -88,24 +88,24 @@ namespace Client.Main.Controls.UI.Game.Character
                     case 0:
                         if (s.HasPhysicalDamage)
                         {
-                            card.Details.Add(("Attack damage", $"{s.PhysicalMin} ~ {s.PhysicalMax}"));
-                            card.Details.Add(("Attack speed", "+" + s.AttackSpeed));
+                            card.Details.Add(("Sát thương", $"{s.PhysicalMin} ~ {s.PhysicalMax}"));
+                            card.Details.Add(("Tốc độ đánh", "+" + s.AttackSpeed));
                         }
                         break;
                     case 1:
-                        card.Details.Add(("Defense", "+" + s.Defense));
-                        card.Details.Add(("Attack rate", s.PvPAttackRate + "%"));
-                        card.Details.Add(("Defense rate", s.PvPDefenseRate + "%"));
+                        card.Details.Add(("Phòng thủ", "+" + s.Defense));
+                        card.Details.Add(("Tỉ lệ trúng PvP", s.PvPAttackRate + "%"));
+                        card.Details.Add(("Tỉ lệ né PvP", s.PvPDefenseRate + "%"));
                         break;
                     case 2:
-                        card.Details.Add(("Health", $"{s.CurrentHealth} / {s.MaxHealth}"));
-                        card.Details.Add(("Shield", $"{s.CurrentShield} / {s.MaxShield}"));
+                        card.Details.Add(("Máu (HP)", $"{s.CurrentHealth} / {s.MaxHealth}"));
+                        card.Details.Add(("Khiên (SD)", $"{s.CurrentShield} / {s.MaxShield}"));
                         break;
                     case 3:
                         if (s.HasMagicalDamage)
-                            card.Details.Add(("Wizardry damage", $"{s.MagicalMin} ~ {s.MagicalMax}"));
+                            card.Details.Add(("Sát thương phép", $"{s.MagicalMin} ~ {s.MagicalMax}"));
                         card.Details.Add(("Mana", $"{s.CurrentMana} / {s.MaxMana}"));
-                        card.Details.Add(("Ability (AG)", $"{s.CurrentAbility} / {s.MaxAbility}"));
+                        card.Details.Add(("Thể năng (AG)", $"{s.CurrentAbility} / {s.MaxAbility}"));
                         break;
                 }
 
@@ -119,13 +119,13 @@ namespace Client.Main.Controls.UI.Game.Character
             }
 
             _ornateCombat.Clear();
-            _ornateCombat.Add(("PvM attack success", s.PvMAttackRate + "%"));
-            _ornateCombat.Add(("PvM defense success", s.PvMDefenseRate + "%"));
+            _ornateCombat.Add(("Đánh trúng quái", s.PvMAttackRate + "%"));
+            _ornateCombat.Add(("Né đòn quái", s.PvMDefenseRate + "%"));
             if (s.Level > 9)
             {
-                _ornateCombat.Add(("Fruits used",
+                _ornateCombat.Add(("Trái cây đã dùng",
                     $"+{s.UsedFruitPoints}/{s.MaxFruitPoints}   -{s.UsedNegativeFruitPoints}/{s.MaxNegativeFruitPoints}"));
-                _ornateCombat.Add(("Fruit success",
+                _ornateCombat.Add(("Tỉ lệ trái cây",
                     $"+{GetFruitProbability(s.UsedFruitPoints, s.MaxFruitPoints)}%   -{GetFruitProbability(s.UsedNegativeFruitPoints, s.MaxNegativeFruitPoints)}%"));
             }
 
@@ -238,7 +238,7 @@ namespace Client.Main.Controls.UI.Game.Character
 
             Rectangle combat = OrnateAt(_ornateCombatLocal);
             Panel(sb, combat, alpha);
-            OrnateWidgets.SectionHeader(sb, new Rectangle(combat.X + 4, combat.Y, combat.Width - 8, 24), "Combat", alpha);
+            OrnateWidgets.SectionHeader(sb, new Rectangle(combat.X + 4, combat.Y, combat.Width - 8, 24), "Chiến đấu", alpha);
             // Two columns, filled row by row.
             int columnWidth = (combat.Width - 20 - 24) / 2;
             for (int i = 0; i < _ornateCombat.Count; i++)

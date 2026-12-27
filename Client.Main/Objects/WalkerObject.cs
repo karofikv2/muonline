@@ -410,6 +410,9 @@ namespace Client.Main.Objects
             if (IsMainWalker && MuGame.Network?.GetCharacterState()?.IsTeleporting == true)
                 return;
 
+            if (sendToServer)
+                LocalMoveRequestCount++;
+
             _movementIntent = true;
             UpdateFacingFromVector(targetLocation - Location);
 
@@ -1015,6 +1018,9 @@ namespace Client.Main.Objects
 
         protected bool _movementIntent;
         public bool MovementIntent => _movementIntent;
+
+        /// <summary>Moves requested on this client; position echoes of the server are not counted.</summary>
+        public uint LocalMoveRequestCount { get; protected set; }
 
         public override void Dispose()
         {

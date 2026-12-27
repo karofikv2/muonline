@@ -115,7 +115,7 @@ namespace Client.Main.Controls.UI.Game
 
             _titleLabel = new LabelControl
             {
-                Text = "Warp Command Window",
+                Text = "Chuyển map",
                 Align = ControlAlign.Top | ControlAlign.HorizontalCenter,
                 X = 0,
                 Y = PADDING_TITLE_TOP,
@@ -143,7 +143,7 @@ namespace Client.Main.Controls.UI.Game
 
             _closeButton = new ButtonControl
             {
-                Text = "Close",
+                Text = "Đóng",
                 X = (ControlSize.X - 60) / 2,
                 Y = ControlSize.Y - PADDING_BOTTOM - (ITEM_HEIGHT + 2), // Na samym dole
                 ViewSize = new Point(60, ITEM_HEIGHT + 2),
@@ -621,7 +621,7 @@ namespace Client.Main.Controls.UI.Game
             int zenRight = header.Right;
             int levelRight = zenRight - ORNATE_ZEN_COLUMN;
             OrnateDraw.TextLeft(sb, "MAP", header, 11f, OrnateStyle.GoldDim, alpha, bold: true);
-            OrnateDraw.TextRight(sb, "LEVEL", new Rectangle(header.X, header.Y, levelRight - header.X, header.Height), 11f, OrnateStyle.GoldDim, alpha, bold: true);
+            OrnateDraw.TextRight(sb, "CẤP", new Rectangle(header.X, header.Y, levelRight - header.X, header.Height), 11f, OrnateStyle.GoldDim, alpha, bold: true);
             OrnateDraw.TextRight(sb, "ZEN", header, 11f, OrnateStyle.GoldDim, alpha, bold: true);
 
             Rectangle list = OrnateListRect;
@@ -665,7 +665,7 @@ namespace Client.Main.Controls.UI.Game
             OrnateItemUi.ZenField(sb, zenField, state?.InventoryZen ?? 0, alpha, "Zen");
 
             OrnateWidgets.CloseButton(sb, OrnateCloseRect, _ornateCloseHovered, alpha);
-            OrnateDraw.TitlePlaque(sb, "Warp", frame.Center.X, frame.Y + 2, 40, alpha);
+            OrnateDraw.TitlePlaque(sb, "Chuyển map", frame.Center.X, frame.Y + 2, 40, alpha);
         }
 
         private static string FormatMapName(MoveCommandInfo map) =>
