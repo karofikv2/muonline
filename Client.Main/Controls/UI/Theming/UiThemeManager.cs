@@ -191,6 +191,12 @@ public static class UiThemeManager
 
     public static UiThemeDefinition Current => _current;
     public static UiThemeId CurrentId => _current.Id;
+
+    /// <summary>
+    /// Whether the character, inventory, shop, vault and warp windows use their Classic layout.
+    /// That layout is incomplete, so these windows keep the Modern one next to the Classic HUD.
+    /// </summary>
+    public static bool UseClassicWindows => false;
     public static IReadOnlyList<UiThemeDefinition> AvailableThemes { get; } = new[] { _modern, _classic };
 
     public static void ConfigurePersistence(Action<UiThemeId> persist)

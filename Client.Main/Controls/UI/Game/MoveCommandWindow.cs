@@ -55,7 +55,7 @@ namespace Client.Main.Controls.UI.Game
         private const int ORNATE_LEVEL_COLUMN = 64;
         private const int ORNATE_ZEN_COLUMN = 84;
 
-        private static bool IsModern => UiThemeManager.CurrentId == UiThemeId.Modern;
+        private static bool IsModern => !UiThemeManager.UseClassicWindows;
         private bool? _appliedModern;
         private bool _ornateCloseHovered;
         private int _ornateHoveredRow = -1;

@@ -35,7 +35,7 @@ namespace Client.Main.Controls.UI.Game
         // WINDOW DIMENSIONS
         // ═══════════════════════════════════════════════════════════════
         private const int SHOP_COLUMNS = 8;
-        private static bool IsSeason6 => UiThemeManager.CurrentId == UiThemeId.Season6;
+        private static bool IsSeason6 => UiThemeManager.UseClassicWindows;
         private static int SHOP_ROWS => IsSeason6 ? NpcShopLayout.GridRows : 15;
         private const int SHOP_SQUARE_WIDTH = 32;
         private const int SHOP_SQUARE_HEIGHT = 32;

@@ -21,14 +21,14 @@ namespace Client.Main.Controls.UI.Game.Character
 {
     public partial class CharacterInfoWindowControl : UIControl, IUiTexturePreloadable
     {
-        private static int WINDOW_WIDTH => UiThemeManager.CurrentId == UiThemeId.Season6
+        private static int WINDOW_WIDTH => IsSeason6
             ? UiThemeManager.Current.Metrics.CharacterWindowSize.X : OrnateWidth;
-        private static int WINDOW_HEIGHT => UiThemeManager.CurrentId == UiThemeId.Season6
+        private static int WINDOW_HEIGHT => IsSeason6
             ? UiThemeManager.Current.Metrics.CharacterWindowSize.Y : 520;
         private const int STAT_BOX_WIDTH = 170;
         private const int BTN_STAT_COUNT = 5;
 
-        private static bool IsSeason6 => UiThemeManager.CurrentId == UiThemeId.Season6;
+        private static bool IsSeason6 => UiThemeManager.UseClassicWindows;
 
         private static readonly float[] s_classicStatRowY =
         {

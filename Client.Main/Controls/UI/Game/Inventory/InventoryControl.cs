@@ -50,7 +50,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
         // ═══════════════════════════════════════════════════════════════
         // WINDOW DIMENSIONS - REDESIGNED
         // ═══════════════════════════════════════════════════════════════
-        private static bool IsSeason6 => UiThemeManager.CurrentId == UiThemeId.Season6;
+        private static bool IsSeason6 => UiThemeManager.UseClassicWindows;
         private static int WINDOW_WIDTH => IsSeason6 ? Hud.InventoryLayout.PanelW : 396;
         private static int WINDOW_HEIGHT => IsSeason6 ? Hud.InventoryLayout.PanelH : 700;
 

@@ -33,7 +33,7 @@ namespace Client.Main.Controls.UI.Game
         // ═══════════════════════════════════════════════════════════════
         public const int Columns = 8;
         public const int Rows = 15;
-        private static bool IsSeason6 => UiThemeManager.CurrentId == UiThemeId.Season6;
+        private static bool IsSeason6 => UiThemeManager.UseClassicWindows;
         private static int VisibleRows => IsSeason6 ? VaultLayout.GridRows : Rows;
         private static int Season6PageCount => (Rows + VaultLayout.GridRows - 1) / VaultLayout.GridRows;
         private const int VAULT_SQUARE_WIDTH = 32;
