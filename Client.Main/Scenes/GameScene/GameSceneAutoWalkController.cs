@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using Client.Main.Controllers;
 using Client.Main.Controls;
 using Client.Main.Core.Client;
@@ -14,27 +15,43 @@ namespace Client.Main.Scenes
     /// <summary>
     /// Walks the hero to a tile picked on the map window. The server accepts at most 15 steps per walk request, so
     /// the route is searched once and then walked in shorter legs. Any other movement or attack of the hero ends it.
+    /// <para>
+    /// The client data (Season 20) and the server (Season 6) disagree about some tiles. The server answers a walk
+    /// request with the tile it really walks to, which is short of the requested one when a step is blocked there:
+    /// such a tile is remembered and the route is searched again around it.
+    /// </para>
     /// </summary>
     internal sealed class GameSceneAutoWalkController
     {
+        private const int Size = Constants.TERRAIN_SIZE;
         private const int LegSteps = 12;             // below the 15 steps of a walk request
         private const int NextLegDistance = 2;       // tiles before the end of a leg at which the next one is sent
-        private const int LostRouteDistance = 5;     // farther than this from the route: search again
         private const int MaxTargetCorrection = 15;  // tiles between the picked and the nearest reachable tile
-        private const long MinRequestIntervalMs = 250;
+        private const int MaxRejects = 8;            // position corrections by the server before giving up
+        private const int MaxSearches = 80;
+        private const long AnswerTimeoutMs = 900;
         private const long StalledMs = 700;
-        private const long GiveUpMs = 6000;
+        private const long RejectPauseMs = 350;
         private const long HelperStopTimeoutMs = 3000;
 
+        // Tiles the server refused, by world: they stay valid for the whole session.
+        private static readonly Dictionary<int, HashSet<int>> ServerBlockedTiles = new();
+
         private readonly GameScene _scene;
+        private readonly HashSet<int> _avoidedTiles = new(); // for the current walk only
         private WalkableWorldControl _world;
         private CancellationTokenSource _search;
         private List<Vector2> _route;
+        private List<Vector2> _leg;
+        private Vector2 _legStart;
+        private Vector2 _wanted;
         private int _progress;
         private int _legEnd;
         private bool _walking;
+        private bool _awaitingAnswer;
+        private int _rejects, _searches, _stalls;
         private uint _expectedMoveCount;
-        private long _lastRequestMs, _lastProgressMs, _helperDeadlineMs;
+        private long _lastRequestMs, _pauseUntilMs, _helperDeadlineMs;
 
         public GameSceneAutoWalkController(GameScene scene) => _scene = scene;
 
@@ -53,7 +70,11 @@ namespace Client.Main.Scenes
 
             Cancel();
             _world = world;
+            _wanted = tile;
             Target = tile;
+            _avoidedTiles.Clear();
+            _rejects = _searches = _stalls = 0;
+            _pauseUntilMs = 0;
             _helperDeadlineMs = 0;
             if (MuHelperState.IsRunning)
             {
@@ -62,7 +83,7 @@ namespace Client.Main.Scenes
                 _ = MuGame.Network?.GetCharacterService()?.SendMuHelperStatusChangeAsync(true);
             }
 
-            StartSearch(hero, tile);
+            StartSearch(hero);
         }
 
         public void Cancel()
@@ -70,8 +91,10 @@ namespace Client.Main.Scenes
             _search?.Cancel();
             _search = null;
             _route = null;
+            _leg = null;
             Target = null;
             _walking = false;
+            _awaitingAnswer = false;
         }
 
         public void Update()
@@ -102,73 +125,124 @@ namespace Client.Main.Scenes
             }
             _helperDeadlineMs = 0;
 
-            if (_route == null || hero.IsAttackOrSkillAnimationPlaying())
+            if (_route == null || now < _pauseUntilMs || hero.IsAttackOrSkillAnimationPlaying())
                 return;
 
-            var location = new Vector2((int)hero.Location.X, (int)hero.Location.Y);
+            int index = FindOnRoute(TileOf(hero.Location));
+            if (index < 0)
+            {
+                // Pulled off the route (or it was searched from a tile the hero has already left).
+                StartSearch(hero);
+                return;
+            }
+
+            _progress = index;
             int last = _route.Count - 1;
-            int nearest = FindNearest(location, out int distance);
-            if (nearest > _progress || !_walking)
-            {
-                _progress = Math.Max(_progress, nearest);
-                _lastProgressMs = now;
-            }
-
-            if (distance == 0 && _progress == last)
+            if (index == last)
             {
                 Cancel();
                 return;
             }
 
-            if (distance > LostRouteDistance)
+            bool answered = !_awaitingAnswer || now - _lastRequestMs > AnswerTimeoutMs;
+            bool legDone = !_walking || (_legEnd < last && index >= _legEnd - NextLegDistance);
+            bool stalled = _walking && !hero.IsMoving && now - _lastRequestMs > StalledMs;
+            if (!answered || (!legDone && !stalled))
+                return;
+
+            if (stalled && ++_stalls > MaxRejects)
             {
-                Vector2 target = Target.Value;
-                _route = null;
-                _walking = false;
-                StartSearch(hero, target);
+                GiveUp();
                 return;
             }
 
-            if (now - _lastProgressMs > GiveUpMs)
-            {
-                Cancel();
-                Say("Bị kẹt đường, đã dừng tự đi.");
-                return;
-            }
-
-            bool legDone = !_walking || (_legEnd < last && _progress >= _legEnd - NextLegDistance);
-            bool stalled = !hero.IsMoving && now - _lastRequestMs > StalledMs;
-            if ((!legDone && !stalled) || now - _lastRequestMs < MinRequestIntervalMs)
-                return;
-
-            _legEnd = Math.Min(last, _progress + Math.Max(1, LegSteps - distance));
+            _legEnd = Math.Min(last, index + LegSteps);
+            _legStart = _route[index];
+            _leg = _route.GetRange(index + 1, _legEnd - index);
             _lastRequestMs = now;
-            hero.MoveTo(_route[_legEnd]);
+            _awaitingAnswer = true;
+            hero.FollowPath(_leg);
             _expectedMoveCount = hero.LocalMoveRequestCount;
             _walking = true;
         }
 
-        private void StartSearch(HeroObject hero, Vector2 tile)
+        /// <summary>The server confirmed a walk of the hero: <paramref name="tile"/> is where it lets the walk end.</summary>
+        public void OnServerWalk(Vector2 tile)
         {
-            _search?.Cancel();
-            var search = new CancellationTokenSource();
-            _search = search;
-            WalkableWorldControl world = _world;
-            var start = new Vector2((int)hero.Location.X, (int)hero.Location.Y);
-            _ = SearchAsync(start, tile, world, search);
+            if (!_awaitingAnswer || _leg == null || Target == null)
+                return;
+
+            int index = _leg.IndexOf(tile);
+            if (index < 0)
+                return; // answer to an earlier request
+
+            _awaitingAnswer = false;
+            if (index >= _leg.Count - 1)
+                return;
+
+            if (!ServerBlockedTiles.TryGetValue(_world.WorldIndex, out HashSet<int> blocked))
+                ServerBlockedTiles[_world.WorldIndex] = blocked = new HashSet<int>();
+            blocked.Add(IndexOf(_leg[index + 1]));
+            if (_scene.Hero is { } hero)
+                StartSearch(hero);
         }
 
-        private async System.Threading.Tasks.Task SearchAsync(Vector2 start, Vector2 tile, WalkableWorldControl world, CancellationTokenSource search)
+        /// <summary>The server refused a walk and put the hero back to <paramref name="tile"/>.</summary>
+        public void OnServerPosition(Vector2 tile)
+        {
+            if (Target == null || _scene.Hero is not { } hero)
+                return;
+
+            if (++_rejects > MaxRejects)
+            {
+                GiveUp();
+                return;
+            }
+
+            // Refused although both sides agree on the position: the first step is the problem.
+            if (_awaitingAnswer && _leg is { Count: > 0 } && tile == _legStart)
+                _avoidedTiles.Add(IndexOf(_leg[0]));
+
+            _awaitingAnswer = false;
+            _pauseUntilMs = Environment.TickCount64 + RejectPauseMs;
+            StartSearch(hero);
+        }
+
+        private void GiveUp()
+        {
+            _scene.Hero?.ClearPath();
+            Cancel();
+            Say("Bị kẹt đường, đã dừng tự đi.");
+        }
+
+        private void StartSearch(HeroObject hero)
+        {
+            _search?.Cancel();
+            _route = null;
+            _leg = null;
+            _walking = false;
+            _awaitingAnswer = false;
+            if (++_searches > MaxSearches)
+            {
+                GiveUp();
+                return;
+            }
+
+            var search = new CancellationTokenSource();
+            _search = search;
+            var refused = new HashSet<int>(_avoidedTiles);
+            if (ServerBlockedTiles.TryGetValue(_world.WorldIndex, out HashSet<int> blocked))
+                refused.UnionWith(blocked);
+            _ = SearchAsync(TileOf(hero.Location), _wanted, _world, refused, search);
+        }
+
+        private async Task SearchAsync(Vector2 start, Vector2 wanted, WalkableWorldControl world, HashSet<int> refused, CancellationTokenSource search)
         {
             CancellationToken token = search.Token;
             List<Vector2> route = null;
             try
             {
-                route = await Pathfinding.RunBoundedAsync(t =>
-                {
-                    Vector2? goal = FindReachableTile(start, tile, world, t);
-                    return goal is { } reachable && reachable != start ? Pathfinding.FindPath(start, reachable, world, t) : null;
-                }, token).ConfigureAwait(false);
+                route = await Pathfinding.RunBoundedAsync(t => FindRoute(start, wanted, world, refused, t), token).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -181,7 +255,7 @@ namespace Client.Main.Scenes
                     return;
 
                 _search = null;
-                if (route == null || route.Count == 0)
+                if (route == null)
                 {
                     Cancel();
                     Say("Không đi tới chỗ đó được.");
@@ -191,36 +265,47 @@ namespace Client.Main.Scenes
                 _route = route;
                 _progress = 0;
                 _legEnd = 0;
-                _walking = false;
-                _lastRequestMs = 0;
-                _lastProgressMs = Environment.TickCount64;
                 Target = route[^1];
             });
         }
 
-        /// <summary>The tile connected to <paramref name="start"/> which is closest to <paramref name="wanted"/>.</summary>
-        private static Vector2? FindReachableTile(Vector2 start, Vector2 wanted, WorldControl world, CancellationToken token)
+        /// <summary>
+        /// Route from <paramref name="start"/> (included) to the reachable tile closest to <paramref name="wanted"/>.
+        /// Tiles next to an obstacle cost more, which keeps the hero off edges the server may see differently.
+        /// </summary>
+        private static List<Vector2> FindRoute(Vector2 start, Vector2 wanted, WorldControl world, HashSet<int> refused, CancellationToken token)
         {
-            const int size = Constants.TERRAIN_SIZE;
             int startX = (int)start.X, startY = (int)start.Y, wantedX = (int)wanted.X, wantedY = (int)wanted.Y;
-            if ((uint)startX >= size || (uint)startY >= size)
+            if (startX < 0 || startY < 0 || startX >= Size || startY >= Size)
                 return null;
 
-            var visited = new bool[size * size];
-            var queue = new Queue<int>();
-            int startIndex = startY * size + startX;
-            visited[startIndex] = true;
-            queue.Enqueue(startIndex);
-            int best = -1, bestDistance = MaxTargetCorrection * MaxTargetCorrection + 1;
-            int expanded = 0;
+            var walkable = new bool[Size * Size];
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                    walkable[y * Size + x] = world.IsWalkable(new Vector2(x, y));
+            foreach (int index in refused)
+                walkable[index] = false;
 
-            while (queue.Count > 0)
+            var costs = new int[Size * Size];
+            Array.Fill(costs, int.MaxValue);
+            var parents = new int[Size * Size];
+            var done = new bool[Size * Size];
+            var open = new PriorityQueue<int, int>();
+            int startIndex = startY * Size + startX;
+            costs[startIndex] = 0;
+            parents[startIndex] = -1;
+            open.Enqueue(startIndex, 0);
+            int best = -1, bestDistance = MaxTargetCorrection * MaxTargetCorrection + 1, expanded = 0;
+
+            while (open.TryDequeue(out int index, out _))
             {
+                if (done[index])
+                    continue;
+                done[index] = true;
                 if ((expanded++ & 1023) == 0 && token.IsCancellationRequested)
                     return null;
 
-                int index = queue.Dequeue();
-                int x = index % size, y = index / size;
+                int x = index % Size, y = index / Size;
                 int distance = (x - wantedX) * (x - wantedX) + (y - wantedY) * (y - wantedY);
                 if (distance < bestDistance)
                 {
@@ -235,40 +320,62 @@ namespace Client.Main.Scenes
                     for (int dx = -1; dx <= 1; dx++)
                     {
                         int nextX = x + dx, nextY = y + dy;
-                        if ((uint)nextX >= size || (uint)nextY >= size)
+                        if (nextX < 0 || nextY < 0 || nextX >= Size || nextY >= Size)
                             continue;
 
-                        int next = nextY * size + nextX;
-                        if (visited[next] || !world.IsWalkable(new Vector2(nextX, nextY)))
+                        int next = nextY * Size + nextX;
+                        if (done[next] || !walkable[next])
                             continue;
 
-                        visited[next] = true;
-                        queue.Enqueue(next);
+                        int cost = costs[index] + (dx != 0 && dy != 0 ? 14 : 10) + (IsNextToObstacle(walkable, nextX, nextY) ? 8 : 0);
+                        if (cost >= costs[next])
+                            continue;
+
+                        costs[next] = cost;
+                        parents[next] = index;
+                        open.Enqueue(next, cost);
                     }
                 }
             }
 
-            return best < 0 ? null : new Vector2(best % size, best / size);
+            if (best < 0)
+                return null;
+
+            var route = new List<Vector2>();
+            for (int index = best; index >= 0; index = parents[index])
+                route.Add(new Vector2(index % Size, index / Size));
+            route.Reverse();
+            return route;
         }
 
-        /// <summary>Route index near the reached one that is closest to the hero, and its distance in steps.</summary>
-        private int FindNearest(Vector2 location, out int distance)
+        private static bool IsNextToObstacle(bool[] walkable, int x, int y)
         {
-            int from = Math.Max(0, _progress - 3), to = Math.Min(_route.Count - 1, _progress + LegSteps * 2);
-            int best = from;
-            distance = int.MaxValue;
-            for (int i = from; i <= to; i++)
+            for (int dy = -1; dy <= 1; dy++)
             {
-                int d = (int)MathF.Max(MathF.Abs(_route[i].X - location.X), MathF.Abs(_route[i].Y - location.Y));
-                if (d <= distance)
+                for (int dx = -1; dx <= 1; dx++)
                 {
-                    distance = d;
-                    best = i;
+                    int nextX = x + dx, nextY = y + dy;
+                    if (nextX < 0 || nextY < 0 || nextX >= Size || nextY >= Size || !walkable[nextY * Size + nextX])
+                        return true;
                 }
             }
-            return best;
+            return false;
         }
 
+        /// <summary>Index of a tile on the route, searched around the part being walked; -1 when it is not there.</summary>
+        private int FindOnRoute(Vector2 tile)
+        {
+            int to = Math.Min(_route.Count - 1, _progress + LegSteps * 2);
+            for (int i = Math.Max(0, _progress - LegSteps); i <= to; i++)
+            {
+                if (_route[i] == tile)
+                    return i;
+            }
+            return -1;
+        }
+
+        private static Vector2 TileOf(Vector2 location) => new((int)location.X, (int)location.Y);
+        private static int IndexOf(Vector2 tile) => (int)tile.Y * Size + (int)tile.X;
         private void Say(string message) => _scene.ChatLog?.AddMessage("System", message, MessageType.System);
     }
 }

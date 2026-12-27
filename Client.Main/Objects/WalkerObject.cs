@@ -443,6 +443,34 @@ namespace Client.Main.Objects
                 cancellation);
         }
 
+        /// <summary>
+        /// Walks the given tiles (each next to the one before, the first next to the current tile) exactly as they
+        /// are and requests them from the server, which takes at most 15.
+        /// </summary>
+        public void FollowPath(List<Vector2> tiles)
+        {
+            if (World == null || tiles == null || tiles.Count == 0 || !this.IsAlive())
+                return;
+
+            CancelPendingPathRequest();
+            LocalMoveRequestCount++;
+            _movementIntent = true;
+            if (this is PlayerObject player)
+                player.OnPlayerMoved();
+
+            uint requestVersion = unchecked(++_moveRequestVersion);
+            ApplyPathOnMainThread(tiles, sendToServer: true, World, new Vector2((int)Location.X, (int)Location.Y), requestVersion);
+        }
+
+        /// <summary>Drops the tiles still to be walked; the walker stays on its current tile.</summary>
+        public void ClearPath()
+        {
+            CancelPendingPathRequest();
+            unchecked { _moveRequestVersion++; }
+            _currentPath?.Clear();
+            _movementIntent = false;
+        }
+
         // A server walk covers at most 15 steps; this budget finds any detour of that length and bounds the cost of
         // an unreachable target.
         private const int ServerWalkSearchNodes = 2048;

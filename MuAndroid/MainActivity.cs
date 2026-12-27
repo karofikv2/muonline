@@ -178,6 +178,99 @@ namespace MuAndroid
                 return $"/storage/emulated/0/Download/{name}";
             }
         }
+
+        /// <summary>
+        /// Leaves the current loading step with the system, which hands it back with the exit record. A native crash
+        /// or a low-memory kill never reaches the managed crash handler.
+        /// </summary>
+        private void ReportLoadStage(string stage)
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+                return;
+
+            try
+            {
+                byte[] state = System.Text.Encoding.UTF8.GetBytes(stage);
+                if (state.Length > 128)
+                    Array.Resize(ref state, 128);
+                (GetSystemService(ActivityService) as ActivityManager)?.SetProcessStateSummary(state);
+            }
+            catch (Exception ex)
+            {
+                Android.Util.Log.Warn("MuAndroid", $"Load stage not recorded: {ex.Message}");
+            }
+        }
+
+        /// <summary>How the last runs of the game ended, according to Android.</summary>
+        private string DescribePreviousExits()
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(30))
+                return string.Empty;
+
+            var text = new System.Text.StringBuilder("=== Previous exits ===\n");
+            try
+            {
+                var manager = GetSystemService(ActivityService) as ActivityManager;
+                var exits = manager?.GetHistoricalProcessExitReasons(PackageName, 0, 4);
+                if (exits == null)
+                    return string.Empty;
+
+                foreach (var exit in exits)
+                {
+                    var time = DateTimeOffset.FromUnixTimeMilliseconds(exit.Timestamp).ToLocalTime();
+                    byte[] state = exit.GetProcessStateSummary();
+                    text.Append($"{time:yyyy-MM-dd HH:mm:ss} reason={exit.Reason} status={exit.Status} pss={exit.Pss / 1024}MB rss={exit.Rss / 1024}MB\n")
+                        .Append($"  description: {exit.Description}\n")
+                        .Append($"  load stage: {(state == null ? "-" : System.Text.Encoding.UTF8.GetString(state))}\n")
+                        .Append(ReadExitTrace(exit));
+                }
+            }
+            catch (Exception ex)
+            {
+                text.Append($"Not available: {ex.Message}\n");
+            }
+
+            return text.ToString();
+        }
+
+        /// <summary>Readable parts of the trace Android keeps for a crash (a native one is stored in a binary format).</summary>
+        [System.Runtime.Versioning.SupportedOSPlatform("android30.0")]
+        private static string ReadExitTrace(ApplicationExitInfo exit)
+        {
+            const int maxLength = 12000;
+            try
+            {
+                using var stream = exit.TraceInputStream;
+                if (stream == null)
+                    return string.Empty;
+
+                using var memory = new MemoryStream();
+                stream.CopyTo(memory);
+                var text = new System.Text.StringBuilder();
+                var word = new System.Text.StringBuilder();
+                foreach (byte b in memory.ToArray())
+                {
+                    if (b >= 32 && b < 127)
+                    {
+                        word.Append((char)b);
+                        continue;
+                    }
+
+                    if (word.Length >= 5)
+                        text.Append("    ").Append(word).Append('\n');
+                    word.Clear();
+                    if (text.Length > maxLength)
+                        break;
+                }
+
+                return text.ToString();
+            }
+            catch (Exception ex)
+            {
+                return $"  trace not readable: {ex.Message}\n";
+            }
+        }
+
         private void ApplyAndroidDefaults()
         {
             Constants.DRAW_GRASS = false;
@@ -238,6 +331,7 @@ namespace MuAndroid
                          $"Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
                          $"Message: {exception.Message}\n" +
                          $"Type: {exception.GetType().FullName}\n" +
+                         $"Load stage: {Client.Main.MuGame.LoadStage}\n" +
                          $"Stack Trace:\n{exception.StackTrace}\n";
 
                 if (exception.InnerException != null)
@@ -256,7 +350,8 @@ namespace MuAndroid
                               $"Android Version: {Build.VERSION.SdkInt}\n" +
                               $"Device: {Build.Manufacturer} {Build.Model}\n" +
                               $"Screen: {ScreenWidth}x{ScreenHeight}\n";
-                SaveCrashLog(startMsg);
+                SaveCrashLog(startMsg + DescribePreviousExits());
+                Client.Main.MuGame.LoadStageChanged = ReportLoadStage;
 
                 _game = new Client.Main.MuGame();
 

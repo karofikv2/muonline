@@ -2269,7 +2269,14 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         var objToMove = world.FindWalkerById(maskedId);
                         if (objToMove != null)
                         {
+                            bool isHero = maskedId == _characterState.Id && ReferenceEquals(objToMove, world.Walker);
+                            // The server refused the walk: going on with the rest of it only drifts further apart.
+                            if (isHero)
+                                objToMove.ClearPath();
+
                             objToMove.Location = new Vector2(x, y);
+                            if (isHero)
+                                (MuGame.Instance.ActiveScene as Client.Main.Scenes.GameScene)?.AutoWalk?.OnServerPosition(new Vector2(x, y));
                             _logger.LogDebug("Updated visual position for {Type} {Id:X4}", objToMove.GetType().Name, maskedId);
                         }
                     }
@@ -2341,6 +2348,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
                     if (self != null && self.NetworkId == maskedId)
                     {
+                        (MuGame.Instance.ActiveScene as Client.Main.Scenes.GameScene)?.AutoWalk?.OnServerWalk(new Vector2(x, y));
+
                         // Mirror SourceMain behavior: while local movement is in progress,
                         // ignore delayed walk echoes from server to avoid "one-click-behind" movement.
                         if (self.MovementIntent || self.IsMoving)

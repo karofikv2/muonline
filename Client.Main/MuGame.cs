@@ -281,10 +281,29 @@ namespace Client.Main
         public static MainThreadNextFrameAwaitable YieldToNextFrameAsync(
             string name,
             MainThreadDispatcher.WorkPriority priority = MainThreadDispatcher.WorkPriority.High)
-            => new(
+        {
+            ReportLoadStage(name);
+            return new(
                 _mainThreadDispatcher,
                 priority,
                 string.IsNullOrWhiteSpace(name) ? "MainThread.Yield" : name);
+        }
+
+        /// <summary>The last step of loading the game scene or a map (diagnostics of crashes while loading).</summary>
+        public static string LoadStage { get; private set; } = string.Empty;
+
+        /// <summary>Called with every new <see cref="LoadStage"/>.</summary>
+        public static Action<string> LoadStageChanged { get; set; }
+
+        private static void ReportLoadStage(string name)
+        {
+            if (name == null ||
+                (!name.StartsWith("MapChange.", StringComparison.Ordinal) && !name.StartsWith("GameScene.", StringComparison.Ordinal)))
+                return;
+
+            LoadStage = name;
+            LoadStageChanged?.Invoke(name);
+        }
 
         /// <summary>
         /// Awaitable which schedules the async state-machine continuation itself for the next
