@@ -17,5 +17,6 @@
       android:icon="@mipmap/ic_launcher"
       android:roundIcon="@mipmap/ic_launcher"
       android:usesCleartextTraffic="true"
+      android:hasFragileUserData="true"
       android:extractNativeLibs="true" />
 </manifest>

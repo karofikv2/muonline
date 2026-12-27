@@ -358,6 +358,7 @@ namespace MuAndroid
             {
                 var startMsg = $"=== MuAndroid Starting ===\n" +
                               $"Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
+                              $"Game Version: {PackageManager?.GetPackageInfo(PackageName!, (PackageInfoFlags)0)?.VersionName}\n" +
                               $"Android Version: {Build.VERSION.SdkInt}\n" +
                               $"Device: {Build.Manufacturer} {Build.Model}\n" +
                               $"Screen: {ScreenWidth}x{ScreenHeight}\n";

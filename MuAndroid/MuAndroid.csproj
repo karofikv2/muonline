@@ -14,6 +14,18 @@
     <ApplicationId>MuMono.MuMono</ApplicationId>
     <ApplicationVersion>1</ApplicationVersion>
     <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(GITHUB_RUN_NUMBER)' != ''">$([MSBuild]::Add(100, $(GITHUB_RUN_NUMBER)))</ApplicationVersion>
+    <ApplicationDisplayVersion Condition="'$(GITHUB_RUN_NUMBER)' != ''">1.0.$(GITHUB_RUN_NUMBER)</ApplicationDisplayVersion>
+
+    <!--
+      A fixed debug key: without it every build machine creates its own, and Android refuses to install a build
+      over one signed with another key. It is public and proves nothing about the origin of a package.
+    -->
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)signing/debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
 
     <AndroidManifest>AndroidManifest.xml</AndroidManifest>
     <MonoGamePlatform>Android</MonoGamePlatform>
