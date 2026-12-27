@@ -78,8 +78,10 @@
     <AndroidStripNativeLibraries>true</AndroidStripNativeLibraries>
     <UseInterpreter>false</UseInterpreter>
 
-    <!-- Favor stable frame pacing over peak collector throughput. -->
-    <AndroidEnableSGenConcurrent>true</AndroidEnableSGenConcurrent>
+    <!-- The concurrent collector crashed (SIGSEGV in its "SGen worker" thread) while maps were loading on a
+         Galaxy Z Fold with Android 17, at a different step each time. The serial one pauses the game instead. -->
+    <AndroidEnableSGenConcurrent>false</AndroidEnableSGenConcurrent>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <AndroidEnablePreloadAssemblies>false</AndroidEnablePreloadAssemblies>
 
     <!-- Remove diagnostic runtime components from the shipping package. -->
