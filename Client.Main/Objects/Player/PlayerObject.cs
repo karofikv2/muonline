@@ -111,6 +111,11 @@ namespace Client.Main.Objects.Player
         private float _runFrames;
         private const float RunActivationFrames = 40f;
         private const float FenrirRunDelayFrames = 20f;
+        /// <summary>
+        /// Must equal "Movement Speed Factor" in the global base attribute values of the server's game configuration:
+        /// with another value the server and the client drift apart and the server pulls the character back.
+        /// </summary>
+        private const float ServerMovementSpeedFactor = 2f;
         private const float BaseWalkSpeedUnits = 12f;
         private const float BaseRunSpeedUnits = 15f;
         private const float WingFastSpeedUnits = 16f;
@@ -2335,8 +2340,9 @@ namespace Client.Main.Objects.Player
                 speedUnits = CursedTempleQuicknessSpeedUnits;
             }
 
-            MoveSpeed = Constants.MOVE_SPEED * (speedUnits / BaseWalkSpeedUnits);
-            return _runFrames >= RunActivationFrames;
+            MoveSpeed = Constants.MOVE_SPEED * (speedUnits / BaseWalkSpeedUnits) * ServerMovementSpeedFactor;
+            // Boosted movement is faster than any run: walking legs would slide over the ground.
+            return _runFrames >= RunActivationFrames || (ServerMovementSpeedFactor > 1f && isAboutToMove);
         }
 
         private static bool IsTwoHandedWeaponKind(WeaponKind kind) =>

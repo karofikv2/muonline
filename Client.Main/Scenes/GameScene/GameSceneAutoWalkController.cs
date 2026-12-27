@@ -25,7 +25,7 @@ namespace Client.Main.Scenes
     {
         private const int Size = Constants.TERRAIN_SIZE;
         private const int LegSteps = 12;             // below the 15 steps of a walk request
-        private const int NextLegDistance = 2;       // tiles before the end of a leg at which the next one is sent
+        private const int NextLegDistance = 4;       // tiles before the end of a leg at which the next one is sent
         private const int MaxTargetCorrection = 15;  // tiles between the picked and the nearest reachable tile
         private const int MaxRejects = 8;            // position corrections by the server before giving up
         private const int MaxSearches = 80;
