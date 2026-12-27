@@ -295,6 +295,9 @@ namespace Client.Main
         /// <summary>Called with every new <see cref="LoadStage"/>.</summary>
         public static Action<string> LoadStageChanged { get; set; }
 
+        /// <summary>Receives details of map loading (which objects are being loaded) for crash diagnostics.</summary>
+        public static Action<string> LoadTrace { get; set; }
+
         private static void ReportLoadStage(string name)
         {
             if (name == null ||

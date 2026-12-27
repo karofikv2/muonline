@@ -593,15 +593,25 @@ namespace Client.Main.Controls
             {
                 var reader = new OBJReader();
                 OBJ obj = await reader.Load(objPath);
+                var trace = MuGame.LoadTrace;
+                HashSet<int> tracedTypes = trace == null ? null : new HashSet<int>();
+                trace?.Invoke($"{GetType().Name}: {obj.Objects.Length} objects");
                 foreach (var mapObj in obj.Objects)
                 {
                     var instance = WorldObjectFactory.CreateMapTileObject(this, mapObj);
-                    if (instance != null) tasks.Add(instance.Load());
+                    if (instance == null)
+                        continue;
+
+                    tasks.Add(tracedTypes?.Add(mapObj.Type) == true
+                        ? TraceObjectLoadAsync(instance, mapObj.Type, trace)
+                        : instance.Load());
                 }
+                trace?.Invoke($"{GetType().Name}: all objects created");
             }
 
             // tasks.Add(Container.Load());
             await Task.WhenAll(tasks);
+            MuGame.LoadTrace?.Invoke($"{GetType().Name}: all objects loaded");
 
             // Maps without their own audio fall back to the per-map defaults. Worlds without
             // WorldInfo (login, character select) keep MapId 0 and must not pick up Lorencia's.
@@ -614,6 +624,13 @@ namespace Client.Main.Controls
             }
 
             ApplyWorldAudio();
+        }
+
+        private static async Task TraceObjectLoadAsync(WorldObject instance, int type, Action<string> trace)
+        {
+            trace($"object {type} ({instance.GetType().Name}) begin");
+            await instance.Load();
+            trace($"object {type} ready");
         }
 
         /// <summary>

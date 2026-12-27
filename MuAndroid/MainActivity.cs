@@ -199,6 +199,7 @@ namespace MuAndroid
             if (!OperatingSystem.IsAndroidVersionAtLeast(30))
                 return;
 
+            Android.Util.Log.Info("MuLoad", stage);
             try
             {
                 byte[] state = System.Text.Encoding.UTF8.GetBytes(stage);
@@ -226,8 +227,13 @@ namespace MuAndroid
                 if (exits == null)
                     return string.Empty;
 
+                int crashedPid = 0;
                 foreach (var exit in exits)
                 {
+                    // An exit with a failure code is how the .NET runtime ends the process after a native crash.
+                    if (crashedPid == 0 && ((int)exit.Reason is 4 or 5 or 6 || ((int)exit.Reason == 1 && exit.Status != 0)))
+                        crashedPid = exit.Pid;
+
                     var time = DateTimeOffset.FromUnixTimeMilliseconds(exit.Timestamp).ToLocalTime();
                     byte[] state = exit.GetProcessStateSummary();
                     text.Append($"{time:yyyy-MM-dd HH:mm:ss} reason={exit.Reason} status={exit.Status} pss={exit.Pss / 1024}MB rss={exit.Rss / 1024}MB\n")
@@ -235,6 +241,9 @@ namespace MuAndroid
                         .Append($"  load stage: {(state == null ? "-" : System.Text.Encoding.UTF8.GetString(state))}\n")
                         .Append(ReadExitTrace(exit));
                 }
+
+                if (crashedPid != 0)
+                    text.Append($"=== System log of the crashed run (pid {crashedPid}) ===\n").Append(ReadSystemLog(crashedPid));
             }
             catch (Exception ex)
             {
@@ -242,6 +251,39 @@ namespace MuAndroid
             }
 
             return text.ToString();
+        }
+
+        /// <summary>
+        /// The last lines the crashed process left in the Android log, which an app may read for its own processes.
+        /// The .NET runtime writes the native and managed stack of a crash there.
+        /// </summary>
+        private static string ReadSystemLog(int pid)
+        {
+            const int maxLines = 700;
+            try
+            {
+                using var process = Java.Lang.Runtime.GetRuntime()!.Exec(new[] { "logcat", "-d", "-v", "threadtime", "-t", "20000" });
+                using var reader = new StreamReader(process!.InputStream!);
+                var lines = new System.Collections.Generic.Queue<string>();
+                string wanted = pid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                while (reader.ReadLine() is { } line)
+                {
+                    // threadtime: date time pid tid level tag: message
+                    string[] parts = line.Split(' ', 4, StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length < 4 || parts[2] != wanted)
+                        continue;
+
+                    lines.Enqueue(line);
+                    if (lines.Count > maxLines)
+                        lines.Dequeue();
+                }
+
+                return lines.Count == 0 ? "(nothing left)\n" : string.Join('\n', lines) + "\n";
+            }
+            catch (Exception ex)
+            {
+                return $"not readable: {ex.Message}\n";
+            }
         }
 
         /// <summary>Readable parts of the trace Android keeps for a crash (a native one is stored in a binary format).</summary>
@@ -364,6 +406,7 @@ namespace MuAndroid
                               $"Screen: {ScreenWidth}x{ScreenHeight}\n";
                 SaveCrashLog(startMsg + DescribePreviousExits());
                 Client.Main.MuGame.LoadStageChanged = ReportLoadStage;
+                Client.Main.MuGame.LoadTrace = text => Android.Util.Log.Info("MuLoad", text);
 
                 _game = new Client.Main.MuGame();
 
