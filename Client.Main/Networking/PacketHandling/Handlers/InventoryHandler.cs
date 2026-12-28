@@ -419,11 +419,18 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     }
                     var failed = new ItemMoveRequestFailed(packet);
                     var itemData = failed.ItemData.ToArray();
+
+                    // The server sends no item data when it refuses the request as a whole (e.g. the NPC dialog is
+                    // closed). The stored item is still valid then; empty data would show up as a Kris (item 0/0).
+                    bool hasItemData = Array.Exists(itemData, b => b != 0 && b != 0xFF);
                     // First, try restore inventory<->inventory failed move
                     if (_characterState.TryConsumePendingInventoryMove(out var fromSlot, out _))
                     {
                         // Restore the item at original location
-                        _characterState.AddOrUpdateInventoryItem(fromSlot, itemData);
+                        if (hasItemData)
+                            _characterState.AddOrUpdateInventoryItem(fromSlot, itemData);
+                        else
+                            _characterState.RaiseInventoryChanged();
                         _logger.LogWarning("Item move failed. Restored item at slot {From}", fromSlot);
                         // Inform user
                         MuGame.ScheduleOnMainThread(() =>
@@ -437,7 +444,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     {
                         // If the move originated from vault -> inventory, vFrom represents the vault slot and vTo == 0xFF
                         // Restore the item back into the vault at its original slot.
-                        _characterState.AddOrUpdateVaultItem(vFrom, itemData);
+                        if (hasItemData)
+                            _characterState.AddOrUpdateVaultItem(vFrom, itemData);
                         _characterState.RaiseVaultItemsChanged();
                         _logger.LogWarning("Storage move failed. Restored vault item at slot {From}", vFrom);
 
@@ -452,7 +460,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     // Chaos machine storage move failed
                     else if (_characterState.TryConsumePendingChaosMachineMove(out var cFrom, out var cTo))
                     {
-                        _characterState.AddOrUpdateChaosMachineItem(cFrom, itemData);
+                        if (hasItemData)
+                            _characterState.AddOrUpdateChaosMachineItem(cFrom, itemData);
                         _characterState.RaiseChaosMachineItemsChanged();
                         _logger.LogWarning("Chaos machine move failed. Restored item at slot {From}", cFrom);
 
