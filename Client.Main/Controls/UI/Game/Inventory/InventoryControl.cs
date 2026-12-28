@@ -1377,7 +1377,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             Rectangle shopRect = Translate(_footerLeftButtonRect);
             Rectangle repairRect = Translate(_footerRightButtonRect);
-            OrnateItemUi.ActionButton(spriteBatch, shopRect, "shop", "Cửa hàng", new WidgetState(Hover: _leftFooterHovered, Selected: shopOpen), alpha);
+            OrnateItemUi.ActionButton(spriteBatch, shopRect, "shop", "Shop riêng", new WidgetState(Hover: _leftFooterHovered, Selected: shopOpen), alpha);
             OrnateItemUi.ActionButton(spriteBatch, repairRect, "repair", "Sửa đồ",
                 new WidgetState(Hover: _rightFooterHovered, Selected: _isRepairMode, Disabled: !canRepair), alpha);
 

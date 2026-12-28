@@ -44,6 +44,10 @@ namespace Client.Main.Scenes
                 {
                     CloseInventoryIfVisible();
                 }
+
+                // The window stays open while items are in the box. Ending the conversation below would make the
+                // server refuse every further item move although the window is still there.
+                npcClosed = true;
             }
 
             if (LahapJewelMixControl.Instance.Visible)

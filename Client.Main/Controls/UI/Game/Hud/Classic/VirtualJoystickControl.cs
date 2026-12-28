@@ -66,12 +66,31 @@ namespace Client.Main.Controls.UI.Game.Hud
             new(DisplayRectangle.X + DisplayRectangle.Width / 2f,
                 DisplayRectangle.Y + DisplayRectangle.Height / 2f);
 
+        private static bool IsCoveredByWindow
+            => ChaosMixControl.Instance?.Visible == true
+               || NpcShopControl.Instance?.Visible == true
+               || VaultControl.Instance?.Visible == true
+               || LahapJewelMixControl.Instance?.Visible == true
+               || Trade.TradeControl.Instance?.Visible == true;
+
         public override void Update(GameTime gameTime)
         {
             base.Update(gameTime);
 
             if (!Visible || Scene == null)
                 return;
+
+            // The windows of merchants, vault, trade and Chaos Machine lie on top of the stick: dragging an item
+            // there must not move the hero, because walking away ends the conversation with the NPC.
+            bool covered = IsCoveredByWindow;
+            Interactive = !covered;
+            if (covered)
+            {
+                _active = false;
+                _knob = Vector2.Zero;
+                _lastDx = _lastDy = 0;
+                return;
+            }
 
             var hero = (Scene as GameScene)?.Hero;
             var mouse = MuGame.Instance.UiMouseState;
@@ -198,7 +217,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
         public override void Draw(GameTime gameTime)
         {
-            if (!Visible) return;
+            if (!Visible || IsCoveredByWindow) return;
 
             var pixel = GraphicsManager.Instance?.Pixel;
             var sb = GraphicsManager.Instance?.Sprite;
