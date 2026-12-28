@@ -413,7 +413,7 @@ namespace Client.Main.Scenes
             if (scopeManager == null || characterState == null)
             {
                 _logger.LogWarning("Cannot pickup item: ScopeManager or CharacterState is null");
-                _chatLog?.AddMessage("System", "Cannot pickup item: system not ready.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Chưa sẵn sàng để nhặt đồ.", MessageType.Error);
                 return;
             }
 
@@ -473,7 +473,7 @@ namespace Client.Main.Scenes
                         {
                             MuGame.ScheduleOnMainThread(() =>
                             {
-                                _chatLog?.AddMessage("System", $"Failed to pick up {itemName}: not connected to server.", MessageType.Error);
+                                _chatLog?.AddMessage("Hệ thống", $"Chưa nhặt được {itemName}: mất kết nối.", MessageType.Error);
                             });
                         }
                     }
@@ -488,12 +488,12 @@ namespace Client.Main.Scenes
                 if (outOfRange)
                 {
                     _logger.LogDebug("Space pressed - nearest item is too far away");
-                    _chatLog?.AddMessage("System", "Item is too far away.", MessageType.System);
+                    _chatLog?.AddMessage("Hệ thống", "Món đồ ở quá xa.", MessageType.System);
                 }
                 else
                 {
                     _logger.LogDebug("Space pressed - no items in pickup range");
-                    _chatLog?.AddMessage("System", "No items in pickup range.", MessageType.System);
+                    _chatLog?.AddMessage("Hệ thống", "Không có đồ trong tầm nhặt.", MessageType.System);
                 }
             }
         }

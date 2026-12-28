@@ -168,7 +168,7 @@ namespace Client.Main.Scenes
                 Chat(message);
         }
 
-        private void Chat(string message) => _scene.ChatLog?.AddMessage("System", message, MessageType.System);
+        private void Chat(string message) => _scene.ChatLog?.AddMessage("Hệ thống", message, MessageType.System);
 
         private void UpdateHud()
         {

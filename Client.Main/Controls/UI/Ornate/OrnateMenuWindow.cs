@@ -39,7 +39,7 @@ namespace Client.Main.Controls.UI.Ornate
 
         /// <summary>While busy the buttons are dimmed, ignore input and the footer shows <see cref="BusyFooter"/>.</summary>
         public bool Busy { get; set; }
-        public string BusyFooter { get; set; } = "Please wait...";
+        public string BusyFooter { get; set; } = "Chờ chút...";
 
         protected override IEnumerable<string> PreloadPaths => _entries.Select(e => "Icons/" + e.Icon);
         protected override bool InputEnabled => !Busy;

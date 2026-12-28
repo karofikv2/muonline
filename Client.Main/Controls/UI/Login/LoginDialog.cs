@@ -81,7 +81,7 @@ namespace Client.Main.Controls.UI.Login
 
             Controls.Add(_userLabel = new LabelControl
             {
-                Text = "User",
+                Text = "Tài khoản",
                 Y = 90,
                 X = 20,
                 AutoViewSize = false,
@@ -92,7 +92,7 @@ namespace Client.Main.Controls.UI.Login
 
             Controls.Add(_passwordLabel = new LabelControl
             {
-                Text = "Password",
+                Text = "Mật khẩu",
                 Y = 120,
                 X = 20,
                 AutoViewSize = false,
@@ -140,7 +140,7 @@ namespace Client.Main.Controls.UI.Login
             _classicOkButton.Click += OkButton_Click;
             Controls.Add(_classicOkButton);
 
-            _classicCancelButton = CreateClassicButton("CANCEL", ModernHudTheme.BgLight);
+            _classicCancelButton = CreateClassicButton("HỦY", ModernHudTheme.BgLight);
             _classicCancelButton.Click += CancelButton_Click;
             Controls.Add(_classicCancelButton);
 

@@ -281,23 +281,23 @@ namespace Client.Main.Controls.UI.Game
                     lines.Add(("ILLUSION TEMPLE", gold));
                     lines.Add((TimeText(), TimeColor()));
                     lines.Add(($"Allied {_alliedPoints}  :  {_illusionPoints} Illusion", white));
-                    lines.Add(($"Your team: {(allied ? "Allied Forces" : "Illusion Forces")}", allied ? ModernHudTheme.SecondaryBright : ModernHudTheme.Danger));
+                    lines.Add(($"Đội bạn: {(allied ? "Allied Forces" : "Illusion Forces")}", allied ? ModernHudTheme.SecondaryBright : ModernHudTheme.Danger));
                     lines.Add(($"Relic: {RelicText()}   SP: {_skillPoints}", white));
                     break;
 
                 case InstancedEventMode.Doppelganger:
                     lines.Add(("DOPPELGANGER", gold));
                     lines.Add((TimeText(), TimeColor()));
-                    lines.Add(($"Monsters passed: {_goalCount} / {_goalMax}", _goalMax > 0 && _goalCount * 2 >= _goalMax ? ModernHudTheme.Danger : white));
-                    lines.Add(("Defend the magic circle", ModernHudTheme.TextGray));
-                    lines.Add((_iceWalkerPosition >= 0 ? "Ice Walker appeared!" : string.Empty, ModernHudTheme.SecondaryBright));
+                    lines.Add(($"Quái lọt qua: {_goalCount} / {_goalMax}", _goalMax > 0 && _goalCount * 2 >= _goalMax ? ModernHudTheme.Danger : white));
+                    lines.Add(("Giữ vòng phép", ModernHudTheme.TextGray));
+                    lines.Add((_iceWalkerPosition >= 0 ? "Ice Walker xuất hiện!" : string.Empty, ModernHudTheme.SecondaryBright));
                     break;
 
                 case InstancedEventMode.EmpireGuardian:
-                    lines.Add((_day > 0 ? $"EMPIRE GUARDIAN  -  Day {_day}, Zone {_zone}" : "EMPIRE GUARDIAN", gold));
+                    lines.Add((_day > 0 ? $"EMPIRE GUARDIAN  -  Ngày {_day}, Khu {_zone}" : "EMPIRE GUARDIAN", gold));
                     lines.Add((TimerLabel(), ModernHudTheme.TextGray));
                     lines.Add((TimeText(), TimeColor()));
-                    lines.Add(($"Monsters: {_monsterCount}", white));
+                    lines.Add(($"Quái: {_monsterCount}", white));
                     break;
             }
 
@@ -329,16 +329,16 @@ namespace Client.Main.Controls.UI.Game
 
         private string TimerLabel() => _timerType switch
         {
-            0 => "Loot time",
-            1 => "Monsters appear in",
-            2 => "Time attack",
+            0 => "Giờ nhặt đồ",
+            1 => "Quái ra sau",
+            2 => "Tính giờ",
             _ => string.Empty,
         };
 
         private string RelicText()
         {
             if (_relicCarrierId == 0xFFFF) return "--";
-            if (_relicCarrierId == _ownId) return "You";
+            if (_relicCarrierId == _ownId) return "Bạn";
             return _relicNameId == _relicCarrierId && _relicName.Length > 0 ? _relicName : "carried";
         }
     }

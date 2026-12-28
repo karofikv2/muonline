@@ -35,7 +35,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
         public SettingsWindow() : base(new Point(WindowWidth, WindowHeight))
         {
-            Title = "SETTINGS";
+            Title = "CÀI ĐẶT";
             ShowCloseButton = true;
             _categories = SettingsCatalog.Create(() => _rebuildRequested = true);
             SelectCategory(0);
@@ -250,7 +250,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 var state = new WidgetState(Hover: Clicks.IsHover(HitTab + i), Selected: i == _category);
                 OrnateWidgets.Tab(sb, TabBounds(i), _categories[i].Name, _categories[i].Icon, state, a);
             }
-            OrnateDraw.TextCentered(sb, "ESC  -  Back", At(18, WindowHeight - 60, TabWidth + 24, 30), 12f, OrnateStyle.TextMuted, a);
+            OrnateDraw.TextCentered(sb, "Bấm quay lại để về", At(18, WindowHeight - 60, TabWidth + 24, 30), 12f, OrnateStyle.TextMuted, a);
 
             // Header
             SettingsCategory category = _categories[_category];
@@ -268,12 +268,12 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             Rectangle info = InfoBounds;
             OrnateDraw.Inset(sb, info, a, 0.4f);
             SettingOption hovered = HoveredOption();
-            OrnateDraw.TextLeft(sb, hovered?.Description ?? "Hover over an option to see what it does.",
+            OrnateDraw.TextLeft(sb, hovered?.Description ?? "Chạm vào một mục để xem tác dụng.",
                 new Rectangle(info.X + 14, info.Y, info.Width - 28, info.Height), 12.5f,
                 hovered != null ? OrnateStyle.TextLight : OrnateStyle.TextMuted, a);
 
-            OrnateWidgets.Button(sb, BackBounds, "Back", new WidgetState(Clicks.IsHover(HitBack), Clicks.IsPressed(HitBack)), a, overhang: 0.3f);
-            OrnateWidgets.Button(sb, ResumeBounds, "Resume Game", new WidgetState(Clicks.IsHover(HitResume), Clicks.IsPressed(HitResume)), a, overhang: 0.3f);
+            OrnateWidgets.Button(sb, BackBounds, "Quay lại", new WidgetState(Clicks.IsHover(HitBack), Clicks.IsPressed(HitBack)), a, overhang: 0.3f);
+            OrnateWidgets.Button(sb, ResumeBounds, "Chơi tiếp", new WidgetState(Clicks.IsHover(HitResume), Clicks.IsPressed(HitResume)), a, overhang: 0.3f);
         }
 
         private SettingOption HoveredOption()
@@ -312,7 +312,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                     break;
                 case SettingChoice choice:
                     int current = choice.GetIndex();
-                    string text = current >= 0 && current < choice.Choices.Count ? choice.Choices[current] : "Custom";
+                    string text = current >= 0 && current < choice.Choices.Count ? choice.Choices[current] : "Tùy chỉnh";
                     OrnateWidgets.Choice(sb, control, text,
                         canLeft: current != 0 && choice.Choices.Count > 0,
                         canRight: current < choice.Choices.Count - 1,

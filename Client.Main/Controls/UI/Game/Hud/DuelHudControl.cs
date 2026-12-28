@@ -190,7 +190,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             if (_font != null)
             {
-                const string title = "DUEL";
+                const string title = "ĐẤU";
                 float titleScale = 0.45f;
                 Vector2 size = _font.MeasureString(title) * titleScale;
                 Vector2 pos = new((WIDTH - size.X) / 2, headerRect.Y + (headerRect.Height - size.Y) / 2f);
@@ -238,8 +238,8 @@ namespace Client.Main.Controls.UI.Game.Hud
             float nameScale = 0.30f;
             float scoreScale = 0.38f;
 
-            string left = string.IsNullOrWhiteSpace(p1) ? "Player" : p1;
-            string right = string.IsNullOrWhiteSpace(p2) ? "Opponent" : p2;
+            string left = string.IsNullOrWhiteSpace(p1) ? "Người chơi" : p1;
+            string right = string.IsNullOrWhiteSpace(p2) ? "Đối thủ" : p2;
             string score = $"{s1} : {s2}";
 
             Vector2 leftSize = _font!.MeasureString(left) * nameScale;

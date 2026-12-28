@@ -91,7 +91,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     Quests.SelectedQuest = null;
                     if (quests.Count == 0)
                     {
-                        ShowSystemMessage($"{NpcDatabase.GetNpcName(npc)} has no quests for you right now.");
+                        ShowSystemMessage($"{NpcDatabase.GetNpcName(npc)} hiện chưa có nhiệm vụ cho bạn.");
                         _ = _characterService.SendCloseNpcRequestAsync();
                         return;
                     }
@@ -130,20 +130,20 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         Quests.SelectedQuest = null;
                         if (selected.Number != step)
                         {
-                            ShowSystemMessage($"Quest {group}: step {step}.");
+                            ShowSystemMessage($"Nhiệm vụ {group}: bước {step}.");
                             return;
                         }
 
                         RequestDialog.Show(
-                            $"Quest {group}/{step}\nAccept this quest?",
+                            $"Nhiệm vụ {group}/{step}\nNhận nhiệm vụ này?",
                             onAccept: () => _ = _characterService.SendQuestProceedRequestAsync(step, group, accept: true),
                             onReject: () => _ = _characterService.SendQuestProceedRequestAsync(step, group, accept: false),
-                            acceptText: "Accept",
-                            rejectText: "Refuse");
+                            acceptText: "Nhận",
+                            rejectText: "Từ chối");
                         return;
                     }
 
-                    ShowSystemMessage($"Quest {group}: step {step}.");
+                    ShowSystemMessage($"Nhiệm vụ {group}: bước {step}.");
                 });
             }
             catch (Exception ex)
@@ -184,10 +184,10 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     if (answersSelection && quest.AllConditionsMet)
                     {
                         RequestDialog.Show(
-                            text + "\nComplete this quest?",
+                            text + "\nHoàn thành nhiệm vụ này?",
                             onAccept: () => _ = _characterService.SendQuestCompletionRequestAsync(quest.Id.Number, quest.Id.Group),
-                            acceptText: "Complete",
-                            rejectText: "Close");
+                            acceptText: "Hoàn thành",
+                            rejectText: "Đóng");
                     }
                     else if (answersSelection)
                     {
@@ -225,7 +225,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     {
                         if (Quests.ActiveQuests.TryGetValue(group, out var active) && active.Id.Number == number)
                             Quests.ActiveQuests.Remove(group);
-                        ShowSystemMessage($"Quest {group}/{number} completed.");
+                        ShowSystemMessage($"Đã xong nhiệm vụ {group}/{number}.");
                         if (_characterService.IsNpcDialogOpen)
                         {
                             _ = _characterService.SendAvailableQuestsRequestAsync(); // follow-up quests of the NPC
@@ -236,9 +236,9 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
                     ShowSystemMessage(result switch
                     {
-                        2 => $"Quest {group}/{number} can't be completed: the Zen reward would exceed the Zen limit.",
-                        3 => $"Quest {group}/{number} can't be completed: the inventory has no room for the rewards.",
-                        _ => $"Quest {group}/{number} is not completed yet.",
+                        2 => $"Chưa trả được nhiệm vụ {group}/{number}: sẽ vượt giới hạn Zen.",
+                        3 => $"Chưa trả được nhiệm vụ {group}/{number}: túi hết chỗ nhận thưởng.",
+                        _ => $"Nhiệm vụ {group}/{number} chưa xong.",
                     });
                 });
             }
@@ -265,7 +265,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 MuGame.ScheduleOnMainThread(() =>
                 {
                     Quests.ActiveQuests.Remove(group);
-                    ShowSystemMessage($"Quest {group} was cancelled.");
+                    ShowSystemMessage($"Đã hủy nhiệm vụ {group}.");
                 });
             }
             catch (Exception ex)
@@ -414,8 +414,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 onReject: last
                     ? () => _ = _characterService.SendCloseNpcRequestAsync()
                     : () => MuGame.ScheduleOnMainThread(() => ShowAvailableQuest(index + 1)),
-                acceptText: "Select",
-                rejectText: last ? "Close" : "Next");
+                acceptText: "Chọn",
+                rejectText: last ? "Đóng" : "Tiếp");
         }
 
         /// <summary>The player picked a quest of the NPC list (Number is its starting number).</summary>
@@ -428,13 +428,13 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         private static string Describe(QuestLog.Quest quest)
         {
             var parts = quest.Conditions.Select(c => $"{QuestLog.ConditionText(c)} {c.CurrentCount}/{c.RequiredCount}").ToList();
-            string text = $"Quest {quest.Id.Group}/{quest.Id.Number}: " + (parts.Count > 0 ? string.Join(", ", parts) : "no conditions");
+            string text = $"Nhiệm vụ {quest.Id.Group}/{quest.Id.Number}: " + (parts.Count > 0 ? string.Join(", ", parts) : "không có điều kiện");
             if (quest.Rewards.Count > 0)
-                text += ". Reward: " + string.Join(", ", quest.Rewards.Select(QuestLog.RewardText));
+                text += ". Thưởng: " + string.Join(", ", quest.Rewards.Select(QuestLog.RewardText));
             return text;
         }
 
         private static void ShowSystemMessage(string text)
-            => (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("System", text, MessageType.System);
+            => (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("Hệ thống", text, MessageType.System);
     }
 }

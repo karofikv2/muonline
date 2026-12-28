@@ -30,7 +30,7 @@ namespace Client.Main.Controls.UI.Game.Friends
         private const int ButtonY = InputY + 32;
         private const int Height = ButtonY + 32 + Pad;
 
-        private static readonly string[] TabNames = { "FRIENDS", "LETTERS" };
+        private static readonly string[] TabNames = { "BẠN", "THƯ" };
         private static readonly Rectangle ListLocal = new(Pad, ListY, Width - Pad * 2, ListHeight);
         private static readonly Rectangle OnlineLocal = new(16, 17, 56, 16);
         private static readonly Rectangle AddLocal = new(Width - Pad - 70, InputY, 70, 24);
@@ -53,10 +53,10 @@ namespace Client.Main.Controls.UI.Game.Friends
             _nameField.EnterKeyPressed += (_, _) => MuGame.ScheduleOnMainThread(AddFriend);
         }
 
-        protected override string Title => "FRIENDS";
+        protected override string Title => "BẠN";
         protected override string? Subtitle => _tab == Tab.Mail
-            ? $"Letters {_friends.GetLetters().Count} / {_friends.MaxLetters}"
-            : $"{CountOnline()} / {_friends.GetFriends().Count} online";
+            ? $"Thư {_friends.GetLetters().Count} / {_friends.MaxLetters}"
+            : $"{CountOnline()} / {_friends.GetFriends().Count} trực tuyến";
 
         private int CountOnline()
         {
@@ -100,18 +100,18 @@ namespace Client.Main.Controls.UI.Game.Friends
                 var friend = SelectedFriend;
                 return new List<ButtonSpec>
                 {
-                    new("CHAT", friend?.IsOnline == true, ModernHudTheme.Accent, () => OpenChat(friend!)),
-                    new("LETTER", friend != null, ModernHudTheme.Accent, () => ComposeTo(friend!.Name)),
-                    new("DELETE", friend != null, ModernHudTheme.Danger, () => ConfirmDelete(friend!)),
+                    new("TRÒ CHUYỆN", friend?.IsOnline == true, ModernHudTheme.Accent, () => OpenChat(friend!)),
+                    new("THƯ", friend != null, ModernHudTheme.Accent, () => ComposeTo(friend!.Name)),
+                    new("XÓA", friend != null, ModernHudTheme.Danger, () => ConfirmDelete(friend!)),
                 };
             }
 
             var letter = SelectedLetter;
             return new List<ButtonSpec>
             {
-                new("READ", letter != null, ModernHudTheme.Accent, () => OpenLetter(letter!)),
-                new("WRITE", true, ModernHudTheme.Success, () => ComposeTo(string.Empty)),
-                new("DELETE", letter != null, ModernHudTheme.Danger, () => ConfirmDeleteLetter(letter!)),
+                new("ĐỌC", letter != null, ModernHudTheme.Accent, () => OpenLetter(letter!)),
+                new("VIẾT", true, ModernHudTheme.Success, () => ComposeTo(string.Empty)),
+                new("XÓA", letter != null, ModernHudTheme.Danger, () => ConfirmDeleteLetter(letter!)),
             };
         }
 
@@ -145,7 +145,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             if (name.Length == 0) return;
             if (_friends.IsFriend(name))
             {
-                RequestDialog.ShowInfo($"{name} is already on your friend list.");
+                RequestDialog.ShowInfo($"{name} đã có trong danh sách bạn.");
                 return;
             }
             if (Service is { } service)
@@ -177,11 +177,11 @@ namespace Client.Main.Controls.UI.Game.Friends
             => (Scene as Scenes.GameScene)?.LetterRead?.Open(letter);
 
         private void ConfirmDelete(FriendEntry friend)
-            => RequestDialog.Show($"Remove {friend.Name} from your friend list?",
+            => RequestDialog.Show($"Xóa {friend.Name} khỏi danh sách bạn?",
                 onAccept: () => { if (Service is { } service) _ = service.SendFriendDeleteAsync(friend.Name); });
 
         private static void ConfirmDeleteLetter(LetterEntry letter)
-            => RequestDialog.Show($"Delete the letter \"{letter.Subject}\" from {letter.Sender}?",
+            => RequestDialog.Show($"Xóa thư \"{letter.Subject}\" của {letter.Sender}?",
                 onAccept: () => { if (Service is { } service) _ = service.SendLetterDeleteRequestAsync(letter.Index); });
 
         // ─────────────────────────────── Update ───────────────────────────────
@@ -247,7 +247,7 @@ namespace Client.Main.Controls.UI.Game.Friends
         protected override void DrawContent(SpriteBatch sb, GameTime gameTime)
         {
             var pixel = GraphicsManager.Instance.Pixel;
-            PlayerShopUi.DrawPill(sb, Translate(OnlineLocal), _friends.IsOnline ? "ONLINE" : "OFFLINE",
+            PlayerShopUi.DrawPill(sb, Translate(OnlineLocal), _friends.IsOnline ? "TRỰC TUYẾN" : "NGOẠI TUYẾN",
                 _friends.IsOnline ? ModernHudTheme.Success : ModernHudTheme.TextGray, Alpha);
 
             for (int i = 0; i < TabNames.Length; i++)
@@ -269,7 +269,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             DrawScrollBar(sb, new Rectangle(list.X, list.Y + 20, list.Width, RowHeight * VisibleRows), _scroll, VisibleRows, RowCount);
 
             if (_tab == Tab.Friends)
-                PlayerShopUi.DrawButton(sb, Translate(AddLocal), "ADD", _addHovered, _nameField.Value.Trim().Length > 0, ModernHudTheme.Success, Alpha, 12f);
+                PlayerShopUi.DrawButton(sb, Translate(AddLocal), "THÊM", _addHovered, _nameField.Value.Trim().Length > 0, ModernHudTheme.Success, Alpha, 12f);
 
             var buttons = GetButtons();
             for (int i = 0; i < buttons.Count; i++)
@@ -293,7 +293,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             var friends = _friends.GetFriends();
             if (friends.Count == 0)
             {
-                PlayerShopUi.DrawTextCentered(sb, _friends.IsInitialized ? "Your friend list is empty." : "Loading...",
+                PlayerShopUi.DrawTextCentered(sb, _friends.IsInitialized ? "Chưa có bạn nào." : "Đang tải...",
                     new Rectangle(list.X, list.Y + list.Height / 2 - 8, list.Width, 16), ModernHudTheme.TextGray, 12f, Alpha);
                 return;
             }
@@ -307,7 +307,7 @@ namespace Client.Main.Controls.UI.Game.Friends
                 sb.Draw(GraphicsManager.Instance.Pixel, dot, (friend.IsOnline ? ModernHudTheme.Success : ModernHudTheme.TextGray * 0.5f) * Alpha);
                 PlayerShopUi.DrawText(sb, friend.Name, new Vector2(nameX + 6, row.Y + 3),
                     friend.IsOnline ? ModernHudTheme.TextWhite : ModernHudTheme.TextGray * 0.8f, 12f, Alpha);
-                PlayerShopUi.DrawText(sb, friend.IsOnline ? $"Server {friend.ServerId + 1}" : "Offline", new Vector2(stateX, row.Y + 3),
+                PlayerShopUi.DrawText(sb, friend.IsOnline ? $"Máy chủ {friend.ServerId + 1}" : "Ngoại tuyến", new Vector2(stateX, row.Y + 3),
                     friend.IsOnline ? ModernHudTheme.Success : ModernHudTheme.TextGray * 0.7f, 11f, Alpha);
             }
         }
@@ -315,13 +315,13 @@ namespace Client.Main.Controls.UI.Game.Friends
         private void DrawLetters(SpriteBatch sb, Rectangle list, Rectangle header)
         {
             int fromX = list.X + 10, subjectX = list.X + 100;
-            PlayerShopUi.DrawText(sb, "From", new Vector2(fromX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, "Subject", new Vector2(subjectX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Người gửi", new Vector2(fromX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Tiêu đề", new Vector2(subjectX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
 
             var letters = _friends.GetLetters();
             if (letters.Count == 0)
             {
-                PlayerShopUi.DrawTextCentered(sb, "Your letter box is empty.", new Rectangle(list.X, list.Y + list.Height / 2 - 8, list.Width, 16),
+                PlayerShopUi.DrawTextCentered(sb, "Hộp thư trống.", new Rectangle(list.X, list.Y + list.Height / 2 - 8, list.Width, 16),
                     ModernHudTheme.TextGray, 12f, Alpha);
                 return;
             }
@@ -340,6 +340,6 @@ namespace Client.Main.Controls.UI.Game.Friends
         }
 
         protected override void DrawOverlay(SpriteBatch sb, GameTime gameTime)
-            => DrawPlaceholder(sb, _nameField, "Character name to add");
+            => DrawPlaceholder(sb, _nameField, "Tên nhân vật muốn thêm");
     }
 }

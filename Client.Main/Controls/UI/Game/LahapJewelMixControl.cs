@@ -249,41 +249,41 @@ namespace Client.Main.Controls.UI.Game
                 uint fee = (uint)(button + 1) * CombineFeePerTen;
                 if (_singles[row] < count)
                 {
-                    hint = $"Not enough {mix.Name}: you have {_singles[row]}, need {count}.";
+                    hint = $"Không đủ {mix.Name}: có {_singles[row]}, cần {count}.";
                     return false;
                 }
 
                 if (_zen < fee)
                 {
-                    hint = $"Not enough Zen: combining {count} jewels costs {FormatZen(fee)} Zen.";
+                    hint = $"Không đủ Zen: gộp {count} viên tốn {FormatZen(fee)} Zen.";
                     return false;
                 }
 
-                hint = $"Combine {count} {mix.Name} into a pack for {FormatZen(fee)} Zen.";
+                hint = $"Gộp {count} {mix.Name} thành một gói với {FormatZen(fee)} Zen.";
                 return true;
             }
 
             if (_packs[row] == 0)
             {
-                hint = $"You have no packed {mix.Name}.";
+                hint = $"Bạn không có gói {mix.Name}.";
                 return false;
             }
 
             int pieces = _firstPackSlot[row] != 0xFF ? _firstPackPieces[row] : 10;
             if (_zen < UnpackFee)
             {
-                hint = $"Not enough Zen: unpacking costs {FormatZen(UnpackFee)} Zen.";
+                hint = $"Không đủ Zen: tách gói tốn {FormatZen(UnpackFee)} Zen.";
                 return false;
             }
 
             // The server takes the fee before it checks the free space, so do not even try without enough room.
             if (_freeSlots < pieces)
             {
-                hint = $"Unpacking {pieces} jewels needs {pieces} free inventory slots, you have {_freeSlots}.";
+                hint = $"Tách {pieces} viên cần {pieces} ô trống, bạn còn {_freeSlots}.";
                 return false;
             }
 
-            hint = $"Unpack a pack of {pieces} {mix.Name} for {FormatZen(UnpackFee)} Zen.";
+            hint = $"Tách gói {pieces} {mix.Name} với {FormatZen(UnpackFee)} Zen.";
             return true;
         }
 
@@ -399,7 +399,7 @@ namespace Client.Main.Controls.UI.Game
             try
             {
                 PlayerShopUi.DrawWindow(sb, DisplayRectangle, Alpha);
-                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), "LAHAP", "Jewel bundles", Alpha);
+                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), "LAHAP", "Gộp ngọc", Alpha);
                 PlayerShopUi.DrawCloseButton(sb, Translate(CloseLocal), _closeHovered, Alpha);
 
                 var body = Translate(BodyLocal);
@@ -421,12 +421,12 @@ namespace Client.Main.Controls.UI.Game
             var header = new Rectangle(body.X + 1, body.Y + 1, body.Width - 2, ListHeaderHeight - 1);
             sb.Draw(pixel, header, ModernHudTheme.BgMid * Alpha);
             int x = DisplayRectangle.X;
-            PlayerShopUi.DrawText(sb, "Jewel", new Vector2(x + NameX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawTextCentered(sb, "Single", new Rectangle(x + SinglesX, header.Y, SinglesWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawTextCentered(sb, "Packs", new Rectangle(x + PacksX, header.Y, PacksWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Ngọc", new Vector2(x + NameX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawTextCentered(sb, "Lẻ", new Rectangle(x + SinglesX, header.Y, SinglesWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawTextCentered(sb, "Gói", new Rectangle(x + PacksX, header.Y, PacksWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
             int combineWidth = CombineButtons * CombineWidth + (CombineButtons - 1) * ButtonGap;
-            PlayerShopUi.DrawTextCentered(sb, "Combine", new Rectangle(x + CombineX, header.Y, combineWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawTextCentered(sb, "Unpack", new Rectangle(x + UnpackX, header.Y, UnpackWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawTextCentered(sb, "Gộp", new Rectangle(x + CombineX, header.Y, combineWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawTextCentered(sb, "Tách", new Rectangle(x + UnpackX, header.Y, UnpackWidth, header.Height), ModernHudTheme.TextGold, 11f, Alpha);
         }
 
         private void DrawRow(SpriteBatch sb, Texture2D pixel, int row)
@@ -449,7 +449,7 @@ namespace Client.Main.Controls.UI.Game
 
             for (int button = 0; button <= UnpackButton; button++)
             {
-                string label = button == UnpackButton ? "Unpack" : ((button + 1) * 10).ToString(CultureInfo.InvariantCulture);
+                string label = button == UnpackButton ? "Tách" : ((button + 1) * 10).ToString(CultureInfo.InvariantCulture);
                 bool enabled = CanUse(row, button, out _);
                 bool hovered = _hoveredRow == row && _hoveredButton == button;
                 PlayerShopUi.DrawButton(sb, Translate(ButtonLocal(row, button)), label, hovered, enabled, ModernHudTheme.Accent, Alpha, 12f);
@@ -462,15 +462,15 @@ namespace Client.Main.Controls.UI.Game
             int right = DisplayRectangle.Right - Pad - 2;
             float y = DisplayRectangle.Y + InfoY;
 
-            PlayerShopUi.DrawText(sb, $"Combine: {FormatZen(CombineFeePerTen)} Zen per 10 jewels (pack +0/+1/+2 = 10/20/30 jewels).",
+            PlayerShopUi.DrawText(sb, $"Gộp: {FormatZen(CombineFeePerTen)} Zen mỗi 10 viên (gói +0/+1/+2 = 10/20/30 viên).",
                 new Vector2(left, y), ModernHudTheme.TextGray, 11f, Alpha);
             y += LineHeight;
-            PlayerShopUi.DrawText(sb, $"Unpack: {FormatZen(UnpackFee)} Zen; needs as many free inventory slots as jewels.",
+            PlayerShopUi.DrawText(sb, $"Tách: {FormatZen(UnpackFee)} Zen; cần đủ ô trống cho số ngọc.",
                 new Vector2(left, y), ModernHudTheme.TextGray, 11f, Alpha);
             y += LineHeight + 6;
 
             PlayerShopUi.DrawText(sb, $"Zen: {FormatZen(_zen)}", new Vector2(left, y), ModernHudTheme.TextGold, 12f, Alpha);
-            string free = $"Free inventory slots: {_freeSlots}";
+            string free = $"Ô trống trong túi: {_freeSlots}";
             PlayerShopUi.DrawText(sb, free, new Vector2(right - PlayerShopUi.Measure(free, 12f).X, y), ModernHudTheme.TextWhite, 12f, Alpha);
             y += LineHeight + 2;
 

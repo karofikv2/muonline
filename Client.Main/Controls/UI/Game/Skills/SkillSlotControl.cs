@@ -290,7 +290,7 @@ namespace Client.Main.Controls.UI.Game.Skills
                     DrawCenteredText(
                         spriteBatch,
                         font,
-                        "EMPTY",
+                        "TRỐNG",
                         iconArea,
                         ModernHudTheme.TextDark * Alpha,
                         textScale);
@@ -478,13 +478,13 @@ namespace Client.Main.Controls.UI.Game.Skills
 
             string typeText = skillType switch
             {
-                SkillType.Area => "Area",
-                SkillType.Target => "Target",
-                SkillType.Self => "Self",
+                SkillType.Area => "Diện rộng",
+                SkillType.Target => "Đơn",
+                SkillType.Self => "Bản thân",
                 _ => "Unknown"
             };
 
-            var tooltip = $"{skillName}\nType: {typeText}  •  Lv {_skill.SkillLevel}";
+            var tooltip = $"{skillName}\nLoại: {typeText}  •  Cấp {_skill.SkillLevel}";
 
             if (manaCost > 0 || agCost > 0)
             {
@@ -496,13 +496,13 @@ namespace Client.Main.Controls.UI.Game.Skills
             if (skillDef != null)
             {
                 if (skillDef.Damage > 0)
-                    tooltip += $"\nDamage: {skillDef.Damage}";
+                    tooltip += $"\nSát thương: {skillDef.Damage}";
 
                 if (range > 0)
-                    tooltip += $"\nRange: {range}";
+                    tooltip += $"\nTầm: {range}";
 
                 if (skillDef.RequiredLevel > 0)
-                    tooltip += $"\nRequired Lv: {skillDef.RequiredLevel}";
+                    tooltip += $"\nCần cấp: {skillDef.RequiredLevel}";
 
                 // Stat requirements (SourceMain: DemendConditionCheckSkill display)
                 bool hasStats = skillDef.RequiredStrength > 0 || skillDef.RequiredDexterity > 0
@@ -511,17 +511,17 @@ namespace Client.Main.Controls.UI.Game.Skills
                 {
                     tooltip += "\n---";
                     if (skillDef.RequiredStrength > 0)
-                        tooltip += $"\nStr: {skillDef.RequiredStrength}";
+                        tooltip += $"\nSức mạnh: {skillDef.RequiredStrength}";
                     if (skillDef.RequiredDexterity > 0)
-                        tooltip += $"\nDex: {skillDef.RequiredDexterity}";
+                        tooltip += $"\nNhanh nhẹn: {skillDef.RequiredDexterity}";
                     if (skillDef.RequiredEnergy > 0)
-                        tooltip += $"\nEne: {skillDef.RequiredEnergy}"; // checked as is (SkillManager.GetUnmetDemand)
+                        tooltip += $"\nNăng lượng: {skillDef.RequiredEnergy}"; // checked as is (SkillManager.GetUnmetDemand)
                     if (skillDef.RequiredLeadership > 0)
-                        tooltip += $"\nCmd: {skillDef.RequiredLeadership}";
+                        tooltip += $"\nMệnh lệnh: {skillDef.RequiredLeadership}";
                 }
 
                 if (skillDef.Delay > 0)
-                    tooltip += $"\nCooldown: {skillDef.Delay / 1000f:F1}s";
+                    tooltip += $"\nHồi chiêu: {skillDef.Delay / 1000f:F1} giây";
 
                 if (skillDef.MasteryType > 0)
                     tooltip += $"\nMastery: Tier {skillDef.MasteryType}";

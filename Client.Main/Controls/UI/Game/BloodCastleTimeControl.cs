@@ -101,7 +101,7 @@ namespace Client.Main.Controls.UI.Game
             // Chaos Castle: remaining monsters and players plus the collapse stage (NewUIChaosCastleTime).
             if (_chaosCastleMode)
             {
-                string remainText = $"Remaining: {_killedMonsters}";
+                string remainText = $"Còn lại: {_killedMonsters}";
                 Vector2 remainSize = _font.MeasureString(remainText) * scale;
                 DrawTextWithShadow(sb, _font, remainText, rect.X + (rect.Width - remainSize.X) / 2f, y, scale, Theme.TextNormal);
                 y += _font.LineSpacing * scale + 4;
@@ -114,7 +114,7 @@ namespace Client.Main.Controls.UI.Game
             }
 
             // "Remaining Time" label
-            string label = "Remaining Time";
+            string label = "Thời gian còn";
             Vector2 labelSize = _font.MeasureString(label) * scale;
             float labelX = rect.X + (rect.Width - labelSize.X) / 2f;
             DrawTextWithShadow(sb, _font, label, labelX, y, scale, Theme.TextWhite);

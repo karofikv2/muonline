@@ -35,7 +35,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         internal static void ShowSystemMessage(string text)
         {
             MuGame.ScheduleOnMainThread(() =>
-                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("System", text, MessageType.System));
+                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("Hệ thống", text, MessageType.System));
         }
 
         // ──────────────────────────── Shared packets (called from MiscGamePacketHandler) ────────────────────────────
@@ -87,7 +87,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 if (success)
                     KanturuGatewayWindow.Instance.Hide();
                 else
-                    RequestDialog.ShowInfo("You cannot enter Kanturu right now.");
+                    RequestDialog.ShowInfo("Lúc này chưa vào được Kanturu.");
             });
             return Task.CompletedTask;
         }
@@ -171,8 +171,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             int altar = BinaryPrimitives.ReadUInt16BigEndian(packet.Span[6..]) - 317;
             MuGame.ScheduleOnMainThread(() => CrywolfEventState.SetAltarState(altar, altarState));
             ShowSystemMessage(success
-                ? $"You are now the guardian of altar {altar + 1}. Pray to protect the Wolf Statue."
-                : $"The contract with altar {altar + 1} failed.");
+                ? $"Bạn đang giữ tế đàn {altar + 1}. Cầu nguyện để bảo vệ Tượng Sói."
+                : $"Không nhận được tế đàn {altar + 1}.");
             return Task.CompletedTask;
         }
 
@@ -305,7 +305,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (packet.Length < 5) return Task.CompletedTask;
             bool success = packet.Span[4] == 1;
             MuGame.ScheduleOnMainThread(() => RaklionEventState.SetBattleResult(success));
-            ShowSystemMessage(success ? "Selupan has been defeated!" : "The battle against Selupan has failed.");
+            ShowSystemMessage(success ? "Selupan đã bị hạ!" : "Trận đánh Selupan thất bại.");
             return Task.CompletedTask;
         }
 
@@ -322,17 +322,17 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
         public static string DescribeLuckyCoinRegistration(byte result, uint count) => result switch
         {
-            1 => $"The Lucky Coin was registered. Registered Lucky Coins: {count}.",
-            0 => "You have no Lucky Coin in your inventory.",
+            1 => $"Đã nộp Lucky Coin. Tổng đã nộp: {count}.",
+            0 => "Trong túi không có Lucky Coin.",
             100 => "This account has already applied.",
             _ => $"The Lucky Coin registration failed ({result}).",
         };
 
         public static string DescribeLuckyCoinExchange(byte result) => result switch
         {
-            1 => "The Lucky Coins were exchanged.",
-            0 => "You don't have enough Lucky Coins.",
-            2 => "Your inventory needs a free space of 2 x 4.",
+            1 => "Đã đổi Lucky Coin.",
+            0 => "Không đủ Lucky Coin.",
+            2 => "Túi cần trống một khoảng 2 x 4.",
             _ => $"The Lucky Coin exchange failed ({result}).",
         };
 

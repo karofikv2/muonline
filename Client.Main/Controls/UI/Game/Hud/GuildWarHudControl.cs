@@ -43,11 +43,11 @@ namespace Client.Main.Controls.UI.Game.Hud
         {
             string timer = guilds.SoccerRemainingSeconds > 0 ? $"{guilds.SoccerRemainingSeconds / 60}:{guilds.SoccerRemainingSeconds % 60:00}" : string.Empty;
             if (guilds.SoccerScoreVisible)
-                return new View("BATTLE SOCCER", guilds.SoccerRedTeam, guilds.SoccerBlueTeam, guilds.SoccerRedGoals, guilds.SoccerBlueGoals, timer);
+                return new View("BÓNG ĐÁ", guilds.SoccerRedTeam, guilds.SoccerBlueTeam, guilds.SoccerRedGoals, guilds.SoccerBlueGoals, timer);
             if (!guilds.IsInWar)
                 return null;
-            string own = guilds.OwnGuild?.Name is { Length: > 0 } name ? name : "Your guild";
-            return new View(guilds.WarType == GuildWarType.Soccer ? "BATTLE SOCCER" : "GUILD WAR",
+            string own = guilds.OwnGuild?.Name is { Length: > 0 } name ? name : "Bang của bạn";
+            return new View(guilds.WarType == GuildWarType.Soccer ? "BÓNG ĐÁ" : "BANG CHIẾN",
                 own, guilds.WarEnemyGuild, guilds.WarOwnScore, guilds.WarEnemyScore, timer);
         }
 

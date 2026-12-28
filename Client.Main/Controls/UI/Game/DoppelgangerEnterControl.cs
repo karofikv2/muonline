@@ -15,7 +15,7 @@ namespace Client.Main.Controls.UI.Game
 
         private DoppelgangerEnterControl() : base(110, 1)
         {
-            AddButton(0, 0, 2, () => "ENTER", () => !EnterLocked,
+            AddButton(0, 0, 2, () => "VÀO", () => !EnterLocked,
                 () => _ = MuGame.Network?.GetCharacterService()?.SendDoppelgangerEnterRequestAsync());
             AddCloseButton(0, 1, 2);
         }
@@ -29,9 +29,9 @@ namespace Client.Main.Controls.UI.Game
 
         public override IReadOnlyList<string> BodyLines =>
         [
-            _minutes == 0 ? "You may now enter." : $"The entrance opens in {_minutes} minute(s).",
-            "Ticket: Mirror of Dimensions or Doppelganger Free Ticket.",
-            "Stop the monsters before they reach the magic circle.",
+            _minutes == 0 ? "Đã vào được." : $"Cửa mở sau {_minutes} phút.",
+            "Vé: Mirror of Dimensions hoặc vé Doppelganger miễn phí.",
+            "Chặn quái trước khi chúng tới vòng phép.",
         ];
 
         public void ShowEntry(byte minutesUntilOpen)

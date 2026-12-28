@@ -46,7 +46,7 @@ namespace Client.Main.Controls.UI.Loading
         public string Title { get; set; }
 
         /// <summary>Small caption above <see cref="Title"/>.</summary>
-        public string Subtitle { get; set; } = "Entering";
+        public string Subtitle { get; set; } = "Đang vào";
 
         public bool ShowStats { get; set; }
         public string SizeText { get; set; } = string.Empty;
@@ -306,9 +306,9 @@ namespace Client.Main.Controls.UI.Loading
             float tipAlpha = MathHelper.Clamp(Math.Min(phase, TipSeconds - phase) / 0.5f, 0f, 1f) * a;
             string tip = LoadingArt.Tips[(_firstTip + (int)(_time / TipSeconds)) % LoadingArt.Tips.Count];
             Vector2 tipSize = OrnateDraw.Measure(tip, 13f);
-            Vector2 labelSize = OrnateDraw.Measure("TIP", 13f);
+            Vector2 labelSize = OrnateDraw.Measure("MẸO", 13f);
             float start = row.Center.X - (tipSize.X + labelSize.X + 10) / 2f;
-            OrnateDraw.Text(sb, "TIP", new Vector2(start, row.Y), 13f, OrnateStyle.Gold, tipAlpha, bold: true);
+            OrnateDraw.Text(sb, "MẸO", new Vector2(start, row.Y), 13f, OrnateStyle.Gold, tipAlpha, bold: true);
             OrnateDraw.Text(sb, tip, new Vector2(start + labelSize.X + 10, row.Y), 13f, OrnateStyle.TextLight, tipAlpha);
         }
     }

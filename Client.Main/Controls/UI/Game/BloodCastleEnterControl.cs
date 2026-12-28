@@ -135,10 +135,10 @@ namespace Client.Main.Controls.UI.Game
 
         private static readonly string[] InstructionLines =
         {
-            "Enter with an Invisibility Cloak ticket matching your gate level.",
-            "Only the highlighted gate matches your level.",
-            "Each gate corresponds to a specific level range.",
-            "Special classes (Dark Lord, Dark, Rage Fighter) have different level requirements."
+            "Cần vé Invisibility Cloak đúng cấp cổng của bạn.",
+            "Chỉ cổng đang sáng là hợp cấp của bạn.",
+            "Mỗi cổng dành cho một khoảng cấp.",
+            "Dark Lord, Magic Gladiator, Rage Fighter có mức cấp riêng."
         };
 
         private BloodCastleEnterControl()
@@ -451,7 +451,7 @@ namespace Client.Main.Controls.UI.Game
 
                 if (isActive)
                 {
-                    string actionText = _hasMatchingTicket ? "ENTER" : "TICKET";
+                    string actionText = _hasMatchingTicket ? "VÀO" : "VÉ";
                     Color actionColor = _hasMatchingTicket ? Theme.Success : Theme.Warning;
                     Vector2 actionSize = _font.MeasureString(actionText) * FONT_SCALE_SMALL;
                     float actionX = rowRect.Right - actionSize.X - 12;
@@ -463,23 +463,23 @@ namespace Client.Main.Controls.UI.Game
 
         private void DrawFooterStatus(SpriteBatch sb)
         {
-            string gateText = $"Active Gate: Blood Castle {_activeIndex + 1}";
+            string gateText = $"Cổng của bạn: Blood Castle {_activeIndex + 1}";
             string statusText;
             Color statusColor;
 
             if (_hasMatchingTicket)
             {
-                statusText = $"Ticket OK: Blood Castle {_expectedTicketLevel}";
+                statusText = $"Vé đúng: Blood Castle {_expectedTicketLevel}";
                 statusColor = Theme.Success;
             }
             else if (_hasAnyTicket)
             {
-                statusText = $"Ticket mismatch: need BC{_expectedTicketLevel}, have BC{_foundTicketLevel}";
+                statusText = $"Sai vé: cần BC{_expectedTicketLevel}, đang có BC{_foundTicketLevel}";
                 statusColor = Theme.Warning;
             }
             else
             {
-                statusText = "Invisibility Cloak required to enter.";
+                statusText = "Cần Invisibility Cloak để vào.";
                 statusColor = Theme.Danger;
             }
 
@@ -656,11 +656,11 @@ namespace Client.Main.Controls.UI.Game
                 _entryLabels[i] = $"Blood Castle {i + 1}";
                 if (i == ENTRY_COUNT - 1)
                 {
-                    _entryRanges[i] = "Master Level";
+                    _entryRanges[i] = "Cấp Master";
                 }
                 else
                 {
-                    _entryRanges[i] = $"Lv {ranges[i].Min}~{ranges[i].Max}";
+                    _entryRanges[i] = $"Cấp {ranges[i].Min}~{ranges[i].Max}";
                 }
             }
 

@@ -65,7 +65,7 @@ namespace Client.Main.Scenes
         public bool IsChangingWorld => _isChangingWorld;
         public LoadingScreenControl LoadingScreen => _loadingScreen;
 
-        public void EnsureLoadingScreen(string message = "Loading Game...")
+        public void EnsureLoadingScreen(string message = "Đang vào game...")
         {
             if (_loadingScreen == null)
             {
@@ -145,7 +145,7 @@ namespace Client.Main.Scenes
                     previousWorld.AudioSuppressed = true;
 
                 _scopeImportController?.ClearObjectTracking();
-                EnsureLoadingScreen("Loading world...");
+                EnsureLoadingScreen("Đang tải map...");
                 _loadingScreen.Progress = 0f;
                 _loadingView?.SetDestination(worldType);
                 await LoadingScreenView.PreloadAsync(_loadingView?.Art);

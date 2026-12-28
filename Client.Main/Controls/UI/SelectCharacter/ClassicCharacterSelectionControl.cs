@@ -256,11 +256,11 @@ public sealed class ClassicCharacterSelectionControl : UIControl
             if (i < _entries.Count)
                 DrawEntry(sprite, font, rect, _entries[i]);
             else
-                DrawCentered(sprite, font, "Vacant Character Slot", rect, ModernHudTheme.TextGray, 0.42f);
+                DrawCentered(sprite, font, "Ô trống", rect, ModernHudTheme.TextGray, 0.42f);
         }
 
         DrawButton(sprite, pixel, font, _startTexture, _startRect, StartSource,
-            CanEnter, "START GAME", ModernHudTheme.Success);
+            CanEnter, "VÀO GAME", ModernHudTheme.Success);
         DrawButton(sprite, pixel, font, _backTexture, _backRect, BackSource,
             true, "", ModernHudTheme.Accent);
         DrawButton(sprite, pixel, font, _deleteTexture, _deleteRect, DeleteSource,

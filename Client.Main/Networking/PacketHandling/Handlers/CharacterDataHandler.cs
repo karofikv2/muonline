@@ -77,7 +77,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                             var gameScene = MuGame.Instance?.ActiveScene as Scenes.GameScene;
                             if (gameScene != null)
                             {
-                                gameScene.ChatLog?.AddMessage("System", "You received a buff from Elf Soldier that enhances attack and defense!", Models.MessageType.Info);
+                                gameScene.ChatLog?.AddMessage("Hệ thống", "Elf Soldier đã buff cho bạn, tăng công và thủ!", Models.MessageType.Info);
                             }
                         });
                     }
@@ -533,7 +533,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 if (newLevel > oldLevel)
                 {
                     _logger.LogInformation("🎉 LEVEL UP! You are now level {Level} with {Points} points.", newLevel, newPoints);
-                    Console.WriteLine($"*** LEVEL UP! You are now level {newLevel}! ***");
+                    Console.WriteLine($"*** LÊN CẤP! Bạn đã đạt cấp {newLevel}! ***");
                     SoundController.Instance.PlayBuffer("Sound/pLevelUp.wav");
                     MuGame.ScheduleOnMainThread(async () =>
                     {
@@ -559,7 +559,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         gameScene.World.Objects.Add(levelUpEffect);
                         await levelUpEffect.Load(); // Asynchronously load the effect and its children
 
-                        gameScene.ChatLog?.AddMessage("System", $"You have reached Level {newLevel}! You have {newPoints} stat points remaining.", Models.MessageType.System);
+                        gameScene.ChatLog?.AddMessage("Hệ thống", $"Bạn đã đạt cấp {newLevel}! Còn {newPoints} điểm chưa cộng.", Models.MessageType.System);
                     });
                 }
                 else
@@ -811,7 +811,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
                     if (gameScene != null)
                     {
-                        gameScene.ChatLog?.AddMessage("System", $"Gained {addedExperience} experience.", Client.Main.Models.MessageType.System);
+                        gameScene.ChatLog?.AddMessage("Hệ thống", $"Nhận {addedExperience} kinh nghiệm.", Client.Main.Models.MessageType.System);
 
                         if (addedExperience > 0 &&
                             killedObjectId != 0 &&
@@ -1165,7 +1165,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 if (mlvl > oldMasterLevel)
                 {
                     _logger.LogInformation("Ⓜ️ MASTER LEVEL UP! Level {Lvl}, Points {Pts}", mlvl, mpts);
-                    Console.WriteLine($"*** MASTER LEVEL UP! You are now master level {mlvl}! ***");
+                    Console.WriteLine($"*** LÊN CẤP MASTER! Bạn đã đạt cấp master {mlvl}! ***");
                     // SourceMain5.2 plays the level-up sound on the display-effect packet (0x48).
                     MuGame.ScheduleOnMainThread(async () =>
                     {
@@ -1178,7 +1178,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                                 angle: gameScene.Hero.Angle);
                             gameScene.World.Objects.Add(levelUpEffect);
                             await levelUpEffect.Load();
-                            gameScene.ChatLog?.AddMessage("System", $"You have reached Master Level {mlvl}! You have {mpts} master points remaining.", Client.Main.Models.MessageType.System);
+                            gameScene.ChatLog?.AddMessage("Hệ thống", $"Bạn đã đạt cấp Master {mlvl}! Còn {mpts} điểm Master.", Client.Main.Models.MessageType.System);
                         }
                     });
                 }

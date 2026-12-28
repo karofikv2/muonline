@@ -175,19 +175,19 @@ namespace Client.Main.Controls.UI.Game.Inventory
             }
             if (fromSlot < 12)
             {
-                RequestDialog.ShowInfo("Unequip the item before putting it in your shop.");
+                RequestDialog.ShowInfo("Tháo đồ ra rồi mới bày bán.");
                 return;
             }
             if (fromSlot >= FirstSlot)
             {
-                RequestDialog.ShowInfo("This item cannot be placed in the shop.");
+                RequestDialog.ShowInfo("Món này không bày bán được.");
                 return;
             }
 
             int width = item.Definition.Width, height = item.Definition.Height;
             if (!CanPlace(cell.X, cell.Y, width, height) && !TryFindFreeCell(width, height, out cell))
             {
-                RequestDialog.ShowInfo("There is no room for this item in your shop.");
+                RequestDialog.ShowInfo("Shop hết chỗ cho món này.");
                 return;
             }
 
@@ -196,8 +196,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
         private bool CanEditItems(out string? reason)
         {
-            reason = _state.IsPlayerShopOpen ? "Close your shop before changing its items or prices."
-                   : IsBusy ? "Please wait until the previous item operation is confirmed."
+            reason = _state.IsPlayerShopOpen ? "Đóng shop rồi mới đổi đồ hoặc giá."
+                   : IsBusy ? "Chờ thao tác trước xong đã."
                    : null;
             return reason == null;
         }
@@ -298,7 +298,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             if (_pricing is not { } request) return;
             if (!PlayerShopUi.TryParseZen(_price.Value, out uint price))
             {
-                SetStatus("Enter a price between 1 and 2,147,483,647 Zen (e.g. 500k, 1.5kk).", ModernHudTheme.Danger);
+                SetStatus("Nhập giá từ 1 đến 2.147.483.647 Zen (ví dụ 500k, 1.5kk).", ModernHudTheme.Danger);
                 return;
             }
             if (!CanEditItems(out string? reason))
@@ -313,7 +313,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 !CanPlace(cell.X, cell.Y, request.Item.Definition.Width, request.Item.Definition.Height))
             {
                 CancelPricing();
-                RequestDialog.ShowInfo("That shop position is no longer free.");
+                RequestDialog.ShowInfo("Chỗ này đã có đồ.");
                 return;
             }
 
@@ -348,7 +348,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
         {
             if (!_state.TryBeginPlayerShopPrice(fromSlot, toSlot, price))
             {
-                RequestDialog.ShowInfo("Another item operation is pending or this item is unavailable.");
+                RequestDialog.ShowInfo("Đang chờ thao tác trước, hoặc món này không dùng được.");
                 return;
             }
             _pendingItem = rawData;
@@ -366,18 +366,18 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 if (!success || expected == null || _state.IsPlayerShopOpen ||
                     !_state.GetInventoryItems().TryGetValue(from, out var current) || !current.SequenceEqual(expected))
                 {
-                    RequestDialog.ShowInfo("The item price was not confirmed or the item changed. Nothing was moved.");
+                    RequestDialog.ShowInfo("Chưa xác nhận được giá, đồ vẫn ở chỗ cũ.");
                     return;
                 }
                 if (from == to)
                 {
                     _prices[to] = price;
-                    SetStatus($"Price set to {PlayerShopUi.FormatZen(price)} Zen.", ModernHudTheme.Success);
+                    SetStatus($"Đã đặt giá {PlayerShopUi.FormatZen(price)} Zen.", ModernHudTheme.Success);
                     return;
                 }
                 if (!_state.TryBeginPlayerShopMove(from, to))
                 {
-                    RequestDialog.ShowInfo("Another item operation is pending. Nothing was moved.");
+                    RequestDialog.ShowInfo("Đang chờ thao tác trước, đồ vẫn ở chỗ cũ.");
                     return;
                 }
                 _movingPrice = price;
@@ -386,7 +386,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 {
                     _state.TryFinishPlayerShopMove(to, out _);
                     _movingPrice = 0;
-                    RequestDialog.ShowInfo("Could not send the item move.");
+                    RequestDialog.ShowInfo("Chưa chuyển được đồ.");
                 }
             });
         }
@@ -398,12 +398,12 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 if (success && PlayerShopUi.IsShopSlot(to) && _movingPrice > 0)
                 {
                     _prices[to] = _movingPrice;
-                    SetStatus($"Item added for {PlayerShopUi.FormatZen(_movingPrice)} Zen.", ModernHudTheme.Success);
+                    SetStatus($"Đã bày bán giá {PlayerShopUi.FormatZen(_movingPrice)} Zen.", ModernHudTheme.Success);
                 }
                 if (success && PlayerShopUi.IsShopSlot(from))
                 {
                     _prices.Remove(from);
-                    if (!PlayerShopUi.IsShopSlot(to)) SetStatus("Item returned to your inventory.", ModernHudTheme.TextWhite);
+                    if (!PlayerShopUi.IsShopSlot(to)) SetStatus("Đã trả đồ về túi.", ModernHudTheme.TextWhite);
                 }
                 _movingPrice = 0;
             });
@@ -420,7 +420,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             var service = MuGame.Network?.GetCharacterService();
             if (service != null)
             {
-                SetStatus("Opening shop...", ModernHudTheme.TextGold);
+                SetStatus("Đang mở shop...", ModernHudTheme.TextGold);
                 _state.PendingPlayerShopTitle = _title.Value.Trim();
                 await service.SendPlayerShopOpenAsync(_state.PendingPlayerShopTitle);
             }
@@ -432,7 +432,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             var service = MuGame.Network?.GetCharacterService();
             if (service != null)
             {
-                SetStatus("Closing shop...", ModernHudTheme.TextGold);
+                SetStatus("Đang đóng shop...", ModernHudTheme.TextGold);
                 await service.SendPlayerShopCloseAsync();
             }
         }
@@ -440,11 +440,11 @@ namespace Client.Main.Controls.UI.Game.Inventory
         private string? GetOpenBlocker()
         {
             string title = _title.Value.Trim();
-            if (string.IsNullOrWhiteSpace(title)) return "Enter a shop name.";
-            if (Encoding.UTF8.GetByteCount(title) > MaxTitleBytes) return "The shop name is too long.";
-            if (_shopItems.Count == 0) return "Add at least one item.";
+            if (string.IsNullOrWhiteSpace(title)) return "Nhập tên shop.";
+            if (Encoding.UTF8.GetByteCount(title) > MaxTitleBytes) return "Tên shop quá dài.";
+            if (_shopItems.Count == 0) return "Cần ít nhất một món.";
             int unpriced = _shopItems.Keys.Count(slot => !_prices.ContainsKey(slot));
-            if (unpriced > 0) return unpriced == 1 ? "1 item has no price." : $"{unpriced} items have no price.";
+            if (unpriced > 0) return unpriced == 1 ? "1 món chưa có giá." : $"{unpriced} món chưa có giá.";
             return null;
         }
 
@@ -457,7 +457,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 int index = entry.Key - 12;
                 if (index < 0 || index >= columns * rows) continue;
                 var existing = ItemDatabase.GetItemDefinition(entry.Value);
-                if (existing == null) { RequestDialog.ShowInfo("Cannot determine free inventory space."); return; }
+                if (existing == null) { RequestDialog.ShowInfo("Chưa tính được chỗ trống trong túi."); return; }
                 int startX = index % columns, startY = index / columns;
                 for (int y = startY; y < Math.Min(rows, startY + existing.Height); y++)
                     for (int x = startX; x < Math.Min(columns, startX + existing.Width); x++) occupied[x, y] = true;
@@ -475,11 +475,11 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 if (service == null || !await service.SendPlayerShopMoveAsync(fromSlot, toSlot))
                 {
                     _state.TryFinishPlayerShopMove(toSlot, out _);
-                    RequestDialog.ShowInfo("Could not send the item move.");
+                    RequestDialog.ShowInfo("Chưa chuyển được đồ.");
                 }
                 return;
             }
-            RequestDialog.ShowInfo("There is not enough room in your inventory.");
+            RequestDialog.ShowInfo("Túi không đủ chỗ.");
         }
 
         // ─────────────────────────────── Update ───────────────────────────────
@@ -626,7 +626,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             {
                 PlayerShopUi.DrawWindow(sb, DisplayRectangle, Alpha);
                 var header = Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight));
-                PlayerShopUi.DrawHeader(sb, header, "My Personal Shop", null, Alpha);
+                PlayerShopUi.DrawHeader(sb, header, "Shop của tôi", null, Alpha);
                 PlayerShopUi.DrawCloseButton(sb, Translate(CloseLocal), _closeHovered, Alpha);
                 // Open/closed gem; the summary below says it in words.
                 PlayerShopUi.DrawPill(sb, Translate(new Rectangle(18, 13, 22, 22)), string.Empty,
@@ -635,7 +635,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 OrnateWidgets.InputFrame(sb, _title.DisplayRectangle, _title.IsFocused, false, Alpha);
                 if (_price.Visible)
                     OrnateWidgets.InputFrame(sb, _price.DisplayRectangle, _price.IsFocused, _price.Value.Length > 0 && !PlayerShopUi.TryParseZen(_price.Value, out _), Alpha);
-                PlayerShopUi.DrawText(sb, "Shop name", Translate(new Rectangle(Pad, TitleLabelY, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
+                PlayerShopUi.DrawText(sb, "Tên shop", Translate(new Rectangle(Pad, TitleLabelY, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
                 string counter = $"{Encoding.UTF8.GetByteCount(_title.Value)}/{MaxTitleBytes}";
                 var counterSize = PlayerShopUi.Measure(counter, 10f);
                 PlayerShopUi.DrawText(sb, counter, new Vector2(Translate(GridLocal).Right - counterSize.X, Translate(new Rectangle(0, TitleLabelY, 0, 0)).Y + 1),
@@ -646,7 +646,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 DrawEditor(sb, shopOpen);
 
                 bool canAct = shopOpen || (!IsBusy && GetOpenBlocker() == null);
-                PlayerShopUi.DrawButton(sb, Translate(ActionLocal), shopOpen ? "Close Shop" : "Open Shop", _actionHovered, canAct,
+                PlayerShopUi.DrawButton(sb, Translate(ActionLocal), shopOpen ? "Đóng shop" : "Mở shop", _actionHovered, canAct,
                     shopOpen ? ModernHudTheme.Danger : ModernHudTheme.Success, Alpha, 14f);
             }
             finally
@@ -661,7 +661,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             try
             {
                 if (_title.Value.Length == 0 && !_title.IsFocused)
-                    PlayerShopUi.DrawText(sb, "Enter a name visible to other players", new Vector2(_title.DisplayRectangle.X + 6, _title.DisplayRectangle.Y + 5),
+                    PlayerShopUi.DrawText(sb, "Nhập tên để người khác thấy", new Vector2(_title.DisplayRectangle.X + 6, _title.DisplayRectangle.Y + 5),
                         ModernHudTheme.TextGray * 0.7f, 11f, Alpha, shadow: false);
                 if (_price.Visible && _price.Value.Length == 0)
                     PlayerShopUi.DrawText(sb, "e.g. 500k, 1.5kk", new Vector2(_price.DisplayRectangle.X + 14, _price.DisplayRectangle.Y + 5),
@@ -689,9 +689,9 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (_shopItems.Count == 0 && _pricing == null)
             {
-                PlayerShopUi.DrawTextCentered(sb, "Drag items here from your inventory", new Rectangle(grid.X, grid.Y + grid.Height / 2 - 16, grid.Width, 16),
+                PlayerShopUi.DrawTextCentered(sb, "Kéo đồ từ túi vào đây", new Rectangle(grid.X, grid.Y + grid.Height / 2 - 16, grid.Width, 16),
                     ModernHudTheme.TextGray, 12f, Alpha);
-                PlayerShopUi.DrawTextCentered(sb, "or right-click them", new Rectangle(grid.X, grid.Y + grid.Height / 2 + 2, grid.Width, 16),
+                PlayerShopUi.DrawTextCentered(sb, "để bày bán", new Rectangle(grid.X, grid.Y + grid.Height / 2 + 2, grid.Width, 16),
                     ModernHudTheme.TextGray * 0.8f, 11f, Alpha);
             }
 
@@ -722,7 +722,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             else if (IsBusy)
             {
                 sb.Draw(pixel, grid, Color.Black * 0.5f * Alpha);
-                PlayerShopUi.DrawTextCentered(sb, "Waiting for server...", grid, ModernHudTheme.TextGold, 13f, Alpha);
+                PlayerShopUi.DrawTextCentered(sb, "Đang chờ máy chủ...", grid, ModernHudTheme.TextGold, 13f, Alpha);
             }
         }
 
@@ -734,18 +734,18 @@ namespace Client.Main.Controls.UI.Game.Inventory
             ulong total = 0;
             foreach (var slot in _shopItems.Keys)
                 if (_prices.TryGetValue(slot, out uint price)) total += price;
-            string left = _shopItems.Count == 1 ? "1 item" : $"{_shopItems.Count} items";
+            string left = _shopItems.Count == 1 ? "1 món" : $"{_shopItems.Count} món";
             PlayerShopUi.DrawText(sb, left, new Vector2(panel.X + 8, panel.Y + 4), ModernHudTheme.TextWhite, 11f, Alpha);
-            string? right = shopOpen ? "Selling" : GetOpenBlocker();
+            string? right = shopOpen ? "Đang bán" : GetOpenBlocker();
             Color rightColor = shopOpen ? ModernHudTheme.Success : ModernHudTheme.Warning;
-            if (right == null) { right = "Ready to open"; rightColor = ModernHudTheme.Success; }
+            if (right == null) { right = "Mở được rồi"; rightColor = ModernHudTheme.Success; }
             var rightSize = PlayerShopUi.Measure(right, 11f);
             PlayerShopUi.DrawText(sb, right, new Vector2(panel.Right - rightSize.X - 8, panel.Y + 4), rightColor, 11f, Alpha);
 
             if (total > 0)
             {
                 // The total goes between the count and the status only while it fits there.
-                string totalText = $"Total: {PlayerShopUi.FormatZenShort((uint)Math.Min(total, uint.MaxValue))}";
+                string totalText = $"Tổng: {PlayerShopUi.FormatZenShort((uint)Math.Min(total, uint.MaxValue))}";
                 float totalX = panel.X + 16 + PlayerShopUi.Measure(left, 11f).X;
                 if (totalX + PlayerShopUi.Measure(totalText, 11f).X + 10 <= panel.Right - rightSize.X - 8)
                     PlayerShopUi.DrawText(sb, totalText, new Vector2(totalX, panel.Y + 4), ModernHudTheme.TextGold, 11f, Alpha);
@@ -761,7 +761,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (_pricing is { } request)
             {
-                string label = PlayerShopUi.Ellipsize("Price: " + PlayerShopUi.GetItemDisplayName(request.Item), 11f, 150);
+                string label = PlayerShopUi.Ellipsize("Giá: " + PlayerShopUi.GetItemDisplayName(request.Item), 11f, 150);
                 PlayerShopUi.DrawText(sb, label, new Vector2(area.X + 8, area.Y + 6), ModernHudTheme.TextWhite, 11f, Alpha);
 
                 string preview;
@@ -774,7 +774,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 }
                 else
                 {
-                    preview = _price.Value.Length == 0 ? "Enter a price" : "Invalid price";
+                    preview = _price.Value.Length == 0 ? "Nhập giá" : "Giá không hợp lệ";
                     previewColor = _price.Value.Length == 0 ? ModernHudTheme.TextGray : ModernHudTheme.Danger;
                 }
                 if (statusActive)
@@ -791,7 +791,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
                 bool valid = PlayerShopUi.TryParseZen(_price.Value, out _);
                 PlayerShopUi.DrawButton(sb, Translate(ConfirmLocal), "OK", _confirmHovered, valid, ModernHudTheme.Success, Alpha, 12f);
-                PlayerShopUi.DrawButton(sb, Translate(CancelLocal), "Cancel", _cancelHovered, true, ModernHudTheme.Danger, Alpha, 12f);
+                PlayerShopUi.DrawButton(sb, Translate(CancelLocal), "Hủy", _cancelHovered, true, ModernHudTheme.Danger, Alpha, 12f);
                 return;
             }
 
@@ -801,18 +801,18 @@ namespace Client.Main.Controls.UI.Game.Inventory
             {
                 line1 = _status!;
                 color1 = _statusColor;
-                line2 = shopOpen ? "Other players can now buy your items." : "Click an item to change its price.";
+                line2 = shopOpen ? "Người khác đã mua được đồ của bạn." : "Chạm vào món đồ để đổi giá.";
             }
             else if (shopOpen)
             {
-                line1 = "Your shop is open.";
+                line1 = "Shop đang mở.";
                 color1 = ModernHudTheme.Success;
-                line2 = "Close it to change items or prices.";
+                line2 = "Đóng shop để đổi đồ hoặc giá.";
             }
             else
             {
-                line1 = "Drag or right-click items to add them.";
-                line2 = "Click: price   |   Right-click: take back";
+                line1 = "Kéo đồ vào để bày bán.";
+                line2 = "Chạm: đặt giá   |   Kéo về túi: lấy lại";
             }
             PlayerShopUi.DrawTextCentered(sb, PlayerShopUi.Ellipsize(line1, 11f, area.Width - 16), new Rectangle(area.X, area.Y + 8, area.Width, 18), color1, 11f, Alpha);
             PlayerShopUi.DrawTextCentered(sb, PlayerShopUi.Ellipsize(line2, 11f, area.Width - 16), new Rectangle(area.X, area.Y + 30, area.Width, 18), ModernHudTheme.TextGray * 0.85f, 11f, Alpha);
@@ -833,7 +833,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 PersonalShopPrice = _prices.TryGetValue(slot, out uint price) ? price : null,
             });
             if (!_state.IsPlayerShopOpen)
-                lines.Add(("Click: change price  |  Right-click: take back", ModernHudTheme.TextGray));
+                lines.Add(("Chạm: đổi giá  |  Kéo về túi: lấy lại", ModernHudTheme.TextGray));
 
             var avoid = PlayerShopUi.CellRect(Grid, item.GridPosition, item.Definition.Width, item.Definition.Height);
             var scope = PlayerShopUi.BeginUiBatch();

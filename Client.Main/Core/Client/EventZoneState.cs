@@ -214,26 +214,26 @@ namespace Client.Main.Core.Client
         /// <summary>Short text of the event state, for the HUD and the chat.</summary>
         public static string Describe(byte state) => state switch
         {
-            0 => "The spider eggs are alive",
-            1 => "Only a few spider eggs are left",
-            2 => "Selupan is about to appear",
-            3 => "Selupan appeared",
-            4 => "Selupan rises",
-            5 => "Battle against Selupan",
-            6 => "The hatchery closes soon",
-            7 => "The hatchery is closed",
-            8 => "All players have fallen",
-            9 => "The hatchery opens soon",
-            10 => "The spider eggs appear again",
+            0 => "Trứng nhện còn sống",
+            1 => "Còn vài quả trứng nhện",
+            2 => "Selupan sắp xuất hiện",
+            3 => "Selupan đã xuất hiện",
+            4 => "Selupan trỗi dậy",
+            5 => "Đang đánh Selupan",
+            6 => "Hang sắp đóng",
+            7 => "Hang đã đóng",
+            8 => "Mọi người đã gục",
+            9 => "Hang sắp mở",
+            10 => "Trứng nhện lại xuất hiện",
             _ => $"Unknown state {state}",
         };
 
         /// <summary>Selupan line of the HUD; empty while Selupan is not there.</summary>
         public static string DescribeSelupan(byte selupanState) => selupanState switch
         {
-            1 => "Selupan: standby",
+            1 => "Selupan: đang chờ",
             >= 2 and <= 8 => $"Selupan: pattern {selupanState - 1}",
-            9 => "Selupan: dead",
+            9 => "Selupan: đã chết",
             _ => string.Empty,
         };
     }

@@ -391,11 +391,11 @@ namespace Client.Main.Controls.UI.Game.Hud
             // (Sem setas laterais: a janela 2 foi removida da Potion Imprint.)
 
             // Aba única (esquerda), renomeada.
-            if (PotionLayout.TabBasicEnabled) DrawTab(sb, pixel, font, _tabBasicRect, "Potion Available", true, PotionLayout.TabBasicFont);
+            if (PotionLayout.TabBasicEnabled) DrawTab(sb, pixel, font, _tabBasicRect, "Bình đang có", true, PotionLayout.TabBasicFont);
 
             // Título: só o TEXTO (a barra vermelha já vem no painel-template).
             if (PotionLayout.TitleEnabled)
-                DrawCenteredText(sb, font, "Potion Imprint", _titleRect, new Color(230, 200, 120), PotionLayout.TitleFont / 25f * _scale);
+                DrawCenteredText(sb, font, "Gắn bình", _titleRect, new Color(230, 200, 120), PotionLayout.TitleFont / 25f * _scale);
 
             // Botão de fechar (arte). Troca pra variação hover quando o mouse está em cima.
             if (PotionLayout.CloseEnabled)
@@ -427,8 +427,8 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
 
             // Botões Save/Cancel (arte padrão ok_cancel). Ambos apenas fecham a tela.
-            if (PotionLayout.SaveEnabled) DrawOkButton(sb, font, _saveRect, "Save", PotionLayout.SaveFont, false);
-            if (PotionLayout.CancelEnabled) DrawOkButton(sb, font, _cancelRect, "Cancel", PotionLayout.CancelFont, true);
+            if (PotionLayout.SaveEnabled) DrawOkButton(sb, font, _saveRect, "Lưu", PotionLayout.SaveFont, false);
+            if (PotionLayout.CancelEnabled) DrawOkButton(sb, font, _cancelRect, "Hủy", PotionLayout.CancelFont, true);
 
             // Ícone "fantasma" que segue o cursor enquanto arrasta um consumível pro slot.
             if (_dragItem && _dragActive)
@@ -580,7 +580,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             // "Descrição": nome + contagem no inventário (não há tooltip de item disponível).
             int invCount = _hud?.CountItemInInventory(sel.Group, sel.Id) ?? 0;
-            string desc = $"{name}\nIn inventory: {invCount}";
+            string desc = $"{name}\nTrong túi: {invCount}";
 
             var box = _rect1Rect;
             int pad = (int)(10 * _scale);

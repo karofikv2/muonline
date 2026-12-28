@@ -133,7 +133,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     var effect = new LevelUpEffect(scene.Hero.Position, masterLevel: true, angle: scene.Hero.Angle);
                     scene.World.Objects.Add(effect);
                     await effect.Load();
-                    scene.ChatLog?.AddMessage("System", $"You have reached Master Level {masterLevel}! You received {gained} master point(s), {points} available.", MessageType.System);
+                    scene.ChatLog?.AddMessage("Hệ thống", $"Bạn đã đạt cấp Master {masterLevel}! Nhận {gained} điểm Master, đang có {points}.", MessageType.System);
                 });
             }
 
@@ -151,7 +151,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             byte result = span[3];
             ushort points = BinaryPrimitives.ReadUInt16LittleEndian(span[4..]);
-            string stat = span[6] switch { 0 => "Energy", 1 => "Vitality", 2 => "Agility", 3 => "Strength", 4 => "Command", _ => "stat" };
+            string stat = span[6] switch { 0 => "Năng lượng", 1 => "Thể lực", 2 => "Nhanh nhẹn", 3 => "Sức mạnh", 4 => "Mệnh lệnh", _ => "stat" };
 
             // Successful consumptions change the stat value itself.
             if (result is 0 or 3 or 6)
@@ -171,15 +171,15 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             string text = result switch
             {
-                0 => $"{points} point(s) of {stat} have been added.",
-                3 or 6 => $"{points} point(s) of {stat} have been removed.",
-                1 => "The fruit had no effect.",
-                4 => "The fruit had no effect.",
-                2 or 5 => "You can't use this fruit now.",
-                16 => "Unequip all items before using a fruit.",
-                33 => $"You can't add more {stat} with fruits.",
-                37 => $"You can't remove more {stat} with fruits.",
-                38 => $"{stat} can't be reduced below the base value of your class.",
+                0 => $"Đã cộng {points} điểm {stat}.",
+                3 or 6 => $"Đã trừ {points} điểm {stat}.",
+                1 => "Trái cây không có tác dụng.",
+                4 => "Trái cây không có tác dụng.",
+                2 or 5 => "Lúc này chưa dùng được trái cây.",
+                16 => "Tháo hết đồ rồi mới dùng trái cây.",
+                33 => $"Không cộng thêm {stat} bằng trái cây được nữa.",
+                37 => $"Không trừ thêm {stat} bằng trái cây được nữa.",
+                38 => $"{stat} không giảm dưới mức gốc của class được.",
                 _ => $"Fruit result {result}.",
             };
             ShowSystemMessage(text, result is 0 or 3 or 6 ? MessageType.System : MessageType.Error);
@@ -231,29 +231,29 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (effect.Id == 0) return Task.CompletedTask;
 
             _characterState.ActivateBuff(effect.Id, _characterState.Id, TimeSpan.FromSeconds(seconds), effect.Name);
-            ShowSystemMessage($"{effect.Name} takes effect for {seconds} seconds.", MessageType.System);
+            ShowSystemMessage($"{effect.Name} có tác dụng trong {seconds} giây.", MessageType.System);
             return Task.CompletedTask;
         }
 
         private static string GetItemEffectName(byte type) => type switch
         {
-            1 => "Attack Speed",
-            2 => "Damage",
-            3 => "Defense",
-            4 => "Maximum Health",
-            5 => "Maximum Mana",
-            6 => "Experience Rate",
-            7 => "Drop Rate",
+            1 => "Tốc độ đánh",
+            2 => "Sát thương",
+            3 => "Phòng thủ",
+            4 => "Máu tối đa",
+            5 => "Mana tối đa",
+            6 => "Tỉ lệ kinh nghiệm",
+            7 => "Tỉ lệ rơi đồ",
             8 => "Sustenance",
-            9 => "Strength",
-            10 => "Agility",
-            11 => "Vitality",
-            12 => "Energy",
-            13 => "Command",
-            14 => "Physical Damage",
-            15 => "Wizardry Damage",
+            9 => "Sức mạnh",
+            10 => "Nhanh nhẹn",
+            11 => "Thể lực",
+            12 => "Năng lượng",
+            13 => "Mệnh lệnh",
+            14 => "Sát thương vật lý",
+            15 => "Sát thương phép",
             16 => "Mobility",
-            _ => "Item effect",
+            _ => "Hiệu ứng vật phẩm",
         };
 
         // ─────────────────────────── Visual effects (48, F3/40) ───────────────────────────
@@ -377,11 +377,11 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 _characterState.SetVaultProtectionState(state);
                 string? text = state switch
                 {
-                    1 => "The vault is locked. Unlock it with your PIN to move items or Zen.",
-                    10 => "Wrong vault PIN.",
-                    11 => "Unlock the vault before changing the PIN.",
-                    12 => "The vault has been unlocked.",
-                    13 => "Wrong password: the vault PIN was not removed.",
+                    1 => "Kho đang khóa. Nhập mã PIN để cất, lấy đồ hoặc Zen.",
+                    10 => "Sai mã PIN kho.",
+                    11 => "Mở khóa kho rồi mới đổi PIN.",
+                    12 => "Đã mở khóa kho.",
+                    13 => "Sai mật khẩu, chưa bỏ được PIN kho.",
                     _ => null,
                 };
                 if (text != null)
@@ -445,7 +445,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         private static void ShowSystemMessage(string text, MessageType type)
         {
             MuGame.ScheduleOnMainThread(() =>
-                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("System", text, type));
+                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("Hệ thống", text, type));
         }
     }
 }

@@ -69,9 +69,9 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
         private void BuildLines(CastleSiegeManager siege)
         {
             _lines.Clear();
-            string state = siege.HasStatus ? GetStateName(siege.State) : "Castle Siege";
+            string state = siege.HasStatus ? GetStateName(siege.State) : "Công thành chiến";
             _lines.Add(($"{state}  {CastleSiegeWindow.FormatTime(siege.Remaining)}", ModernHudTheme.TextGold));
-            _lines.Add(($"Your side: {GetSideName(siege.Side)}", siege.Side == JoinSide.Defense ? ModernHudTheme.Success : ModernHudTheme.Danger));
+            _lines.Add(($"Phe bạn: {GetSideName(siege.Side)}", siege.Side == JoinSide.Defense ? ModernHudTheme.Success : ModernHudTheme.Danger));
 
             int number = 1;
             foreach (var pair in siege.Switches.OrderBy(p => p.Key))
@@ -80,16 +80,16 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
                 string holder = info.IsOccupied
                     ? $"{info.UserName}{(info.GuildName.Length > 0 ? " [" + info.GuildName + "]" : "")} ({GetSideName(info.Side)})"
                     : "free";
-                _lines.Add(($"Switch {number++}: {holder}", info.IsOccupied ? SideColor(siege, info.Side) : ModernHudTheme.TextGray));
+                _lines.Add(($"Công tắc {number++}: {holder}", info.IsOccupied ? SideColor(siege, info.Side) : ModernHudTheme.TextGray));
             }
 
             if (siege.CrownAccessible is { } accessible)
-                _lines.Add(($"Crown: {(accessible ? "unprotected" : "protected")}", accessible ? ModernHudTheme.Warning : ModernHudTheme.TextWhite));
+                _lines.Add(($"Vương miện: {(accessible ? "unprotected" : "protected")}", accessible ? ModernHudTheme.Warning : ModernHudTheme.TextWhite));
             if (siege.CrownAccessState == CrownAccess.Started)
-                _lines.Add(($"Crown registration: {siege.CrownAccumulatedMs / 1000f:0.0} s", ModernHudTheme.Warning));
+                _lines.Add(($"Đang chiếm: {siege.CrownAccumulatedMs / 1000f:0.0} giây", ModernHudTheme.Warning));
 
             int building = siege.LifeStoneBuildTime.Values.Count(stage => stage < 5);
-            if (building > 0) _lines.Add(($"Life Stones under construction: {building}", ModernHudTheme.TextWhite));
+            if (building > 0) _lines.Add(($"Life Stone đang xây: {building}", ModernHudTheme.TextWhite));
             if (siege.LastCommand.Length > 0) _lines.Add((siege.LastCommand, new Color(255, 200, 80)));
         }
 

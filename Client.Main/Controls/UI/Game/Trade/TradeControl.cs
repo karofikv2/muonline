@@ -689,7 +689,7 @@ namespace Client.Main.Controls.UI.Game.Trade
 
             if (_font != null)
             {
-                string title = "TRADE";
+                string title = "GIAO DỊCH";
                 float scale = 0.50f;
                 Vector2 size = _font.MeasureString(title) * scale;
                 Vector2 pos = new((WINDOW_WIDTH - size.X) / 2, (HEADER_HEIGHT - size.Y) / 2 + 2);
@@ -750,7 +750,7 @@ namespace Client.Main.Controls.UI.Game.Trade
             // Warning text
             if (_font != null)
             {
-                string warning = "[!] CHECK ITEMS BEFORE ACCEPTING";
+                string warning = "[!] XEM KỸ ĐỒ TRƯỚC KHI NHẬN";
                 float scale = 0.32f;
                 Vector2 size = _font.MeasureString(warning) * scale;
                 Vector2 pos = new((WINDOW_WIDTH - size.X) / 2, _dividerRect.Y + 12);
@@ -872,9 +872,9 @@ namespace Client.Main.Controls.UI.Game.Trade
             string text = _myButtonState switch
             {
                 TradeButtonStateChanged.TradeButtonState.Red =>
-                    $"CHANGED ({Math.Max(1, GetRemainingSeconds(_myLockEndTime))}s)",
-                TradeButtonStateChanged.TradeButtonState.Checked => "ACCEPTED",
-                _ => "TRADE",
+                    $"VỪA ĐỔI ({Math.Max(1, GetRemainingSeconds(_myLockEndTime))}s)",
+                TradeButtonStateChanged.TradeButtonState.Checked => "ĐÃ NHẬN",
+                _ => "GIAO DỊCH",
             };
             float scale = 0.45f;
             Vector2 size = _font.MeasureString(text) * scale;
@@ -894,10 +894,10 @@ namespace Client.Main.Controls.UI.Game.Trade
             if (!string.IsNullOrEmpty(_partnerName))
             {
                 Color nameColor = GetLevelColor(_partnerLevel);
-                string partnerText = $"{_partnerName} [{_partnerGuild}] Lv.{_partnerLevel}";
+                string partnerText = $"{_partnerName} [{_partnerGuild}] Cấp {_partnerLevel}";
                 if (string.IsNullOrEmpty(_partnerGuild))
                 {
-                    partnerText = $"{_partnerName} Lv.{_partnerLevel}";
+                    partnerText = $"{_partnerName} Cấp {_partnerLevel}";
                 }
 
                 float scale = 0.35f;
@@ -912,7 +912,7 @@ namespace Client.Main.Controls.UI.Game.Trade
 
             if (IsPartnerTradeLocked)
             {
-                const string status = "PARTNER ACCEPTED";
+                const string status = "BÊN KIA ĐÃ NHẬN";
 
                 float scale = 0.30f;
                 Vector2 size = _font.MeasureString(status) * scale;
@@ -937,7 +937,7 @@ namespace Client.Main.Controls.UI.Game.Trade
             // My name
             if (_characterState != null)
             {
-                string myText = $"YOU: {_characterState.Name}";
+                string myText = $"BẠN: {_characterState.Name}";
                 float scale = 0.32f;
                 Vector2 size = _font.MeasureString(myText) * scale;
                 Vector2 pos = new(
@@ -1244,10 +1244,10 @@ namespace Client.Main.Controls.UI.Game.Trade
 
             spriteBatch.Draw(pixel, rect, overlayColor);
 
-            string label = isMine ? "YOUR OFFER LOCKED" : "PARTNER READY";
+            string label = isMine ? "BẠN ĐÃ KHÓA" : "BÊN KIA SẴN SÀNG";
             if (state == TradeButtonStateChanged.TradeButtonState.Red)
             {
-                label = isMine ? "LOCKING" : "PARTNER LOCKING";
+                label = isMine ? "ĐANG KHÓA" : "BÊN KIA ĐANG KHÓA";
             }
 
             if (remainingSeconds > 0)
@@ -1552,12 +1552,12 @@ namespace Client.Main.Controls.UI.Game.Trade
 
                 string message = result switch
                 {
-                    TradeFinished.TradeResult.Success => "Trade completed successfully!",
-                    TradeFinished.TradeResult.Cancelled => "Trade was cancelled.",
-                    TradeFinished.TradeResult.FailedByFullInventory => "Trade failed: Inventory is full.",
-                    TradeFinished.TradeResult.TimedOut => "Trade timed out.",
-                    TradeFinished.TradeResult.FailedByItemsNotAllowedToTrade => "Trade failed: One or more items cannot be traded.",
-                    _ => "Trade ended."
+                    TradeFinished.TradeResult.Success => "Giao dịch xong!",
+                    TradeFinished.TradeResult.Cancelled => "Giao dịch đã hủy.",
+                    TradeFinished.TradeResult.FailedByFullInventory => "Không giao dịch được: túi đầy.",
+                    TradeFinished.TradeResult.TimedOut => "Giao dịch hết giờ chờ.",
+                    TradeFinished.TradeResult.FailedByItemsNotAllowedToTrade => "Không giao dịch được: có món không được phép.",
+                    _ => "Giao dịch đã kết thúc."
                 };
 
                 MessageWindow.Show(message);

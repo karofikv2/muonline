@@ -16,13 +16,13 @@ namespace Client.Main.Controls.UI.Game
 
         private DelgadoLuckyCoinWindow() : base(110, 2)
         {
-            AddButton(0, 0, 2, () => "REGISTER", () => true,
+            AddButton(0, 0, 2, () => "ĐĂNG KÝ", () => true,
                 () => _ = MuGame.Network?.GetCharacterService()?.SendLuckyCoinRegistrationRequestAsync());
             AddCloseButton(0, 1, 2);
             for (int i = 0; i < ExchangeTiers.Length; i++)
             {
                 uint coins = ExchangeTiers[i];
-                AddButton(1, i, ExchangeTiers.Length, () => $"EXCHANGE {coins}", () => true,
+                AddButton(1, i, ExchangeTiers.Length, () => $"ĐỔI {coins}", () => true,
                     () => _ = MuGame.Network?.GetCharacterService()?.SendLuckyCoinExchangeRequestAsync(coins));
             }
         }
@@ -34,9 +34,9 @@ namespace Client.Main.Controls.UI.Game
 
         public override IReadOnlyList<string> BodyLines =>
         [
-            $"Registered Lucky Coins: {EventItemState.LuckyCoinsRegistered}",
-            "Register adds one Lucky Coin of your inventory.",
-            "Exchange trades 10, 20 or 30 Lucky Coins of your inventory for a reward.",
+            $"Lucky Coin đã nộp: {EventItemState.LuckyCoinsRegistered}",
+            "Đăng ký: nộp một Lucky Coin trong túi.",
+            "Đổi: dùng 10, 20 hoặc 30 Lucky Coin để lấy thưởng.",
         ];
 
         public void Open()

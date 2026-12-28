@@ -59,11 +59,11 @@ namespace Client.Main.Core.Client
                 return (false, "No character state");
 
             if (!HasSkill(state, skillId))
-                return (false, "Skill not learned");
+                return (false, "Chưa học chiêu này");
 
             // --- Cooldown check ---
             if (_skillDelays.TryGetValue(skillId, out int remaining) && remaining > 0)
-                return (false, "Skill on cooldown");
+                return (false, "Chiêu đang hồi");
 
             // --- Get skill definition ---
             var def = SkillDatabase.GetSkillDefinition(skillId);
@@ -72,7 +72,7 @@ namespace Client.Main.Core.Client
 
             // --- Level requirement ---
             if (def.RequiredLevel > 0 && state.Level < def.RequiredLevel)
-                return (false, $"Requires level {def.RequiredLevel}");
+                return (false, $"Cần cấp {def.RequiredLevel}");
 
             // --- Stat requirements ---
             var req = GetSkillRequirements(skillId, state.Class);
@@ -80,13 +80,13 @@ namespace Client.Main.Core.Client
                 return (true, null); // no requirements = always usable
 
             if (state.TotalStrength < req.RequiredStrength)
-                return (false, $"Requires {req.RequiredStrength} Strength");
+                return (false, $"Cần {req.RequiredStrength} Sức mạnh");
             if (state.TotalAgility < req.RequiredDexterity)
-                return (false, $"Requires {req.RequiredDexterity} Dexterity");
+                return (false, $"Cần {req.RequiredDexterity} Nhanh nhẹn");
             if (state.TotalEnergy < req.RequiredEnergy)
-                return (false, $"Requires {req.RequiredEnergy} Energy");
+                return (false, $"Cần {req.RequiredEnergy} Năng lượng");
             if (state.TotalLeadership < req.RequiredCharisma)
-                return (false, $"Requires {req.RequiredCharisma} Charisma/Command");
+                return (false, $"Cần {req.RequiredCharisma} Mệnh lệnh");
 
             return (true, null);
         }
@@ -345,7 +345,7 @@ namespace Client.Main.Core.Client
             if (RequiredEnergy > 0) parts.Append($"Ene {RequiredEnergy} ");
             if (RequiredCharisma > 0) parts.Append($"Cmd {RequiredCharisma} ");
             if (RequiredLevel > 0) parts.Append($"Lv {RequiredLevel} ");
-            return parts.Length > 0 ? parts.ToString().TrimEnd() : "No requirements";
+            return parts.Length > 0 ? parts.ToString().TrimEnd() : "Không yêu cầu gì";
         }
     }
 }

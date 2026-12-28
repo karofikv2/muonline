@@ -77,7 +77,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             string name = added.FriendName;
             byte serverId = added.ServerId;
             MuGame.ScheduleOnMainThread(() => Friends.AddOrUpdateFriend(name, serverId));
-            ShowSystemMessage($"{name} has been added to your friend list.");
+            ShowSystemMessage($"Đã thêm {name} vào danh sách bạn.");
             return Task.CompletedTask;
         }
 
@@ -147,7 +147,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 if (result != LetterSendResponse.LetterSendRequestResult.Success)
                     RequestDialog.ShowInfo(GetLetterSendError(result));
                 else
-                    ShowSystemMessage("Your letter has been sent.");
+                    ShowSystemMessage("Đã gửi thư.");
             });
             return Task.CompletedTask;
         }
@@ -178,7 +178,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     Friends.AddLetter(entry, isNew);
                     if (isNew)
-                        ShowSystemMessage($"You received a letter from {entry.Sender}.");
+                        ShowSystemMessage($"Bạn có thư từ {entry.Sender}.");
                 });
             }
             catch (Exception ex)
@@ -272,16 +272,16 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         private static string GetLetterSendError(LetterSendResponse.LetterSendRequestResult result) => result switch
         {
             LetterSendResponse.LetterSendRequestResult.MailboxFull => "The mailbox of the receiver is full.",
-            LetterSendResponse.LetterSendRequestResult.ReceiverNotExists => "There is no character with this name.",
-            LetterSendResponse.LetterSendRequestResult.CantSendToYourself => "You can't send a letter to yourself.",
-            LetterSendResponse.LetterSendRequestResult.NotEnoughMoney => "You don't have enough Zen to send a letter.",
-            _ => "The letter could not be sent. Please try again.",
+            LetterSendResponse.LetterSendRequestResult.ReceiverNotExists => "Không có nhân vật tên này.",
+            LetterSendResponse.LetterSendRequestResult.CantSendToYourself => "Không gửi thư cho chính mình được.",
+            LetterSendResponse.LetterSendRequestResult.NotEnoughMoney => "Không đủ Zen để gửi thư.",
+            _ => "Chưa gửi được thư, thử lại nhé.",
         };
 
         private static void ShowSystemMessage(string text)
         {
             MuGame.ScheduleOnMainThread(() =>
-                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("System", text, MessageType.Info));
+                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("Hệ thống", text, MessageType.Info));
         }
     }
 }

@@ -62,7 +62,7 @@ namespace Client.Main.Controls.UI.Login
             {
                 var server = servers[i];
                 byte gauge = server.LoadPercentage;
-                AddServer((byte)server.ServerId, server.ServerName ?? $"Server {server.ServerId}", gauge);
+                AddServer((byte)server.ServerId, server.ServerName ?? $"Máy chủ {server.ServerId}", gauge);
             }
         }
 
@@ -116,7 +116,7 @@ namespace Client.Main.Controls.UI.Login
             SpriteFont font = GraphicsManager.GetUiFont(13f, out float scale) ?? GraphicsManager.Instance.Font;
             if (font != null)
             {
-                const string title = "SELECT SERVER";
+                const string title = "CHỌN MÁY CHỦ";
                 Vector2 titleSize = font.MeasureString(title) * scale;
                 sprite.DrawString(font, title,
                     new Vector2(rect.X + (rect.Width - titleSize.X) * 0.5f, rect.Y + 12),

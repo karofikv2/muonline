@@ -979,50 +979,50 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 int baseY = HEADER_HEIGHT + 20;
 
                 AddEquipSlot(8, new Rectangle(panelCenterX - cell * 4 - 24, baseY, cell * 2, cell * 2), "PET");
-                AddEquipSlot(0, new Rectangle(panelCenterX - cell * 4 - 24, baseY + cell * 2 + 8, cell * 2, cell * 3), "L.HAND");
-                AddEquipSlot(5, new Rectangle(panelCenterX - cell * 4 - 24, baseY + cell * 5 + 16, cell * 2, cell * 2), "GLOVES");
+                AddEquipSlot(0, new Rectangle(panelCenterX - cell * 4 - 24, baseY + cell * 2 + 8, cell * 2, cell * 3), "TAY TRÁI");
+                AddEquipSlot(5, new Rectangle(panelCenterX - cell * 4 - 24, baseY + cell * 5 + 16, cell * 2, cell * 2), "GĂNG");
 
                 int centerColX = panelCenterX - cell;
-                AddEquipSlot(2, new Rectangle(centerColX, baseY, cell * 2, cell * 2), "HELM");
-                AddEquipSlot(3, new Rectangle(centerColX, baseY + cell * 2 + 8, cell * 2, cell * 3), "ARMOR");
-                AddEquipSlot(4, new Rectangle(centerColX, baseY + cell * 5 + 16, cell * 2, cell * 2), "PANTS");
+                AddEquipSlot(2, new Rectangle(centerColX, baseY, cell * 2, cell * 2), "MŨ");
+                AddEquipSlot(3, new Rectangle(centerColX, baseY + cell * 2 + 8, cell * 2, cell * 3), "ÁO");
+                AddEquipSlot(4, new Rectangle(centerColX, baseY + cell * 5 + 16, cell * 2, cell * 2), "QUẦN");
 
                 int accessoryOffset = 6;
-                AddEquipSlot(9, new Rectangle(centerColX - cell - accessoryOffset, baseY + cell * 2 + 20, cell, cell), "PEND");
-                AddEquipSlot(10, new Rectangle(centerColX - cell - accessoryOffset, baseY + cell * 5 + 28, cell, cell), "RING");
-                AddEquipSlot(11, new Rectangle(centerColX + cell * 2 + accessoryOffset, baseY + cell * 5 + 28, cell, cell), "RING");
+                AddEquipSlot(9, new Rectangle(centerColX - cell - accessoryOffset, baseY + cell * 2 + 20, cell, cell), "DÂY");
+                AddEquipSlot(10, new Rectangle(centerColX - cell - accessoryOffset, baseY + cell * 5 + 28, cell, cell), "NHẪN");
+                AddEquipSlot(11, new Rectangle(centerColX + cell * 2 + accessoryOffset, baseY + cell * 5 + 28, cell, cell), "NHẪN");
 
                 int rightColX = panelCenterX + cell * 2 + 16;
-                AddEquipSlot(7, new Rectangle(rightColX - cell / 2, baseY - 4, cell * 3, cell * 2), "WINGS");
-                AddEquipSlot(1, new Rectangle(rightColX, baseY + cell * 2 + 8, cell * 2, cell * 3), "R.HAND");
-                AddEquipSlot(6, new Rectangle(rightColX, baseY + cell * 5 + 16, cell * 2, cell * 2), "BOOTS");
+                AddEquipSlot(7, new Rectangle(rightColX - cell / 2, baseY - 4, cell * 3, cell * 2), "CÁNH");
+                AddEquipSlot(1, new Rectangle(rightColX, baseY + cell * 2 + 8, cell * 2, cell * 3), "TAY PHẢI");
+                AddEquipSlot(6, new Rectangle(rightColX, baseY + cell * 5 + 16, cell * 2, cell * 2), "GIÀY");
                 return;
             }
 
             AddEquipSlot(8, new Rectangle(Hud.InventoryLayout.PetX, Hud.InventoryLayout.PetY,
                 Hud.InventoryLayout.PetW, Hud.InventoryLayout.PetH), "PET");
             AddEquipSlot(9, new Rectangle(Hud.InventoryLayout.PendantX, Hud.InventoryLayout.PendantY,
-                Hud.InventoryLayout.PendantW, Hud.InventoryLayout.PendantH), "PEND");
+                Hud.InventoryLayout.PendantW, Hud.InventoryLayout.PendantH), "DÂY");
             AddEquipSlot(2, new Rectangle(Hud.InventoryLayout.HelmetX, Hud.InventoryLayout.HelmetY,
-                Hud.InventoryLayout.HelmetW, Hud.InventoryLayout.HelmetH), "HELM");
+                Hud.InventoryLayout.HelmetW, Hud.InventoryLayout.HelmetH), "MŨ");
             AddEquipSlot(7, new Rectangle(Hud.InventoryLayout.WingsX, Hud.InventoryLayout.WingsY,
-                Hud.InventoryLayout.WingsW, Hud.InventoryLayout.WingsH), "WINGS");
+                Hud.InventoryLayout.WingsW, Hud.InventoryLayout.WingsH), "CÁNH");
             AddEquipSlot(0, new Rectangle(Hud.InventoryLayout.WeaponX, Hud.InventoryLayout.WeaponY,
-                Hud.InventoryLayout.WeaponW, Hud.InventoryLayout.WeaponH), "L.HAND");
+                Hud.InventoryLayout.WeaponW, Hud.InventoryLayout.WeaponH), "TAY TRÁI");
             AddEquipSlot(3, new Rectangle(Hud.InventoryLayout.ArmorX, Hud.InventoryLayout.ArmorY,
-                Hud.InventoryLayout.ArmorW, Hud.InventoryLayout.ArmorH), "ARMOR");
+                Hud.InventoryLayout.ArmorW, Hud.InventoryLayout.ArmorH), "ÁO");
             AddEquipSlot(1, new Rectangle(Hud.InventoryLayout.ShieldX, Hud.InventoryLayout.ShieldY,
-                Hud.InventoryLayout.ShieldW, Hud.InventoryLayout.ShieldH), "R.HAND");
+                Hud.InventoryLayout.ShieldW, Hud.InventoryLayout.ShieldH), "TAY PHẢI");
             AddEquipSlot(10, new Rectangle(Hud.InventoryLayout.RingLeftX, Hud.InventoryLayout.RingLeftY,
-                Hud.InventoryLayout.RingLeftW, Hud.InventoryLayout.RingLeftH), "RING");
+                Hud.InventoryLayout.RingLeftW, Hud.InventoryLayout.RingLeftH), "NHẪN");
             AddEquipSlot(11, new Rectangle(Hud.InventoryLayout.RingRightX, Hud.InventoryLayout.RingRightY,
-                Hud.InventoryLayout.RingRightW, Hud.InventoryLayout.RingRightH), "RING");
+                Hud.InventoryLayout.RingRightW, Hud.InventoryLayout.RingRightH), "NHẪN");
             AddEquipSlot(5, new Rectangle(Hud.InventoryLayout.GlovesX, Hud.InventoryLayout.GlovesY,
-                Hud.InventoryLayout.GlovesW, Hud.InventoryLayout.GlovesH), "GLOVES");
+                Hud.InventoryLayout.GlovesW, Hud.InventoryLayout.GlovesH), "GĂNG");
             AddEquipSlot(4, new Rectangle(Hud.InventoryLayout.PantsX, Hud.InventoryLayout.PantsY,
-                Hud.InventoryLayout.PantsW, Hud.InventoryLayout.PantsH), "PANTS");
+                Hud.InventoryLayout.PantsW, Hud.InventoryLayout.PantsH), "QUẦN");
             AddEquipSlot(6, new Rectangle(Hud.InventoryLayout.BootsX, Hud.InventoryLayout.BootsY,
-                Hud.InventoryLayout.BootsW, Hud.InventoryLayout.BootsH), "BOOTS");
+                Hud.InventoryLayout.BootsW, Hud.InventoryLayout.BootsH), "GIÀY");
         }
 
         private void AddEquipSlot(byte slot, Rectangle rect, string ghostLabel, bool accentRed = false)
@@ -1170,7 +1170,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 DrawWindowBackground(spriteBatch, fullRect);
 
             // The panel texture already contains the title bar. Only the text is drawn here.
-            DrawSeason6Title(spriteBatch, "Inventory");
+            DrawSeason6Title(spriteBatch, "Túi đồ");
 
             if (IsUsableTexture(_s6Rect))
                 DrawNineSlice(spriteBatch, _s6Rect, _paperdollPanelRect);
@@ -1355,7 +1355,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             OrnateItemUi.ZenField(spriteBatch, Translate(_zenFieldRect), ZenAmount, alpha);
 
-            OrnateDraw.TitlePlaque(spriteBatch, "Inventory", frame.Center.X, frame.Y + TitleCenterY, TitlePlateHeight, alpha);
+            OrnateDraw.TitlePlaque(spriteBatch, "Túi đồ", frame.Center.X, frame.Y + TitleCenterY, TitlePlateHeight, alpha);
         }
 
         /// <summary>Rim colour of an item's backing plate by rarity; null for plain items.</summary>
@@ -1377,15 +1377,15 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             Rectangle shopRect = Translate(_footerLeftButtonRect);
             Rectangle repairRect = Translate(_footerRightButtonRect);
-            OrnateItemUi.ActionButton(spriteBatch, shopRect, "shop", "Shop", new WidgetState(Hover: _leftFooterHovered, Selected: shopOpen), alpha);
-            OrnateItemUi.ActionButton(spriteBatch, repairRect, "repair", "Repair",
+            OrnateItemUi.ActionButton(spriteBatch, shopRect, "shop", "Cửa hàng", new WidgetState(Hover: _leftFooterHovered, Selected: shopOpen), alpha);
+            OrnateItemUi.ActionButton(spriteBatch, repairRect, "repair", "Sửa đồ",
                 new WidgetState(Hover: _rightFooterHovered, Selected: _isRepairMode, Disabled: !canRepair), alpha);
 
             if (_leftFooterHovered)
-                OrnateItemUi.Hint(spriteBatch, shopRect, shopOpen ? "Personal Shop (open)" : "Personal Shop", alpha);
+                OrnateItemUi.Hint(spriteBatch, shopRect, shopOpen ? "Shop riêng (đang mở)" : "Shop riêng", alpha);
             else if (_rightFooterHovered)
                 OrnateItemUi.Hint(spriteBatch, repairRect,
-                    !canRepair ? $"Repair (from level {_repairEnableLevel})" : _isRepairMode ? "Repair mode: ON (L)" : "Repair mode (L)",
+                    !canRepair ? $"Sửa đồ (từ cấp {_repairEnableLevel})" : _isRepairMode ? "Đang sửa đồ: BẬT" : "Sửa đồ",
                     alpha, !canRepair ? OrnateStyle.TextMuted : _isRepairMode ? OrnateStyle.Danger : null);
         }
 
@@ -1503,7 +1503,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             if (_leftFooterHovered)
             {
                 if (_networkManager?.TargetVersion != TargetProtocolVersion.Season6)
-                    RequestDialog.ShowInfo("Personal shop is only available with the Season 6 protocol.");
+                    RequestDialog.ShowInfo("Shop riêng chỉ dùng được với Season 6.");
                 else if (Scene is Client.Main.Scenes.GameScene gameScene)
                     gameScene.OwnPlayerShop?.Toggle();
                 SoundController.Instance.PlayBuffer("Sound/iButtonClick.wav");
@@ -2283,7 +2283,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (_networkManager == null)
             {
-                MessageWindow.Show("No connection to server. Sale is not possible.");
+                MessageWindow.Show("Mất kết nối, chưa bán được.");
                 RestoreItemAfterCancelledSell(item, originalGrid, fromEquipSlot);
                 return;
             }
@@ -2291,7 +2291,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             var definition = item.Definition;
             if (definition == null)
             {
-                MessageWindow.Show("Cannot identify the selected item.");
+                MessageWindow.Show("Không nhận ra món đồ này.");
                 RestoreItemAfterCancelledSell(item, originalGrid, fromEquipSlot);
                 return;
             }
@@ -2300,39 +2300,39 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (!definition.CanSellToNpc)
             {
-                MessageWindow.Show($"Item '{displayName}' cannot be sold to NPC shop.");
+                MessageWindow.Show($"Không bán '{displayName}' cho NPC được.");
                 RestoreItemAfterCancelledSell(item, originalGrid, fromEquipSlot);
                 return;
             }
 
             var builder = new StringBuilder();
-            builder.AppendLine($"Sell {displayName}?");
+            builder.AppendLine($"Bán {displayName}?");
             if (definition.IsExpensive)
             {
                 builder.AppendLine();
-                builder.AppendLine("WARNING: This item is marked as expensive.");
+                builder.AppendLine("CẢNH BÁO: đây là món đồ quý.");
             }
 
             RequestDialog.Show(
                 builder.ToString(),
                 onAccept: () => ExecuteSellToNpc(slotIndex),
                 onReject: () => RestoreItemAfterCancelledSell(item, originalGrid, fromEquipSlot),
-                acceptText: "Sell",
-                rejectText: "Cancel");
+                acceptText: "Bán",
+                rejectText: "Hủy");
         }
 
         private void ExecuteSellToNpc(byte slotIndex)
         {
             if (_networkManager == null)
             {
-                MessageWindow.Show("No connection to server. Sale is not possible.");
+                MessageWindow.Show("Mất kết nối, chưa bán được.");
                 return;
             }
 
             var svc = _networkManager.GetCharacterService();
             if (svc == null)
             {
-                MessageWindow.Show("Failed to connect to NPC shop server.");
+                MessageWindow.Show("Không kết nối được cửa hàng.");
                 return;
             }
 
@@ -2361,7 +2361,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                         MuGame.ScheduleOnMainThread(refreshedState.RaiseInventoryChanged);
                     }
 
-                    MuGame.ScheduleOnMainThread(() => MessageWindow.Show("Failed to sell item. Please try again."));
+                    MuGame.ScheduleOnMainThread(() => MessageWindow.Show("Chưa bán được, thử lại nhé."));
                 }
             });
         }
@@ -2386,7 +2386,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 if (!TryFindFirstFreeSlot(item, out targetSlot))
                 {
                     _logger?.LogWarning("No free space to restore item '{Name}' in inventory.", item.Definition?.Name ?? "Unknown");
-                    MessageWindow.Show("No space in inventory to restore item.");
+                    MessageWindow.Show("Túi hết chỗ để trả lại đồ.");
                     return;
                 }
             }
@@ -2395,7 +2395,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             if (!AddItem(item))
             {
                 _logger?.LogWarning("Failed to restore item '{Name}' to inventory.", item.Definition?.Name ?? "Unknown");
-                MessageWindow.Show("Restoring item to inventory failed.");
+                MessageWindow.Show("Không trả lại được đồ vào túi.");
             }
         }
 
@@ -2763,12 +2763,12 @@ namespace Client.Main.Controls.UI.Game.Inventory
             if (_leftFooterHovered)
             {
                 bool open = _networkManager?.GetCharacterState()?.IsPlayerShopOpen == true;
-                label = open ? "Personal Shop (open)" : "Personal Shop";
+                label = open ? "Shop riêng (đang mở)" : "Shop riêng";
                 anchor = shopRect;
             }
             else
             {
-                label = _isRepairMode ? "Repair mode: ON (L)" : "Repair mode (L)";
+                label = _isRepairMode ? "Đang sửa đồ: BẬT" : "Sửa đồ";
                 anchor = Translate(_footerRightButtonRect);
             }
 
@@ -2976,9 +2976,9 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (state.TryGetPetInfo(0, slot, out var info))
             {
-                lines.Add(($"Pet Level: {info.Level}", new Color(255, 210, 120)));
-                lines.Add(($"Pet Experience: {info.Experience:N0}", new Color(200, 200, 200)));
-                lines.Add(($"Pet Life: {info.Health}%", info.Health < 30 ? new Color(255, 100, 100) : new Color(140, 230, 140)));
+                lines.Add(($"Cấp thú: {info.Level}", new Color(255, 210, 120)));
+                lines.Add(($"Kinh nghiệm thú: {info.Experience:N0}", new Color(200, 200, 200)));
+                lines.Add(($"Máu thú: {info.Health}%", info.Health < 30 ? new Color(255, 100, 100) : new Color(140, 230, 140)));
             }
         }
 
@@ -3006,7 +3006,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             }
             else if (_hoveredEquipSlot < 0 && OwnPlayerShopEditor != null)
             {
-                lines.Add(("Right-click or drag: add to personal shop", Theme.TextGold));
+                lines.Add(("Kéo sang để bày bán", Theme.TextGold));
             }
             byte tooltipSlot = (byte)(_hoveredEquipSlot >= 0
                 ? _hoveredEquipSlot
@@ -3014,8 +3014,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
             if (_networkManager?.GetCharacterState()?.TryGetItemExpiration(tooltipSlot, out DateTime expiresAt) == true)
             {
                 string expirationText = expiresAt <= DateTime.UtcNow
-                    ? "Expired"
-                    : $"Expires: {expiresAt.ToLocalTime():yyyy-MM-dd HH:mm}";
+                    ? "Hết hạn"
+                    : $"Hết hạn: {expiresAt.ToLocalTime():dd/MM/yyyy HH:mm}";
                 lines.Add((expirationText, Theme.TextGold));
             }
             const float scale = 0.37f;
@@ -3236,8 +3236,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (remove)
             {
-                RequestDialog.Show("Use this fruit to remove stat points?", onAccept: UseFruit,
-                    acceptText: "Remove", rejectText: "Cancel");
+                RequestDialog.Show("Dùng trái cây này để trừ điểm?", onAccept: UseFruit,
+                    acceptText: "Bỏ", rejectText: "Hủy");
             }
             else
             {

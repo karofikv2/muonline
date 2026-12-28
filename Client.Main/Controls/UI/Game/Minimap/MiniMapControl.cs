@@ -1137,12 +1137,12 @@ namespace Client.Main.Controls.UI.Game
                 else if (walker is MonsterObject)
                 {
                     kind = ProceduralMarkerKind.Monster;
-                    category = "Monster";
+                    category = "Quái";
                 }
                 else if (walker is PlayerObject)
                 {
                     kind = ProceduralMarkerKind.Player;
-                    category = "Player";
+                    category = "Người chơi";
                 }
                 else
                 {
@@ -1182,7 +1182,7 @@ namespace Client.Main.Controls.UI.Game
                 if (!TryGetLocalMapPosition(new Vector2(x, y), source, drawScale, center, out Vector2 position))
                     continue;
                 DrawProceduralMarker(spriteBatch, position, ProceduralMarkerKind.Npc);
-                AddHoverTarget(position, isGate ? "Castle Gate" : "Guardian Statue");
+                AddHoverTarget(position, isGate ? "Cổng thành" : "Tượng hộ vệ");
             }
         }
 

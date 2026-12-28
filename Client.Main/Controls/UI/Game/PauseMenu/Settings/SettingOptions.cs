@@ -18,6 +18,9 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
         /// <summary>Saved and restored at start by <see cref="SettingsPersistence"/>; off for options saved elsewhere.</summary>
         public bool Persist { get; init; } = true;
 
+        /// <summary>Hidden on Android: heavy effects freeze the phone GPU driver, window options do nothing there.</summary>
+        public bool DesktopOnly { get; init; }
+
         public bool Available => IsAvailable?.Invoke() ?? true;
     }
 

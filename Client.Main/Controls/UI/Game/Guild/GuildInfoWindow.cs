@@ -40,7 +40,7 @@ namespace Client.Main.Controls.UI.Game.Guild
 
         private static readonly Rectangle CloseLocal = new(WindowWidth - 34, 12, 22, 22);
         private static readonly Rectangle BodyLocal = new(Pad, BodyY, BodyWidth, ListHeight);
-        private static readonly string[] TabNames = { "GUILD", "MEMBERS", "UNION" };
+        private static readonly string[] TabNames = { "BANG", "THÀNH VIÊN", "LIÊN MINH" };
 
         private readonly GuildManager _guilds;
         private readonly CharacterState _state;
@@ -159,25 +159,25 @@ namespace Client.Main.Controls.UI.Game.Guild
             {
                 case Tab.Guild:
                     buttons.Add(_guilds.IsGuildMaster
-                        ? new ButtonSpec("DISBAND GUILD", true, ModernHudTheme.Danger, ConfirmDisband)
-                        : new ButtonSpec("LEAVE GUILD", true, ModernHudTheme.Danger, ConfirmLeave));
+                        ? new ButtonSpec("GIẢI TÁN", true, ModernHudTheme.Danger, ConfirmDisband)
+                        : new ButtonSpec("RỜI BANG", true, ModernHudTheme.Danger, ConfirmLeave));
                     break;
                 case Tab.Members:
                     var selected = GetSelectedMember();
                     bool canKick = _guilds.IsGuildMaster && selected != null && selected.Role != GuildMemberRole.GuildMaster;
                     // Position appointment (0xE1) is not implemented by OpenMU 0.9.8.
-                    buttons.Add(new ButtonSpec("APPOINT", false, ModernHudTheme.Accent, () => { }));
-                    buttons.Add(new ButtonSpec("DISMISS", false, ModernHudTheme.Accent, () => { }));
-                    buttons.Add(new ButtonSpec("KICK", canKick, ModernHudTheme.Danger, ConfirmKick));
+                    buttons.Add(new ButtonSpec("BỔ NHIỆM", false, ModernHudTheme.Accent, () => { }));
+                    buttons.Add(new ButtonSpec("BÃI NHIỆM", false, ModernHudTheme.Accent, () => { }));
+                    buttons.Add(new ButtonSpec("ĐUỔI", canKick, ModernHudTheme.Danger, ConfirmKick));
                     break;
                 case Tab.Union when _guilds.IsGuildMaster:
                     var target = GetSelectedTarget();
                     bool endHostility = target != null && GetHostilityRequestType(target.Value.GuildName, _guilds.RivalGuildName) == RequestLeave;
                     string? removable = GetRemovableAllianceGuild(_guilds, _selectedAlliance);
-                    buttons.Add(new ButtonSpec("ALLIANCE", target != null, ModernHudTheme.Accent, () => SendRelationshipRequest(RelationshipAlliance)));
-                    buttons.Add(new ButtonSpec(endHostility ? "END HOSTILITY" : "HOSTILITY", target != null, ModernHudTheme.Danger,
+                    buttons.Add(new ButtonSpec("LIÊN MINH", target != null, ModernHudTheme.Accent, () => SendRelationshipRequest(RelationshipAlliance)));
+                    buttons.Add(new ButtonSpec(endHostility ? "THÔI ĐỐI ĐỊCH" : "ĐỐI ĐỊCH", target != null, ModernHudTheme.Danger,
                         () => SendRelationshipRequest(RelationshipHostility)));
-                    buttons.Add(new ButtonSpec(removable != null && removable == _guilds.OwnGuild?.Name ? "LEAVE" : "REMOVE", removable != null,
+                    buttons.Add(new ButtonSpec(removable != null && removable == _guilds.OwnGuild?.Name ? "RỜI" : "LOẠI", removable != null,
                         ModernHudTheme.Danger, ConfirmRemoveAlliance));
                     break;
             }
@@ -197,22 +197,22 @@ namespace Client.Main.Controls.UI.Game.Guild
 
         private void ConfirmLeave()
         {
-            string guild = _guilds.OwnGuild?.Name ?? "the guild";
-            RequestDialog.Show($"Do you really want to leave {guild}?",
+            string guild = _guilds.OwnGuild?.Name ?? "bang";
+            RequestDialog.Show($"Bạn chắc chắn muốn rời {guild}?",
                 onAccept: () => SendKick(OwnName));
         }
 
         private void ConfirmDisband()
         {
-            string guild = _guilds.OwnGuild?.Name ?? "your guild";
-            RequestDialog.Show($"Do you really want to disband {guild}? All members will be removed.",
+            string guild = _guilds.OwnGuild?.Name ?? "bang của bạn";
+            RequestDialog.Show($"Bạn chắc chắn muốn giải tán {guild}? Mọi thành viên sẽ bị loại.",
                 onAccept: () => SendKick(OwnName));
         }
 
         private void ConfirmKick()
         {
             if (GetSelectedMember() is not { } member) return;
-            RequestDialog.Show($"Remove {member.Name} from the guild?",
+            RequestDialog.Show($"Đuổi {member.Name} khỏi bang?",
                 onAccept: () => SendKick(member.Name));
         }
 
@@ -290,7 +290,7 @@ namespace Client.Main.Controls.UI.Game.Guild
         private void ConfirmRemoveAlliance()
         {
             if (GetRemovableAllianceGuild(_guilds, _selectedAlliance) is not { } guild) return;
-            string text = guild == _guilds.OwnGuild?.Name ? "Do you really want to leave the alliance?" : $"Remove {guild} from the alliance?";
+            string text = guild == _guilds.OwnGuild?.Name ? "Bạn chắc chắn muốn rời liên minh?" : $"Loại {guild} khỏi liên minh?";
             RequestDialog.Show(text, onAccept: () => _ = MuGame.Network?.GetCharacterService()?.SendRemoveAllianceGuildAsync(guild));
         }
 
@@ -406,8 +406,8 @@ namespace Client.Main.Controls.UI.Game.Guild
             try
             {
                 PlayerShopUi.DrawWindow(sb, DisplayRectangle, Alpha);
-                string? subtitle = _guilds.HasGuild ? guild?.Name ?? "Loading..." : null;
-                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), "GUILD", subtitle, Alpha);
+                string? subtitle = _guilds.HasGuild ? guild?.Name ?? "Đang tải..." : null;
+                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), "BANG", subtitle, Alpha);
                 PlayerShopUi.DrawCloseButton(sb, Translate(CloseLocal), _closeHovered, Alpha);
 
                 for (int i = 0; i < TabNames.Length; i++)
@@ -467,11 +467,11 @@ namespace Client.Main.Controls.UI.Game.Guild
 
         private void DrawNoGuild(SpriteBatch sb, Rectangle body)
         {
-            PlayerShopUi.DrawTextCentered(sb, "You are not a member of a guild.", new Rectangle(body.X, body.Y + body.Height / 2 - 30, body.Width, 18),
+            PlayerShopUi.DrawTextCentered(sb, "Bạn chưa vào bang nào.", new Rectangle(body.X, body.Y + body.Height / 2 - 30, body.Width, 18),
                 ModernHudTheme.TextWhite, 13f, Alpha);
-            PlayerShopUi.DrawTextCentered(sb, "Talk to the Guild Master NPC to create one,", new Rectangle(body.X, body.Y + body.Height / 2 - 4, body.Width, 16),
+            PlayerShopUi.DrawTextCentered(sb, "Gặp NPC Guild Master để lập bang,", new Rectangle(body.X, body.Y + body.Height / 2 - 4, body.Width, 16),
                 ModernHudTheme.TextGray, 11f, Alpha);
-            PlayerShopUi.DrawTextCentered(sb, "or ask a guild master to accept you.", new Rectangle(body.X, body.Y + body.Height / 2 + 12, body.Width, 16),
+            PlayerShopUi.DrawTextCentered(sb, "hoặc xin một bang chủ cho vào.", new Rectangle(body.X, body.Y + body.Height / 2 + 12, body.Width, 16),
                 ModernHudTheme.TextGray, 11f, Alpha);
         }
 
@@ -480,7 +480,7 @@ namespace Client.Main.Controls.UI.Game.Guild
             var mark = MarkRect(body);
             float x = mark.Right + 14;
             float maxWidth = body.Right - x - 8;
-            PlayerShopUi.DrawText(sb, PlayerShopUi.Ellipsize(guild?.Name ?? "Loading...", 16f, maxWidth), new Vector2(x, mark.Y), ModernHudTheme.TextGold, 16f, Alpha);
+            PlayerShopUi.DrawText(sb, PlayerShopUi.Ellipsize(guild?.Name ?? "Đang tải...", 16f, maxWidth), new Vector2(x, mark.Y), ModernHudTheme.TextGold, 16f, Alpha);
             PlayerShopUi.DrawText(sb, GuildManager.GetRoleName(_guilds.OwnRole), new Vector2(x, mark.Y + 24), new Color(200, 255, 100), 12f, Alpha);
 
             var members = _guilds.GetMembers();
@@ -493,13 +493,13 @@ namespace Client.Main.Controls.UI.Game.Guild
             }
 
             float y = mark.Bottom + 22;
-            DrawInfoLine(sb, body, ref y, "Guild Master", master, ModernHudTheme.TextWhite);
-            DrawInfoLine(sb, body, ref y, "Members", members.Count > 0 ? $"{members.Count} ({online} online)" : "-", ModernHudTheme.TextWhite);
-            DrawInfoLine(sb, body, ref y, "Score", _guilds.TotalScore.ToString(), ModernHudTheme.TextWhite);
+            DrawInfoLine(sb, body, ref y, "Bang chủ", master, ModernHudTheme.TextWhite);
+            DrawInfoLine(sb, body, ref y, "Thành viên", members.Count > 0 ? $"{members.Count} ({online} trực tuyến)" : "-", ModernHudTheme.TextWhite);
+            DrawInfoLine(sb, body, ref y, "Điểm", _guilds.TotalScore.ToString(), ModernHudTheme.TextWhite);
             string rival = string.IsNullOrEmpty(_guilds.RivalGuildName) ? "None" : _guilds.RivalGuildName;
-            DrawInfoLine(sb, body, ref y, "Rival guild", rival, string.IsNullOrEmpty(_guilds.RivalGuildName) ? ModernHudTheme.TextGray : new Color(255, 30, 0));
+            DrawInfoLine(sb, body, ref y, "Bang đối địch", rival, string.IsNullOrEmpty(_guilds.RivalGuildName) ? ModernHudTheme.TextGray : new Color(255, 30, 0));
             string alliance = string.IsNullOrEmpty(guild?.AllianceName) ? "None" : guild!.AllianceName;
-            DrawInfoLine(sb, body, ref y, "Alliance", alliance, string.IsNullOrEmpty(guild?.AllianceName) ? ModernHudTheme.TextGray : ModernHudTheme.TextWhite);
+            DrawInfoLine(sb, body, ref y, "Liên minh", alliance, string.IsNullOrEmpty(guild?.AllianceName) ? ModernHudTheme.TextGray : ModernHudTheme.TextWhite);
         }
 
         private void DrawInfoLine(SpriteBatch sb, Rectangle body, ref float y, string label, string value, Color valueColor)
@@ -520,13 +520,13 @@ namespace Client.Main.Controls.UI.Game.Guild
             var header = new Rectangle(body.X + 1, body.Y + 1, body.Width - 2, ListHeaderHeight - 1);
             sb.Draw(pixel, header, ModernHudTheme.BgMid * Alpha);
             PlayerShopUi.DrawText(sb, "Name", new Vector2(nameX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, "Position", new Vector2(roleX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Chức vụ", new Vector2(roleX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
             PlayerShopUi.DrawText(sb, "Server", new Vector2(serverX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
 
             var members = _guilds.GetMembers();
             if (members.Count == 0)
             {
-                PlayerShopUi.DrawTextCentered(sb, "Loading member list...", new Rectangle(body.X, body.Y + body.Height / 2 - 8, body.Width, 16),
+                PlayerShopUi.DrawTextCentered(sb, "Đang tải danh sách...", new Rectangle(body.X, body.Y + body.Height / 2 - 8, body.Width, 16),
                     ModernHudTheme.TextGray, 12f, Alpha);
                 return;
             }
@@ -546,7 +546,7 @@ namespace Client.Main.Controls.UI.Game.Guild
                                 : member.Role == GuildMemberRole.BattleMaster ? new Color(255, 160, 70)
                                 : ModernHudTheme.TextGray;
                 PlayerShopUi.DrawText(sb, GuildManager.GetRoleName(member.Role), new Vector2(roleX, row.Y + 3), roleColor, 11f, Alpha);
-                string server = member.IsOnline ? $"GS {member.ServerId + 1}" : "Offline";
+                string server = member.IsOnline ? $"GS {member.ServerId + 1}" : "Ngoại tuyến";
                 PlayerShopUi.DrawText(sb, server, new Vector2(serverX, row.Y + 3), member.IsOnline ? ModernHudTheme.Success : ModernHudTheme.TextGray * 0.7f, 11f, Alpha);
             }
 
@@ -596,12 +596,12 @@ namespace Client.Main.Controls.UI.Game.Guild
 
         private void DrawUnionTab(SpriteBatch sb, Rectangle body, GuildInfo? guild)
         {
-            string title = string.IsNullOrEmpty(guild?.AllianceName) ? "Alliance" : $"Alliance: {guild!.AllianceName}";
-            DrawListHeader(sb, new Rectangle(body.X + 1, body.Y + 1, body.Width - 2, ListHeaderHeight - 1), PlayerShopUi.Ellipsize(title, 11f, body.Width - 90), "Members");
+            string title = string.IsNullOrEmpty(guild?.AllianceName) ? "Liên minh" : $"Liên minh: {guild!.AllianceName}";
+            DrawListHeader(sb, new Rectangle(body.X + 1, body.Y + 1, body.Width - 2, ListHeaderHeight - 1), PlayerShopUi.Ellipsize(title, 11f, body.Width - 90), "Thành viên");
 
             var alliance = _guilds.AllianceGuilds;
             if (alliance.Count == 0)
-                PlayerShopUi.DrawTextCentered(sb, "Your guild is not part of an alliance.", Translate(RowLocal(1)), ModernHudTheme.TextGray, 12f, Alpha);
+                PlayerShopUi.DrawTextCentered(sb, "Bang chưa có liên minh.", Translate(RowLocal(1)), ModernHudTheme.TextGray, 12f, Alpha);
             for (int i = 0; i < alliance.Count && i < AllianceRows; i++)
             {
                 var entry = alliance[i];
@@ -616,10 +616,10 @@ namespace Client.Main.Controls.UI.Game.Guild
             if (!_guilds.IsGuildMaster) return;
 
             var headerRow = Translate(RowLocal(TargetHeaderRow));
-            DrawListHeader(sb, headerRow, "Guild masters nearby", "Guild");
+            DrawListHeader(sb, headerRow, "Bang chủ ở gần", "Guild");
             var targets = GetUnionTargets();
             if (targets.Count == 0)
-                PlayerShopUi.DrawTextCentered(sb, "Stand near another guild master to send a request.", Translate(RowLocal(TargetHeaderRow + 1)),
+                PlayerShopUi.DrawTextCentered(sb, "Đứng gần bang chủ khác để gửi yêu cầu.", Translate(RowLocal(TargetHeaderRow + 1)),
                     ModernHudTheme.TextGray, 11f, Alpha);
             for (int i = 0; i < targets.Count; i++)
             {

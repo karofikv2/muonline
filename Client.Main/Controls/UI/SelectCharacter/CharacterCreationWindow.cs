@@ -29,7 +29,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
 
         public CharacterCreationWindow() : base(new Point(WindowWidth, WindowHeight))
         {
-            Title = "CREATE CHARACTER";
+            Title = "TẠO NHÂN VẬT";
             Align = ControlAlign.Right | ControlAlign.VerticalCenter;
             Margin = new Margin { Right = 34 };
 
@@ -57,7 +57,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
         public void FocusName() => _nameField.Focus();
 
         private static readonly string NamePlaceholder =
-            $"{CharacterClasses.MinNameLength}-{CharacterClasses.MaxNameLength} letters or digits";
+            $"{CharacterClasses.MinNameLength}-{CharacterClasses.MaxNameLength} chữ hoặc số";
 
         protected override IEnumerable<string> PreloadPaths =>
             CharacterClasses.Creatable.Select(c => "Icons/" + c.Emblem).Append("Controls/loading_sigil");
@@ -160,8 +160,8 @@ namespace Client.Main.Controls.UI.SelectCharacter
             if (_error != null)
                 OrnateDraw.TextLeft(sb, _error, At(FieldX + 2, FieldY + FieldHeight + 4, WindowWidth - FieldX * 2, 20), 12f, OrnateStyle.Danger, a);
 
-            OrnateWidgets.Button(sb, CancelBounds, "Cancel", new WidgetState(Clicks.IsHover(HitCancel), Clicks.IsPressed(HitCancel)), a);
-            OrnateWidgets.PrimaryButton(sb, CreateBounds, "CREATE", new WidgetState(Clicks.IsHover(HitCreate), Clicks.IsPressed(HitCreate)), a);
+            OrnateWidgets.Button(sb, CancelBounds, "Hủy", new WidgetState(Clicks.IsHover(HitCancel), Clicks.IsPressed(HitCancel)), a);
+            OrnateWidgets.PrimaryButton(sb, CreateBounds, "TẠO", new WidgetState(Clicks.IsHover(HitCreate), Clicks.IsPressed(HitCreate)), a);
         }
 
         private void DrawEmblem(SpriteBatch sb, int index, float a)

@@ -36,21 +36,21 @@ namespace Client.Main.Controls.UI.Game.PauseMenu
             ControlSize = ViewSize;
             BackgroundColor = Color.Transparent;
 
-            _menu = new OrnateMenuWindow("GAME MENU", new[]
+            _menu = new OrnateMenuWindow("MENU", new[]
             {
-                new OrnateMenuEntry("Resume Game", "resume", ResumeGame),
-                new OrnateMenuEntry("Settings", "settings", OpenSettings),
-                new OrnateMenuEntry("Character Select", "character", () => _ = ReturnToCharacterSelectAsync()),
-                new OrnateMenuEntry("Server Select", "server", () =>
+                new OrnateMenuEntry("Chơi tiếp", "resume", ResumeGame),
+                new OrnateMenuEntry("Cài đặt", "settings", OpenSettings),
+                new OrnateMenuEntry("Chọn nhân vật", "character", () => _ = ReturnToCharacterSelectAsync()),
+                new OrnateMenuEntry("Chọn máy chủ", "server", () =>
                 {
                     ServerSelectClicked?.Invoke(this, EventArgs.Empty);
                     _ = HandleReturnToServerSelectAsync();
                 }),
-                new OrnateMenuEntry("Exit Game", "exit", () => _ = ExitAsync(), Danger: true),
+                new OrnateMenuEntry("Thoát game", "exit", () => _ = ExitAsync(), Danger: true),
             })
             {
                 InfoLine = CharacterInfoLine,
-                Footer = "ESC  -  Resume Game"
+                Footer = "Bấm quay lại để chơi tiếp"
             };
             Controls.Add(_menu);
 
@@ -109,7 +109,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu
         {
             var state = MuGame.Network?.GetCharacterState();
             return state != null && !string.IsNullOrEmpty(state.Name) && state.Name != "???"
-                ? $"{state.Name}   -   Level {state.Level}"
+                ? $"{state.Name}   -   Cấp {state.Level}"
                 : null;
         }
 

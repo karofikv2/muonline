@@ -90,8 +90,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 if (isSelf)
                 {
                     ShowSystemMessage(string.IsNullOrEmpty(guildName)
-                        ? "You are no longer a guild member."
-                        : $"You are no longer a member of the guild {guildName}.");
+                        ? "Bạn không còn trong bang."
+                        : $"Bạn không còn trong bang {guildName}.");
                 }
             }
             catch (Exception ex)
@@ -176,15 +176,15 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             var result = new GuildJoinResponse(packet).Result;
             string text = result switch
             {
-                GuildJoinResponse.GuildJoinRequestResult.Accepted => "You have joined the guild.",
-                GuildJoinResponse.GuildJoinRequestResult.Refused => "The guild master refused your request.",
-                GuildJoinResponse.GuildJoinRequestResult.GuildFull => "The guild is full.",
-                GuildJoinResponse.GuildJoinRequestResult.Disconnected => "The guild master is not connected.",
-                GuildJoinResponse.GuildJoinRequestResult.NotTheGuildMaster => "That player is not a guild master.",
-                GuildJoinResponse.GuildJoinRequestResult.AlreadyHaveGuild => "You are already in a guild.",
-                GuildJoinResponse.GuildJoinRequestResult.GuildMasterOrRequesterIsBusy => "The guild master is busy. Try again later.",
-                GuildJoinResponse.GuildJoinRequestResult.MinimumLevel6 => "You need to be at least level 6 to join a guild.",
-                _ => $"Guild join failed ({result}).",
+                GuildJoinResponse.GuildJoinRequestResult.Accepted => "Bạn đã vào bang.",
+                GuildJoinResponse.GuildJoinRequestResult.Refused => "Bang chủ đã từ chối.",
+                GuildJoinResponse.GuildJoinRequestResult.GuildFull => "Bang đã đầy.",
+                GuildJoinResponse.GuildJoinRequestResult.Disconnected => "Bang chủ không trực tuyến.",
+                GuildJoinResponse.GuildJoinRequestResult.NotTheGuildMaster => "Người đó không phải bang chủ.",
+                GuildJoinResponse.GuildJoinRequestResult.AlreadyHaveGuild => "Bạn đã có bang.",
+                GuildJoinResponse.GuildJoinRequestResult.GuildMasterOrRequesterIsBusy => "Bang chủ đang bận, thử lại sau.",
+                GuildJoinResponse.GuildJoinRequestResult.MinimumLevel6 => "Phải từ cấp 6 mới vào bang được.",
+                _ => $"Không vào được bang ({result}).",
             };
             MuGame.ScheduleOnMainThread(() =>
             {
@@ -206,13 +206,13 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             {
                 // OpenMU sends KickSucceeded to the kicked player (after 0x5D), not to the guild master.
                 GuildKickResponse.GuildKickSuccess.KickSucceeded => Guilds.HasGuild
-                    ? "The member has been removed from the guild."
-                    : "You have been removed from the guild.",
-                GuildKickResponse.GuildKickSuccess.GuildMemberWithdrawn => "You have left the guild.",
-                GuildKickResponse.GuildKickSuccess.GuildDisband => "The guild has been disbanded.",
-                GuildKickResponse.GuildKickSuccess.FailedPasswordIncorrect => "Incorrect security code.",
-                GuildKickResponse.GuildKickSuccess.KickFailedBecausePlayerIsNotGuildMaster => "Only the guild master can do that.",
-                _ => "The request failed.",
+                    ? "Đã đuổi thành viên khỏi bang."
+                    : "Bạn đã bị đuổi khỏi bang.",
+                GuildKickResponse.GuildKickSuccess.GuildMemberWithdrawn => "Bạn đã rời bang.",
+                GuildKickResponse.GuildKickSuccess.GuildDisband => "Bang đã giải tán.",
+                GuildKickResponse.GuildKickSuccess.FailedPasswordIncorrect => "Sai mã bảo vệ.",
+                GuildKickResponse.GuildKickSuccess.KickFailedBecausePlayerIsNotGuildMaster => "Chỉ bang chủ mới làm được.",
+                _ => "Yêu cầu không thành công.",
             };
 
             if (result == GuildKickResponse.GuildKickSuccess.KickSucceeded && Guilds.HasGuild)
@@ -263,10 +263,10 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 Guilds.RaiseGuildCreationResult(success, (byte)error);
                 (MuGame.Instance?.ActiveScene as GameScene)?.GuildCreate?.OnCreationResult(success);
                 RequestDialog.ShowInfo(success
-                    ? "Your guild has been created."
+                    ? "Đã lập bang."
                     : error == GuildCreationResult.GuildCreationErrorType.GuildNameAlreadyTaken
-                        ? "This guild name is already taken."
-                        : "The guild could not be created.");
+                        ? "Tên bang đã có người dùng."
+                        : "Không lập được bang.");
             });
             return Task.CompletedTask;
         }
@@ -288,13 +288,13 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 var result = new GuildWarRequestResult(packet).Result;
                 ShowSystemMessage(result switch
                 {
-                    GuildWarRequestResult.RequestResult.GuildNotFound => "That guild does not exist.",
-                    GuildWarRequestResult.RequestResult.RequestSentToGuildMaster => "The request has been sent. Waiting for the guild master's answer.",
-                    GuildWarRequestResult.RequestResult.GuildMasterOffline => "The guild master of that guild is not connected.",
-                    GuildWarRequestResult.RequestResult.NotInGuild => "You are not in a guild.",
-                    GuildWarRequestResult.RequestResult.NotTheGuildMaster => "Only the guild master can declare a guild war.",
-                    GuildWarRequestResult.RequestResult.AlreadyInWar => "That guild is already at war.",
-                    _ => "The guild war could not be started.",
+                    GuildWarRequestResult.RequestResult.GuildNotFound => "Không có bang này.",
+                    GuildWarRequestResult.RequestResult.RequestSentToGuildMaster => "Đã gửi, chờ bang chủ trả lời.",
+                    GuildWarRequestResult.RequestResult.GuildMasterOffline => "Bang chủ bang đó không trực tuyến.",
+                    GuildWarRequestResult.RequestResult.NotInGuild => "Bạn chưa vào bang.",
+                    GuildWarRequestResult.RequestResult.NotTheGuildMaster => "Chỉ bang chủ mới tuyên chiến được.",
+                    GuildWarRequestResult.RequestResult.AlreadyInWar => "Bang đó đang có chiến.",
+                    _ => "Không mở được bang chiến.",
                 });
             }
             catch (Exception ex)
@@ -331,8 +331,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
                 MuGame.ScheduleOnMainThread(() => RequestDialog.Show(
                     type == GuildWarType.Soccer
-                        ? $"The guild {guildName} challenges your guild to a battle soccer match."
-                        : $"The guild {guildName} declares war on your guild.",
+                        ? $"Bang {guildName} thách đấu bóng đá với bang bạn."
+                        : $"Bang {guildName} tuyên chiến với bang bạn.",
                     onAccept: () => Answer(true),
                     onReject: () => Answer(false)));
             }
@@ -360,8 +360,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 string guildName = declared.GuildName;
                 Guilds.StartWar(guildName, declared.Type, declared.TeamCode);
                 ShowSystemMessage(declared.Type == GuildWarType.Soccer
-                    ? $"Battle soccer against {guildName} has begun."
-                    : $"The guild war against {guildName} has begun.");
+                    ? $"Trận bóng với {guildName} đã bắt đầu."
+                    : $"Bang chiến với {guildName} đã bắt đầu.");
             }
             catch (Exception ex)
             {
@@ -388,11 +388,11 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 Guilds.EndWar();
                 ShowSystemMessage(ended.Result switch
                 {
-                    GuildWarEnded.GuildWarResult.Won => $"Your guild won the war against {guildName}!",
-                    GuildWarEnded.GuildWarResult.Lost => $"Your guild lost the war against {guildName}.",
-                    GuildWarEnded.GuildWarResult.OtherGuildMasterCancelledWar => $"The guild master of {guildName} cancelled the war.",
-                    GuildWarEnded.GuildWarResult.CancelledWar => $"The war against {guildName} was cancelled.",
-                    _ => $"The war against {guildName} has ended.",
+                    GuildWarEnded.GuildWarResult.Won => $"Bang bạn đã thắng {guildName}!",
+                    GuildWarEnded.GuildWarResult.Lost => $"Bang bạn đã thua {guildName}.",
+                    GuildWarEnded.GuildWarResult.OtherGuildMasterCancelledWar => $"Bang chủ {guildName} đã hủy trận.",
+                    GuildWarEnded.GuildWarResult.CancelledWar => $"Bang chiến với {guildName} đã hủy.",
+                    _ => $"Bang chiến với {guildName} đã kết thúc.",
                 });
             }
             catch (Exception ex)
@@ -498,16 +498,16 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 ushort senderId = System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(span[5..]);
                 Guilds.PendingRelationshipRequest = (relationship, request, senderId);
 
-                string who = _networkManager.GetScopeManager().TryGetScopeObjectName(senderId, out var name) ? name : "A guild master";
+                string who = _networkManager.GetScopeManager().TryGetScopeObjectName(senderId, out var name) ? name : "Một bang chủ";
                 string guild = Guilds.GetPlayerGuildName((ushort)(senderId & 0x7FFF));
                 if (guild.Length > 0)
                     who += $" ({guild})";
                 string text = (relationship, request == RequestJoin) switch
                 {
-                    (RelationshipAlliance, true) => $"{who} wants to form an alliance with your guild.",
-                    (RelationshipAlliance, false) => $"{who} wants to leave the alliance.",
-                    (RelationshipHostility, true) => $"{who} wants to declare hostility against your guild.",
-                    _ => $"{who} wants to end the hostility with your guild.",
+                    (RelationshipAlliance, true) => $"{who} muốn liên minh với bang bạn.",
+                    (RelationshipAlliance, false) => $"{who} muốn rời liên minh.",
+                    (RelationshipHostility, true) => $"{who} muốn đối địch với bang bạn.",
+                    _ => $"{who} muốn thôi đối địch với bang bạn.",
                 };
 
                 void Answer(bool accepted)
@@ -545,28 +545,28 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     1 => (alliance, join) switch
                     {
-                        (true, true) => "The guild alliance has been formed.",
-                        (true, false) => "The guild has left the alliance.",
-                        (false, true) => "Hostility has been declared.",
-                        _ => "The hostility has ended.",
+                        (true, true) => "Đã lập liên minh.",
+                        (true, false) => "Bang đã rời liên minh.",
+                        (false, true) => "Đã tuyên bố đối địch.",
+                        _ => "Đã hết đối địch.",
                     },
                     16 => "The guild does not exist, or alliances are restricted during the Castle Siege.",
-                    17 => "You have no authorization to do that.",
-                    21 => "That guild is already in an alliance.",
-                    22 => "That guild is already hostile.",
-                    23 => "Your guild is already in an alliance.",
-                    24 => "Your guild already has a hostile guild.",
-                    25 => "The guild alliance does not exist.",
-                    26 => "The hostile guild does not exist.",
-                    27 => "Only the alliance master can do that.",
+                    17 => "Bạn không có quyền làm việc này.",
+                    21 => "Bang đó đã có liên minh.",
+                    22 => "Bang đó đã là đối địch.",
+                    23 => "Bang bạn đã có liên minh.",
+                    24 => "Bang bạn đã có bang đối địch.",
+                    25 => "Không có liên minh này.",
+                    26 => "Không có bang đối địch này.",
+                    27 => "Chỉ chủ liên minh mới làm được.",
                     28 => "That guild is not a rival guild.",
                     29 => "The requirements to create an alliance are not met.",
                     30 => "The alliance has reached the maximum number of guilds.",
-                    32 => "The request has been declined.",
+                    32 => "Yêu cầu bị từ chối.",
                     161 => "The alliance master is not in a Gens.",
                     162 => "The guild master is not in a Gens.",
                     163 => "The alliance master and guild master belong to different Gens.",
-                    _ => "The guild relationship could not be changed.",
+                    _ => "Không đổi được quan hệ bang.",
                 });
 
                 // Alliance name (0x66) and rival guild (0x52) of the own guild changed.
@@ -657,7 +657,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         private static void ShowSystemMessage(string text)
         {
             MuGame.ScheduleOnMainThread(() =>
-                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("System", text, MessageType.Info));
+                (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage("Hệ thống", text, MessageType.Info));
         }
     }
 }

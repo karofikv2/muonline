@@ -37,7 +37,7 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
         // OpenMU CastleSiegeTaxProvider.MaximumPercentageTax.
         private const int MaxTaxRate = 3;
 
-        private static readonly string[] TabNames = { "TAXES", "GATES", "STATUES", "TRIALS" };
+        private static readonly string[] TabNames = { "THUẾ", "CỔNG", "TƯỢNG", "THỬ THÁCH" };
 
         // GuildPosition.AssistantMaster (G_SUB_MASTER); not in the OpenMU 0.9.8 packet enum.
         private const GuildMemberRole AssistantMaster = (GuildMemberRole)64;
@@ -65,7 +65,7 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
 
         private static CastleSiegeManager? Siege => MuGame.Network?.GetCastleSiegeManager();
 
-        protected override string Title => "CASTLE MANAGEMENT";
+        protected override string Title => "QUẢN LÝ THÀNH";
         protected override string? Subtitle => Siege is { OwnerGuild.Length: > 0 } s ? s.OwnerGuild : null;
 
         public override void Show()
@@ -234,7 +234,7 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
                     _ = service.SendTaxChangeAsync(3, fee);
                     _amountField.Value = string.Empty;
                 }
-                else RequestDialog.ShowInfo($"Enter an entrance fee of 0 to {MaxHuntZoneFee:N0} Zen.");
+                else RequestDialog.ShowInfo($"Nhập phí vào từ 0 đến {MaxHuntZoneFee:N0} Zen.");
             }
             else if (_tab == Tab.Taxes)
             {
@@ -243,13 +243,13 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
                     _ = service.SendTributeWithdrawAsync(amount);
                     _amountField.Value = string.Empty;
                 }
-                else RequestDialog.ShowInfo("Enter the amount of Zen to withdraw.");
+                else RequestDialog.ShowInfo("Nhập số Zen muốn rút.");
             }
             else if (SelectedNpc is { } npc)
             {
                 if (_hoveredAction == 0 && npc.IsAlive)
                 {
-                    RequestDialog.Show($"Repair {NpcName(npc)} #{npc.Index}?",
+                    RequestDialog.Show($"Sửa {NpcName(npc)} #{npc.Index}?",
                         onAccept: () => _ = service.SendDefenseRepairAsync(npc.Number, npc.Index));
                 }
                 else if (_hoveredAction == 0)
@@ -288,13 +288,13 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
             if (_tab == Tab.Taxes)
             {
                 DrawTaxes(sb, body, siege);
-                PlayerShopUi.DrawButton(sb, Translate(ActionLocal), "WITHDRAW", _hoveredAction == 0, true, ModernHudTheme.Accent, Alpha, 13f);
+                PlayerShopUi.DrawButton(sb, Translate(ActionLocal), "RÚT", _hoveredAction == 0, true, ModernHudTheme.Accent, Alpha, 13f);
             }
             else if (_tab == Tab.Trials)
             {
                 bool canManage = CanManage(masterOnly: true);
                 DrawTrials(sb, body, siege, canManage);
-                PlayerShopUi.DrawButton(sb, Translate(ActionLocal), "SET ENTRANCE FEE", _hoveredAction == 0 && canManage, canManage, ModernHudTheme.Accent, Alpha, 13f);
+                PlayerShopUi.DrawButton(sb, Translate(ActionLocal), "ĐẶT PHÍ VÀO", _hoveredAction == 0 && canManage, canManage, ModernHudTheme.Accent, Alpha, 13f);
             }
             else
             {
@@ -302,7 +302,7 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
                 var npc = SelectedNpc;
                 bool canManage = npc != null && CanManage(masterOnly: false);
                 bool primaryEnabled = npc is { IsAlive: true } || (npc != null && canManage);
-                PlayerShopUi.DrawButton(sb, Translate(DefenseActionLocal(0)), npc is { } n ? PrimaryActionLabel(n) : "REPAIR",
+                PlayerShopUi.DrawButton(sb, Translate(DefenseActionLocal(0)), npc is { } n ? PrimaryActionLabel(n) : "SỬA",
                     _hoveredAction == 0 && primaryEnabled, primaryEnabled, ModernHudTheme.Accent, Alpha, 13f);
                 for (int i = 0; i < UpgradeButtons.Length; i++)
                 {
@@ -317,29 +317,29 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
 
         private void DrawTrials(SpriteBatch sb, Rectangle body, CastleSiegeManager siege, bool canManage)
         {
-            PlayerShopUi.DrawText(sb, "Public entry", new Vector2(body.X + 10, body.Y + 15), ModernHudTheme.TextGray, 12f, Alpha);
+            PlayerShopUi.DrawText(sb, "Cho mọi người vào", new Vector2(body.X + 10, body.Y + 15), ModernHudTheme.TextGray, 12f, Alpha);
             PlayerShopUi.DrawText(sb, HuntZoneAccessText(siege), new Vector2(body.X + 110, body.Y + 15), ModernHudTheme.TextWhite, 12f, Alpha);
             for (int i = 0; i < 2; i++)
-                PlayerShopUi.DrawButton(sb, Translate(TrialsButtonLocal(i)), i == 0 ? "OPEN" : "CLOSE", _hoveredTaxButton == i && canManage, canManage,
+                PlayerShopUi.DrawButton(sb, Translate(TrialsButtonLocal(i)), i == 0 ? "MỞ" : "ĐÓNG", _hoveredTaxButton == i && canManage, canManage,
                     ModernHudTheme.Accent, Alpha, 12f);
-            PlayerShopUi.DrawText(sb, "Entrance fee", new Vector2(body.X + 10, body.Y + 47), ModernHudTheme.TextGray, 12f, Alpha);
+            PlayerShopUi.DrawText(sb, "Phí vào", new Vector2(body.X + 10, body.Y + 47), ModernHudTheme.TextGray, 12f, Alpha);
             PlayerShopUi.DrawText(sb, HuntZoneFeeText(siege), new Vector2(body.X + 110, body.Y + 47), ModernHudTheme.TextGold, 12f, Alpha);
-            PlayerShopUi.DrawText(sb, $"Fee 0 - {MaxHuntZoneFee:N0} Zen; the owner's alliance enters free.", new Vector2(body.X + 10, body.Y + 80),
+            PlayerShopUi.DrawText(sb, $"Phí 0 - {MaxHuntZoneFee:N0} Zen; liên minh chủ thành vào miễn phí.", new Vector2(body.X + 10, body.Y + 80),
                 ModernHudTheme.TextGray, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, "Only the castle owner's guild master can change these.", new Vector2(body.X + 10, body.Bottom - 44), ModernHudTheme.TextGray, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Chỉ bang chủ giữ thành mới đổi được.", new Vector2(body.X + 10, body.Bottom - 44), ModernHudTheme.TextGray, 11f, Alpha);
             PlayerShopUi.DrawText(sb, "\"-\": unknown until changed here or asked at the guard.", new Vector2(body.X + 10, body.Bottom - 28), ModernHudTheme.TextGray, 11f, Alpha);
         }
 
         private void DrawTaxes(SpriteBatch sb, Rectangle body, CastleSiegeManager siege)
         {
-            DrawTaxRow(sb, body, 0, "Chaos Machine tax", siege.HasTaxInfo ? $"{siege.ChaosTaxRate} %" : "-");
-            DrawTaxRow(sb, body, 1, "Store tax", siege.HasTaxInfo ? $"{siege.StoreTaxRate} %" : "-");
-            PlayerShopUi.DrawText(sb, "Treasury", new Vector2(body.X + 10, body.Y + 80), ModernHudTheme.TextGray, 12f, Alpha);
+            DrawTaxRow(sb, body, 0, "Thuế máy Chaos", siege.HasTaxInfo ? $"{siege.ChaosTaxRate} %" : "-");
+            DrawTaxRow(sb, body, 1, "Thuế cửa hàng", siege.HasTaxInfo ? $"{siege.StoreTaxRate} %" : "-");
+            PlayerShopUi.DrawText(sb, "Kho bạc", new Vector2(body.X + 10, body.Y + 80), ModernHudTheme.TextGray, 12f, Alpha);
             string treasury = siege.HasTaxInfo ? $"{siege.Treasury:N0} Zen" : "-";
             var size = PlayerShopUi.Measure(treasury, 12f);
             PlayerShopUi.DrawText(sb, treasury, new Vector2(body.Right - 10 - size.X, body.Y + 80), ModernHudTheme.TextGold, 12f, Alpha);
-            PlayerShopUi.DrawText(sb, "Only the castle owner's guild master can change taxes", new Vector2(body.X + 10, body.Bottom - 44), ModernHudTheme.TextGray, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, "or withdraw Zen; taxes cannot change during the battle.", new Vector2(body.X + 10, body.Bottom - 28), ModernHudTheme.TextGray, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Chỉ bang chủ giữ thành mới đổi thuế", new Vector2(body.X + 10, body.Bottom - 44), ModernHudTheme.TextGray, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "hoặc rút Zen; đang đánh thì không đổi được thuế.", new Vector2(body.X + 10, body.Bottom - 28), ModernHudTheme.TextGray, 11f, Alpha);
         }
 
         private void DrawTaxRow(SpriteBatch sb, Rectangle body, int row, string label, string value)
@@ -356,8 +356,8 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
 
         protected override void DrawOverlay(SpriteBatch sb, GameTime gameTime)
         {
-            if (_tab == Tab.Taxes) DrawPlaceholder(sb, _amountField, "Zen to withdraw");
-            else if (_tab == Tab.Trials) DrawPlaceholder(sb, _amountField, "Entrance fee (Zen)");
+            if (_tab == Tab.Taxes) DrawPlaceholder(sb, _amountField, "Số Zen muốn rút");
+            else if (_tab == Tab.Trials) DrawPlaceholder(sb, _amountField, "Phí vào (Zen)");
         }
 
         private void DrawDefenses(SpriteBatch sb, Rectangle body, CastleSiegeManager siege)
@@ -366,15 +366,15 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
             var header = new Rectangle(body.X + 1, body.Y + 1, body.Width - 2, 20);
             sb.Draw(pixel, header, ModernHudTheme.BgMid * Alpha);
             int nameX = body.X + 8, posX = body.X + 110, hpX = body.X + 175, levelX = body.Right - 70;
-            PlayerShopUi.DrawText(sb, "Structure", new Vector2(nameX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, "Pos", new Vector2(posX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Công trình", new Vector2(nameX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Vị trí", new Vector2(posX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
             PlayerShopUi.DrawText(sb, "HP", new Vector2(hpX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
             PlayerShopUi.DrawText(sb, "Def/Reg", new Vector2(levelX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
 
             var npcs = siege.DefenseNpcs;
             if (npcs.Count == 0)
             {
-                PlayerShopUi.DrawTextCentered(sb, "No data (castle owner's guild master only).", new Rectangle(body.X, body.Y + body.Height / 2 - 8, body.Width, 16),
+                PlayerShopUi.DrawTextCentered(sb, "Chưa có dữ liệu (chỉ bang chủ giữ thành xem được).", new Rectangle(body.X, body.Y + body.Height / 2 - 8, body.Width, 16),
                     ModernHudTheme.TextGray, 12f, Alpha);
                 return;
             }
@@ -388,13 +388,13 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
                 Color color = npc.IsAlive ? ModernHudTheme.TextWhite : ModernHudTheme.Danger;
                 PlayerShopUi.DrawText(sb, $"{NpcName(npc)} #{npc.Index}", new Vector2(nameX, row.Y + 3), color, 12f, Alpha);
                 PlayerShopUi.DrawText(sb, $"{npc.X},{npc.Y}", new Vector2(posX, row.Y + 3), ModernHudTheme.TextGray, 12f, Alpha);
-                string hp = npc.IsAlive ? $"{npc.CurrentHp:N0}/{npc.MaxHp:N0}" : "Destroyed";
+                string hp = npc.IsAlive ? $"{npc.CurrentHp:N0}/{npc.MaxHp:N0}" : "Đã vỡ";
                 PlayerShopUi.DrawText(sb, PlayerShopUi.Ellipsize(hp, 12f, levelX - hpX - 4), new Vector2(hpX, row.Y + 3), color, 12f, Alpha);
                 PlayerShopUi.DrawText(sb, $"{npc.DefenseLevel}/{npc.RegenerationLevel}", new Vector2(levelX, row.Y + 3), ModernHudTheme.TextGray, 12f, Alpha);
             }
         }
 
-        private static string NpcName(CastleSiegeManager.DefenseNpc npc) => npc.Number == GateNumber ? "Gate" : "Statue";
+        private static string NpcName(CastleSiegeManager.DefenseNpc npc) => npc.Number == GateNumber ? "Cổng" : "Tượng";
 
         // ─────────────────────────────── View model (testable) ───────────────────────────────
 
@@ -406,13 +406,13 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
             => ownerGuild.Length > 0 && ownGuild == ownerGuild
                && (role == GuildMemberRole.GuildMaster || (!masterOnly && role == AssistantMaster));
 
-        public static string PrimaryActionLabel(CastleSiegeManager.DefenseNpc npc) => npc.IsAlive ? "REPAIR" : "BUY";
+        public static string PrimaryActionLabel(CastleSiegeManager.DefenseNpc npc) => npc.IsAlive ? "SỬA" : "MUA";
 
         private static string ShortName(UpgradeType type) => type switch
         {
-            UpgradeType.Defense => "DEF",
-            UpgradeType.Regeneration => "REGEN",
-            _ => "MAX HP",
+            UpgradeType.Defense => "THỦ",
+            UpgradeType.Regeneration => "HỒI",
+            _ => "MÁU",
         };
 
         /// <summary>Button caption without a selection.</summary>
@@ -426,22 +426,22 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
         }
 
         public static string BuyPrompt(CastleSiegeManager.DefenseNpc npc)
-            => $"Build {NpcName(npc)} #{npc.Index} for {GetBuyPrice(npc.Number):N0} Zen?";
+            => $"Xây {NpcName(npc)} #{npc.Index} với {GetBuyPrice(npc.Number):N0} Zen?";
 
         public static string? UpgradePrompt(CastleSiegeManager.DefenseNpc npc, UpgradeType type)
         {
             if (GetNextUpgrade(npc, type) is not { } next) return null;
             string effect = type switch
             {
-                UpgradeType.Defense => $"defense {next.Value}",
-                UpgradeType.Regeneration => $"regeneration {next.Value}",
-                _ => $"max HP {next.Value:N0}",
+                UpgradeType.Defense => $"phòng thủ {next.Value}",
+                UpgradeType.Regeneration => $"hồi phục {next.Value}",
+                _ => $"máu tối đa {next.Value:N0}",
             };
-            return $"Upgrade {NpcName(npc)} #{npc.Index} to level {next.Level} ({effect}) for {next.Zen:N0} Zen and {next.Jewels} Jewel(s) of Guardian?";
+            return $"Nâng {NpcName(npc)} #{npc.Index} lên cấp {next.Level} ({effect}) với {next.Zen:N0} Zen và {next.Jewels} Jewel of Guardian?";
         }
 
         public static string HuntZoneAccessText(CastleSiegeManager siege)
-            => !siege.HuntZonePublicKnown ? "-" : siege.IsHuntZonePublic ? "Open" : "Closed";
+            => !siege.HuntZonePublicKnown ? "-" : siege.IsHuntZonePublic ? "Mở" : "Đóng";
 
         public static string HuntZoneFeeText(CastleSiegeManager siege) => siege.HuntZoneFeeKnown ? $"{siege.HuntZoneFee:N0} Zen" : "-";
     }

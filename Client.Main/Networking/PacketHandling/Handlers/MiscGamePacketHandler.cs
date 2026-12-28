@@ -91,7 +91,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 ushort requesterId = request.RequesterId;
                 if (!_scopeManager.TryGetScopeObjectName(requesterId, out string requesterName))
                 {
-                    requesterName = $"Player (ID: {requesterId & 0x7FFF})";
+                    requesterName = $"Người chơi (ID: {requesterId & 0x7FFF})";
                 }
                 _logger.LogInformation("Received guild join request from {Name} ({Id}).", requesterName, requesterId);
 
@@ -116,7 +116,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 MuGame.ScheduleOnMainThread(() =>
                 {
                     RequestDialog.Show(
-                        $"{requesterName} has requested a trade.",
+                        $"{requesterName} muốn giao dịch với bạn.",
                         onAccept: () =>
                         {
                             _ = _characterService.SendTradeResponseAsync(true);
@@ -152,7 +152,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 MuGame.ScheduleOnMainThread(() =>
                 {
                     var dialog = RequestDialog.Show(
-                        $"{requesterName} has challenged you to a duel.",
+                        $"{requesterName} thách đấu với bạn.",
                         onAccept: () =>
                         {
                             _ = _characterService.SendDuelResponseAsync(true, requesterId, requesterName);
@@ -193,7 +193,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     _characterState.SetHeroAsDuelPlayer(CharacterState.DuelPlayerType.Hero);
                     _characterState.SetDuelPlayer(CharacterState.DuelPlayerType.Enemy, opponentId, opponentName);
 
-                    ShowSystemMessage($"Duel started with {opponentName}.", MessageType.System);
+                    ShowSystemMessage($"Bắt đầu đấu với {opponentName}.", MessageType.System);
                     MuGame.ScheduleOnMainThread(() => SoundController.Instance.PlayBuffer("Sound/iDuelStart.wav"));
                 }
                 else
@@ -203,12 +203,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
                     string msg = result switch
                     {
-                        DuelStartResult.DuelStartResultType.FailedByTooLowLevel => "Duel failed: minimum level is 30.",
-                        DuelStartResult.DuelStartResultType.Refused => $"{opponentName} refused your duel request.",
-                        DuelStartResult.DuelStartResultType.FailedByNoFreeRoom => "Duel failed: no free duel room.",
-                        DuelStartResult.DuelStartResultType.FailedByNotEnoughMoney => "Duel failed: not enough money.",
-                        DuelStartResult.DuelStartResultType.FailedByError => "Duel failed due to an error.",
-                        _ => $"Duel failed: {result}.",
+                        DuelStartResult.DuelStartResultType.FailedByTooLowLevel => "Phải từ cấp 30 mới đấu được.",
+                        DuelStartResult.DuelStartResultType.Refused => $"{opponentName} từ chối đấu.",
+                        DuelStartResult.DuelStartResultType.FailedByNoFreeRoom => "Hết phòng đấu trống.",
+                        DuelStartResult.DuelStartResultType.FailedByNotEnoughMoney => "Không đủ Zen để đấu.",
+                        DuelStartResult.DuelStartResultType.FailedByError => "Có lỗi, không đấu được.",
+                        _ => $"Không đấu được: {result}.",
                     };
 
                     ShowSystemMessage(msg, MessageType.Error);
@@ -234,7 +234,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     _characterState.EnableDuel(false);
                     _characterState.EnablePetDuel(false);
-                    ShowSystemMessage("Duel ended.", MessageType.System);
+                    ShowSystemMessage("Trận đấu đã kết thúc.", MessageType.System);
                 }
             }
             catch (Exception ex)
@@ -256,12 +256,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     string msg = res.Result switch
                     {
-                        DevilSquareEnterResult.EnterResult.Failed => "Failed to enter Devil Square. Check invitation and level range.",
-                        DevilSquareEnterResult.EnterResult.NotOpen => "Devil Square is not open.",
-                        DevilSquareEnterResult.EnterResult.CharacterLevelTooHigh => "Your level is too high for this Devil Square gate.",
-                        DevilSquareEnterResult.EnterResult.CharacterLevelTooLow => "Your level is too low for this Devil Square gate.",
-                        DevilSquareEnterResult.EnterResult.Full => "Devil Square is full.",
-                        _ => "Failed to enter Devil Square."
+                        DevilSquareEnterResult.EnterResult.Failed => "Không vào được Devil Square. Kiểm tra vé và cấp.",
+                        DevilSquareEnterResult.EnterResult.NotOpen => "Devil Square chưa mở.",
+                        DevilSquareEnterResult.EnterResult.CharacterLevelTooHigh => "Cấp của bạn quá cao với cổng này.",
+                        DevilSquareEnterResult.EnterResult.CharacterLevelTooLow => "Cấp của bạn chưa đủ cho cổng này.",
+                        DevilSquareEnterResult.EnterResult.Full => "Devil Square đã đầy.",
+                        _ => "Không vào được Devil Square."
                     };
 
                     MuGame.ScheduleOnMainThread(() =>
@@ -736,7 +736,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             try
             {
                 var finished = new DuelFinished(packet);
-                ShowSystemMessage($"Duel finished: {finished.Winner} defeated {finished.Loser}.", MessageType.System);
+                ShowSystemMessage($"Kết quả: {finished.Winner} thắng {finished.Loser}.", MessageType.System);
             }
             catch (Exception ex)
             {
@@ -777,7 +777,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             MuGame.ScheduleOnMainThread(() =>
             {
                 var gameScene = MuGame.Instance?.ActiveScene as GameScene;
-                gameScene?.ChatLog?.AddMessage("System", message, type);
+                gameScene?.ChatLog?.AddMessage("Hệ thống", message, type);
             });
         }
 
@@ -1161,7 +1161,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        MessageWindow.Show($"Character '{characterName}' created successfully!");
+                        MessageWindow.Show($"Đã tạo nhân vật '{characterName}'!");
                         
                         var net = MuGame.Network;
                         var currentList = net.GetCachedCharacterList()?.ToList() 
@@ -1175,7 +1175,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 }
                 else
                 {
-                    MessageWindow.Show("Character creation failed.\nPlease check character name and try again.");
+                    MessageWindow.Show("Không tạo được nhân vật.\nKiểm tra tên rồi thử lại.");
                 }
             }
             catch (Exception ex)
@@ -1207,7 +1207,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        MessageWindow.Show($"Character '{deletedCharName}' deleted successfully!");
+                        MessageWindow.Show($"Đã xóa nhân vật '{deletedCharName}'!");
                         
                         // Get current cached list and remove the deleted character
                         var currentList = _networkManager.GetCachedCharacterList()?.ToList() 
@@ -1228,16 +1228,16 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     
                     string errorMessage = result switch
                     {
-                        0x00 => "Character deletion failed",
-                        0x02 => "Invalid security code",
-                        0x03 => "Character is in guild (leave guild first)",
-                        0x04 => "Character not found",
-                        _ => $"Unknown error (code: {result})"
+                        0x00 => "Không xóa được nhân vật",
+                        0x02 => "Sai mã bảo vệ",
+                        0x03 => "Nhân vật đang ở trong bang (rời bang trước)",
+                        0x04 => "Không tìm thấy nhân vật",
+                        _ => $"Lỗi chưa rõ (mã: {result})"
                     };
                     
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        MessageWindow.Show($"Character deletion failed:\n{errorMessage}");
+                        MessageWindow.Show($"Không xóa được nhân vật:\n{errorMessage}");
                     });
                 }
             }

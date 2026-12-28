@@ -36,7 +36,7 @@ namespace Client.Main.Scenes
 
         protected override async Task LoadSceneContentWithProgress(Action<string, float> progressCallback)
         {
-            progressCallback?.Invoke("Preparing background...", 0.2f);
+            progressCallback?.Invoke("Đang chuẩn bị nền...", 0.2f);
 
             try
             {
@@ -47,7 +47,7 @@ namespace Client.Main.Scenes
                 _logger?.LogWarning(ex, "Failed to load background texture. Using fallback color.");
             }
 
-            progressCallback?.Invoke("Preparing configuration fields...", 0.5f);
+            progressCallback?.Invoke("Đang chuẩn bị...", 0.5f);
 
             string defaultHost = MuGame.AppSettings?.ConnectServerHost ?? "127.0.0.1";
             int defaultPort = MuGame.AppSettings?.ConnectServerPort ?? 44405;
@@ -84,14 +84,14 @@ namespace Client.Main.Scenes
 
             if (string.IsNullOrWhiteSpace(host))
             {
-                _dialog.SetError("Please enter a valid host.");
+                _dialog.SetError("Hãy nhập địa chỉ đúng.");
                 _dialog.FocusHost();
                 return;
             }
 
             if (!int.TryParse(portText, out var port) || port <= 0 || port > 65535)
             {
-                _dialog.SetError("Please enter a port between 1 and 65535.");
+                _dialog.SetError("Hãy nhập cổng từ 1 đến 65535.");
                 _dialog.FocusPort();
                 return;
             }
@@ -237,7 +237,7 @@ namespace Client.Main.Scenes
 
             Controls.Add(_titleLabel = new LabelControl
             {
-                Text = "Connection Settings",
+                Text = "Cài đặt kết nối",
                 Align = ControlAlign.HorizontalCenter,
                 Y = 12,
                 FontSize = 14f,
@@ -256,7 +256,7 @@ namespace Client.Main.Scenes
 
             Controls.Add(_hostLabel = new LabelControl
             {
-                Text = "Host",
+                Text = "Địa chỉ (Host)",
                 X = 26,
                 Y = 72,
                 AutoViewSize = false,
@@ -278,7 +278,7 @@ namespace Client.Main.Scenes
 
             Controls.Add(_portLabel = new LabelControl
             {
-                Text = "Port",
+                Text = "Cổng (Port)",
                 X = 26,
                 Y = 108,
                 AutoViewSize = false,
@@ -321,7 +321,7 @@ namespace Client.Main.Scenes
 
             _classicOkButton = new ButtonControl
             {
-                Text = "CONNECT",
+                Text = "KẾT NỐI",
                 AutoViewSize = false,
                 FontSize = 12f,
                 BackgroundColor = ModernHudTheme.Success,

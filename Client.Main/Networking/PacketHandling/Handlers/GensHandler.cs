@@ -56,8 +56,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             string text = packet.Span[4] switch
             {
-                0 => "You have joined the gens.",
-                1 => "You are already a member of a gens.",
+                0 => "Bạn đã vào Gens.",
+                1 => "Bạn đã ở trong Gens.",
                 2 => "You left a gens recently. Try again later.",
                 3 => "Your level is too low to join a gens.",
                 4 => "Your guild belongs to a different gens.",
@@ -79,8 +79,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             string text = packet.Span[4] switch
             {
-                0 => "You have left the gens.",
-                1 => "You are not a member of a gens.",
+                0 => "Bạn đã rời Gens.",
+                1 => "Bạn chưa vào Gens.",
                 2 => "A guild master can't leave the gens.",
                 3 => "You are a member of a different gens than this NPC.",
                 var r => $"Leaving the gens failed ({r}).",
@@ -98,13 +98,13 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             string text = packet.Span[4] switch
             {
-                0 => "You received the gens reward.",
+                0 => "Đã nhận thưởng Gens.",
                 1 => "Rewards are only given out during the reward period.",
                 2 => "You are not eligible for a reward.",
                 3 => "Your inventory has not enough space for the reward.",
                 4 => "You already received the reward.",
                 5 => "You are a member of a different gens than this NPC.",
-                6 => "You are not a member of a gens.",
+                6 => "Bạn chưa vào Gens.",
                 var r => $"Gens reward failed ({r}).",
             };
             MuGame.ScheduleOnMainThread(() => Gens.RaiseResult(text));

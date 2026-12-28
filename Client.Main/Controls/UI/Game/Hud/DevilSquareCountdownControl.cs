@@ -152,9 +152,9 @@ namespace Client.Main.Controls.UI.Game.Hud
             _state = state;
             _messageTemplate = state switch
             {
-                UpdateMiniGameState.MiniGameTypeState.DevilSquareClosed => "You will enter Devil Square (in {0} seconds).",
-                UpdateMiniGameState.MiniGameTypeState.DevilSquareOpened => "The gate of Devil Square will close down in {0} seconds.",
-                UpdateMiniGameState.MiniGameTypeState.DevilSquareRunning => "The gate of Devil Square is closing down ({0} seconds remaining).",
+                UpdateMiniGameState.MiniGameTypeState.DevilSquareClosed => "Sẽ vào Devil Square (sau {0} giây).",
+                UpdateMiniGameState.MiniGameTypeState.DevilSquareOpened => "Cửa Devil Square sẽ đóng sau {0} giây.",
+                UpdateMiniGameState.MiniGameTypeState.DevilSquareRunning => "Cửa Devil Square đang đóng (còn {0} giây).",
                 _ => string.Empty
             };
 
@@ -256,7 +256,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             Vector2 pos = Translate(new Vector2(x, y));
             DrawTextWithShadow(sb, message, pos.X, pos.Y, scale, Theme.TextWhite);
 
-            string subtitle = remaining <= 10 ? "Hurry!" : string.Empty;
+            string subtitle = remaining <= 10 ? "Nhanh lên!" : string.Empty;
             if (!string.IsNullOrEmpty(subtitle))
             {
                 Vector2 subSize = _font.MeasureString(subtitle) * FONT_SCALE_SMALL;

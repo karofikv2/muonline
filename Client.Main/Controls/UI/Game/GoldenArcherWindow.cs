@@ -14,7 +14,7 @@ namespace Client.Main.Controls.UI.Game
 
         private GoldenArcherWindow() : base(90, 1)
         {
-            AddButton(0, 0, 2, () => "REGISTER", () => true,
+            AddButton(0, 0, 2, () => "ĐĂNG KÝ", () => true,
                 () => _ = MuGame.Network?.GetCharacterService()?.SendEventChipRegistrationRequestAsync());
             AddCloseButton(0, 1, 2);
         }
@@ -25,15 +25,15 @@ namespace Client.Main.Controls.UI.Game
 
         public override IReadOnlyList<string> BodyLines =>
         [
-            $"Registered: {EventItemState.EventChipsRegistered}",
-            $"In your inventory: {EventItemState.EventChipsInInventory}",
-            "Register hands one item in to the Golden Archer.",
+            $"Đã nộp: {EventItemState.EventChipsRegistered}",
+            $"Trong túi: {EventItemState.EventChipsInInventory}",
+            "Đăng ký: nộp một món cho Golden Archer.",
         ];
 
         /// <summary>0x94: result 1 = no item to register; 0 opens the dialog or confirms a registration.</summary>
         public void ShowResult(byte result)
         {
-            StatusText = result == 1 ? "You have no item to register." : null;
+            StatusText = result == 1 ? "Bạn không có món nào để nộp." : null;
             Show();
         }
     }

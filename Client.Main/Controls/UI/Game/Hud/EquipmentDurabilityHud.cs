@@ -406,12 +406,12 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
 
             string name = _hoveredEntry.Definition.Name ?? $"Item {_hoveredEntry.Definition.Group}/{_hoveredEntry.Definition.Id}";
-            string durabilityLine = $"Durability: {_hoveredEntry.Durability}/{_hoveredEntry.MaxDurability}";
+            string durabilityLine = $"Độ bền: {_hoveredEntry.Durability}/{_hoveredEntry.MaxDurability}";
             string stateLine = _hoveredEntry.Severity switch
             {
-                WarningSeverity.Warning => "State: Worn",
-                WarningSeverity.Serious => "State: Damaged",
-                _ => "State: Critical"
+                WarningSeverity.Warning => "Tình trạng: mòn",
+                WarningSeverity.Serious => "Tình trạng: hỏng nhiều",
+                _ => "Tình trạng: sắp vỡ"
             };
 
             string[] lines = { name, durabilityLine, stateLine };

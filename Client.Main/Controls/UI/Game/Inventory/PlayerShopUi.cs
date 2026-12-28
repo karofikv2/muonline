@@ -276,7 +276,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             var pixel = GraphicsManager.Instance.Pixel;
             if (pixel == null) return;
 
-            string text = price.HasValue ? FormatZenShort(price.Value) : "NO PRICE";
+            string text = price.HasValue ? FormatZenShort(price.Value) : "CHƯA CÓ GIÁ";
             Color color = overrideColor ?? (price.HasValue ? GetPriceColor(price.Value) : ModernHudTheme.Danger);
             const float size = 9f;
             var measured = Measure(text, size);

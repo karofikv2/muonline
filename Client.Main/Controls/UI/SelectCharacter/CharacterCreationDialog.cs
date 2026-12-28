@@ -190,43 +190,43 @@ namespace Client.Main.Controls.UI.SelectCharacter
                 { 
                     Class = CharacterClassNumber.DarkWizard, 
                     Name = "Dark Wizard",
-                    Description = "Masters of magical destruction.\nHigh magic damage, low defense."
+                    Description = "Bậc thầy phép thuật.\nSát thương phép cao, thủ thấp."
                 },
                 new CharacterClassInfo 
                 { 
                     Class = CharacterClassNumber.DarkKnight, 
                     Name = "Dark Knight",
-                    Description = "Warriors of strength and honor.\nHigh health and physical damage."
+                    Description = "Chiến binh cận chiến.\nMáu và sát thương vật lý cao."
                 },
                 new CharacterClassInfo 
                 { 
                     Class = CharacterClassNumber.FairyElf, 
                     Name = "Fairy Elf",
-                    Description = "Agile archers and healers.\nHigh agility, support abilities."
+                    Description = "Cung thủ và hỗ trợ.\nNhanh nhẹn, hồi máu, buff."
                 },
                 new CharacterClassInfo 
                 { 
                     Class = CharacterClassNumber.MagicGladiator, 
                     Name = "Magic Gladiator",
-                    Description = "Hybrid warriors with magic.\nBalanced melee and magic skills."
+                    Description = "Vừa kiếm vừa phép.\nCân bằng cả hai đường."
                 },
                 new CharacterClassInfo 
                 { 
                     Class = CharacterClassNumber.DarkLord, 
                     Name = "Dark Lord",
-                    Description = "Commanders with dark powers.\nSummons pets and commands armies."
+                    Description = "Chúa tể bóng tối.\nCó ngựa, quạ và mệnh lệnh."
                 },
                 new CharacterClassInfo 
                 { 
                     Class = CharacterClassNumber.Summoner, 
                     Name = "Summoner",
-                    Description = "Mystics with curse powers.\nCurses enemies and summons."
+                    Description = "Thuật sĩ triệu hồi.\nNguyền rủa và gọi linh thú."
                 },
                 new CharacterClassInfo 
                 { 
                     Class = CharacterClassNumber.RageFighter, 
                     Name = "Rage Fighter",
-                    Description = "Hand-to-hand combat masters.\nHighest HP, powerful combos."
+                    Description = "Võ sĩ tay không.\nMáu cao nhất, combo mạnh."
                 }
             };
 
@@ -404,7 +404,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
             // Title
             _titleLabel = new LabelControl
             {
-                Text = "CREATE CHARACTER",
+                Text = "TẠO NHÂN VẬT",
                 FontSize = 20f,
                 TextColor = Theme.TextGold,
                 Align = ControlAlign.Top | ControlAlign.HorizontalCenter,
@@ -415,7 +415,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
             // Character name input label
             _nameLabel = new LabelControl
             {
-                Text = "Character Name:",
+                Text = "Tên nhân vật:",
                 FontSize = 13f,
                 TextColor = Theme.TextWhite,
                 X = 50,
@@ -429,7 +429,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
             _nameInput.Y = 100;
             _nameInput.ViewSize = new Point(550, 36);
             _nameInput.FontSize = 8f;
-            _nameInput.Placeholder = "Enter name (3-10 chars)...";
+            _nameInput.Placeholder = "Nhập tên (3-10 ký tự)...";
             _nameInput.Skin = TextFieldSkin.Flat;
             _nameInput.TextColor = Theme.TextWhite;
             _nameInput.BackgroundColor = Theme.BgDark;
@@ -441,7 +441,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
             // Class selection section
             _classSectionLabel = new LabelControl
             {
-                Text = "Select Class:",
+                Text = "Chọn class:",
                 FontSize = 13f,
                 TextColor = Theme.TextWhite,
                 X = 50,
@@ -487,7 +487,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
             Controls.Add(_classDescriptionLabel);
 
             // Create button
-            _createButton = CreateModernButton("CREATE CHARACTER", Theme.Success);
+            _createButton = CreateModernButton("TẠO NHÂN VẬT", Theme.Success);
             _createButton.X = 50;
             _createButton.Y = 380;
             _createButton.ViewSize = new Point(260, 40);
@@ -495,7 +495,7 @@ namespace Client.Main.Controls.UI.SelectCharacter
             Controls.Add(_createButton);
 
             // Cancel button
-            _cancelButton = CreateModernButton("CANCEL", Theme.BgLight);
+            _cancelButton = CreateModernButton("HỦY", Theme.BgLight);
             _cancelButton.X = 340;
             _cancelButton.Y = 380;
             _cancelButton.ViewSize = new Point(260, 40);
@@ -580,19 +580,19 @@ namespace Client.Main.Controls.UI.SelectCharacter
             
             if (string.IsNullOrWhiteSpace(characterName))
             {
-                MessageWindow.Show("Please enter a character name.");
+                MessageWindow.Show("Hãy nhập tên nhân vật.");
                 return;
             }
 
             if (characterName.Length < 3)
             {
-                MessageWindow.Show("Character name must be at least 3 characters long.");
+                MessageWindow.Show("Tên phải có ít nhất 3 ký tự.");
                 return;
             }
 
             if (characterName.Length > 10)
             {
-                MessageWindow.Show("Character name must be 10 characters or less.");
+                MessageWindow.Show("Tên dài tối đa 10 ký tự.");
                 return;
             }
 

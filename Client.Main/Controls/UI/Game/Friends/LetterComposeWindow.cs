@@ -67,7 +67,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             base.Dispose();
         }
 
-        protected override string Title => "WRITE LETTER";
+        protected override string Title => "VIẾT THƯ";
 
         public void ShowFor(string receiver, string subject)
         {
@@ -86,14 +86,14 @@ namespace Client.Main.Controls.UI.Game.Friends
             if (!_waiting) return;
             _waiting = false;
             if (result == 1) Hide(); // Success
-            else _error = "The letter was not sent.";
+            else _error = "Thư chưa gửi được.";
         }
 
         private string? GetBlocker()
         {
-            if (_to.Value.Trim().Length == 0) return "Enter the receiver.";
-            if (_subject.Value.Trim().Length == 0) return "Enter a subject.";
-            if (_body.Value.Trim().Length == 0) return "Write a message.";
+            if (_to.Value.Trim().Length == 0) return "Nhập người nhận.";
+            if (_subject.Value.Trim().Length == 0) return "Nhập tiêu đề.";
+            if (_body.Value.Trim().Length == 0) return "Nhập nội dung.";
             return null;
         }
 
@@ -195,20 +195,20 @@ namespace Client.Main.Controls.UI.Game.Friends
         protected override void DrawContent(SpriteBatch sb, GameTime gameTime)
         {
             PlayerShopUi.DrawText(sb, "To", Translate(new Rectangle(Pad, ToY - 16, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, "Subject", Translate(new Rectangle(Pad, SubjectY - 16, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Tiêu đề", Translate(new Rectangle(Pad, SubjectY - 16, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
 
-            string status = _error ?? (_waiting ? "Sending..." : $"{Encoding.UTF8.GetByteCount(_body.Value)} / {FriendManager.MaxLetterLength}");
+            string status = _error ?? (_waiting ? "Đang gửi..." : $"{Encoding.UTF8.GetByteCount(_body.Value)} / {FriendManager.MaxLetterLength}");
             Color color = _error != null ? ModernHudTheme.Danger : _waiting ? ModernHudTheme.TextGold : ModernHudTheme.TextGray;
             PlayerShopUi.DrawTextCentered(sb, status, Translate(new Rectangle(Pad, StatusY, Width - Pad * 2, 16)), color, 11f, Alpha);
 
-            PlayerShopUi.DrawButton(sb, Translate(SendLocal), "SEND", _sendHovered, !_waiting && GetBlocker() == null, ModernHudTheme.Success, Alpha, 14f);
-            PlayerShopUi.DrawButton(sb, Translate(CancelLocal), "CANCEL", _cancelHovered, true, ModernHudTheme.Danger, Alpha, 14f);
+            PlayerShopUi.DrawButton(sb, Translate(SendLocal), "GỬI", _sendHovered, !_waiting && GetBlocker() == null, ModernHudTheme.Success, Alpha, 14f);
+            PlayerShopUi.DrawButton(sb, Translate(CancelLocal), "HỦY", _cancelHovered, true, ModernHudTheme.Danger, Alpha, 14f);
         }
 
         protected override void DrawOverlay(SpriteBatch sb, GameTime gameTime)
         {
-            DrawPlaceholder(sb, _to, "Character name");
-            DrawPlaceholder(sb, _subject, "Subject");
+            DrawPlaceholder(sb, _to, "Tên nhân vật");
+            DrawPlaceholder(sb, _subject, "Tiêu đề");
 
             // Multi-line body drawn over the input field.
             var body = Translate(BodyLocal);
@@ -240,7 +240,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             }
 
             if (_body.Value.Length == 0 && !IsFocused(_body))
-                PlayerShopUi.DrawText(sb, "Write your message here (Enter = new line, arrows move the cursor)", new Vector2(body.X + 10, body.Y + 8),
+                PlayerShopUi.DrawText(sb, "Viết nội dung ở đây", new Vector2(body.X + 10, body.Y + 8),
                     ModernHudTheme.TextGray * 0.7f, 11f, Alpha, shadow: false);
         }
     }

@@ -114,13 +114,13 @@ namespace Client.Main.Controls.UI.Game.Gens
             if (!_gens.IsMember)
             {
                 var gens = _npcGens;
-                buttons.Add(new ButtonSpec($"JOIN {gens.ToString().ToUpperInvariant()}", ModernHudTheme.Accent, () => _ = service.SendGensJoinRequestAsync(gens)));
+                buttons.Add(new ButtonSpec($"VÀO {gens.ToString().ToUpperInvariant()}", ModernHudTheme.Accent, () => _ = service.SendGensJoinRequestAsync(gens)));
             }
             else
             {
-                buttons.Add(new ButtonSpec("LEAVE GENS", ModernHudTheme.Danger, () => RequestDialog.Show("Do you really want to leave the gens?",
+                buttons.Add(new ButtonSpec("RỜI GENS", ModernHudTheme.Danger, () => RequestDialog.Show("Bạn chắc chắn muốn rời Gens?",
                     onAccept: () => _ = service.SendGensLeaveRequestAsync())));
-                buttons.Add(new ButtonSpec("GET REWARD", ModernHudTheme.Accent, () => _ = service.SendGensRewardRequestAsync(_gens.Gens)));
+                buttons.Add(new ButtonSpec("NHẬN THƯỞNG", ModernHudTheme.Accent, () => _ = service.SendGensRewardRequestAsync(_gens.Gens)));
             }
 
             return buttons;
@@ -192,17 +192,17 @@ namespace Client.Main.Controls.UI.Game.Gens
                 PlayerShopUi.DrawPanel(sb, body, ModernHudTheme.BgDarkest, Alpha);
                 if (!_gens.IsMember)
                 {
-                    PlayerShopUi.DrawTextCentered(sb, "You are not a member of a gens.", new Rectangle(body.X, body.Y + 40, body.Width, 18), ModernHudTheme.TextWhite, 13f, Alpha);
-                    PlayerShopUi.DrawTextCentered(sb, "Talk to Duprian or Vanert to join.", new Rectangle(body.X, body.Y + 64, body.Width, 16), ModernHudTheme.TextGray, 11f, Alpha);
+                    PlayerShopUi.DrawTextCentered(sb, "Bạn chưa vào Gens.", new Rectangle(body.X, body.Y + 40, body.Width, 18), ModernHudTheme.TextWhite, 13f, Alpha);
+                    PlayerShopUi.DrawTextCentered(sb, "Gặp Duprian hoặc Vanert để vào.", new Rectangle(body.X, body.Y + 64, body.Width, 16), ModernHudTheme.TextGray, 11f, Alpha);
                 }
                 else
                 {
                     float y = body.Y + 12;
                     DrawInfoLine(sb, body, ref y, "Family", _gens.Gens.ToString(), ModernHudTheme.TextGold);
                     DrawInfoLine(sb, body, ref y, "Rank", _gens.Rank.ToString(), ModernHudTheme.TextWhite);
-                    DrawInfoLine(sb, body, ref y, "Ranking position", _gens.RankingPosition == 0 ? "-" : _gens.RankingPosition.ToString(), ModernHudTheme.TextWhite);
+                    DrawInfoLine(sb, body, ref y, "Thứ hạng", _gens.RankingPosition == 0 ? "-" : _gens.RankingPosition.ToString(), ModernHudTheme.TextWhite);
                     DrawInfoLine(sb, body, ref y, "Contribution", _gens.Contribution.ToString(), ModernHudTheme.TextWhite);
-                    DrawInfoLine(sb, body, ref y, "Next rank needs", _gens.NextRankContribution == 0 ? "-" : _gens.NextRankContribution.ToString(), ModernHudTheme.TextGray);
+                    DrawInfoLine(sb, body, ref y, "Lên hạng cần", _gens.NextRankContribution == 0 ? "-" : _gens.NextRankContribution.ToString(), ModernHudTheme.TextGray);
                 }
 
                 if (_message.Length > 0)

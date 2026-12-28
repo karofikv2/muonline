@@ -237,16 +237,16 @@ namespace Client.Main.Controls.UI.Game.Buffs
                 var value = remaining.Value;
                 string approx = buff.DurationFromServer ? string.Empty : "~";
                 if (!buff.DurationFromServer && value <= TimeSpan.Zero)
-                    return "Ending soon";
+                    return "Sắp hết";
                 return value.TotalSeconds < 60
-                    ? $"{approx}{Math.Ceiling(value.TotalSeconds)}s remaining"
-                    : $"{approx}{(int)value.TotalMinutes}m {value.Seconds:00}s remaining";
+                    ? $"Còn {approx}{Math.Ceiling(value.TotalSeconds)} giây"
+                    : $"Còn {approx}{(int)value.TotalMinutes} phút {value.Seconds:00} giây";
             }
 
             var elapsed = DateTime.UtcNow - buff.ActivatedAt;
             return elapsed.TotalSeconds < 60
-                ? $"{(int)elapsed.TotalSeconds}s active"
-                : $"{(int)elapsed.TotalMinutes}m active";
+                ? $"Đã {(int)elapsed.TotalSeconds} giây"
+                : $"Đã {(int)elapsed.TotalMinutes} phút";
         }
 
         private void DrawTimeBar(SpriteBatch spriteBatch)

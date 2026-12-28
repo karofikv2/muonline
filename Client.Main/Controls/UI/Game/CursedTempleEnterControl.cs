@@ -34,12 +34,12 @@ namespace Client.Main.Controls.UI.Game
 
         public override IReadOnlyList<string> BodyLines =>
         [
-            "Choose the temple of your Scroll of Blood.",
-            "Two teams fight for the holy relic.",
+            "Chọn đúng đền theo Scroll of Blood của bạn.",
+            "Hai đội tranh nhau thánh vật.",
         ];
 
         public static string TempleButtonText(int temple, int[]? userCounts)
-            => userCounts == null ? $"TEMPLE {temple}" : $"TEMPLE {temple} ({userCounts[temple - 1]})";
+            => userCounts == null ? $"ĐỀN {temple}" : $"ĐỀN {temple} ({userCounts[temple - 1]})";
 
         public string ButtonText(int temple) => TempleButtonText(temple, _userCounts);
 

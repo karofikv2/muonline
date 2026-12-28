@@ -302,16 +302,16 @@ namespace Client.Main.Controls.UI.Game.Hud
         // tooltips do RealMU não traz texto. IDs = SkillNumber do OpenMU (S6).
         private static string FallbackDescription(ushort skillId) => skillId switch
         {
-            18  => "Temporarily increases your defense.",
-            67  => "Stuns the target, preventing it from moving for a short time.",
-            68  => "Removes the stun effect.",
-            69  => "Temporarily increases the mana of you and your party members.",
-            70  => "Turns you invisible to monsters for a short time.",
-            71  => "Removes the invisibility effect.",
-            210 => "Party buff that grants a protective shield.",
-            211 => "Restricts the target's movement.",
-            212 => "Reveals and pursues the target.",
-            213 => "Burns the target's shield with holy fire.",
+            18  => "Tăng thủ trong một lúc.",
+            67  => "Làm choáng, mục tiêu đứng yên một lúc.",
+            68  => "Giải choáng.",
+            69  => "Tăng mana cho bạn và cả nhóm trong một lúc.",
+            70  => "Tàng hình với quái trong một lúc.",
+            71  => "Hết tàng hình.",
+            210 => "Buff khiên bảo vệ cho cả nhóm.",
+            211 => "Trói chân mục tiêu.",
+            212 => "Lộ diện và đuổi theo mục tiêu.",
+            213 => "Đốt khiên của mục tiêu.",
             _   => null,
         };
 
@@ -611,9 +611,9 @@ namespace Client.Main.Controls.UI.Game.Hud
             // (Setas laterais de troca de set REMOVIDAS — só as abas Set 1/Set 2 alternam.)
             // Abas Set 1 / Set 2 (arte de aba vermelha + texto, ativa destacada).
             if (ImprintLayout.SetTab1Enabled)
-                DrawTab(sb, pixel, font, _setTab1Rect, "Set 1", !_set2Selected, ImprintLayout.SetTab1Font);
+                DrawTab(sb, pixel, font, _setTab1Rect, "Bộ 1", !_set2Selected, ImprintLayout.SetTab1Font);
             if (ImprintLayout.SetTab2Enabled)
-                DrawTab(sb, pixel, font, _setTab2Rect, "Set 2", _set2Selected, ImprintLayout.SetTab2Font);
+                DrawTab(sb, pixel, font, _setTab2Rect, "Bộ 2", _set2Selected, ImprintLayout.SetTab2Font);
 
             // Molduras da 1ª janela (Rect2/Rect3) — sempre visíveis, não dependem da 2ª.
             if (ImprintLayout.Rect2Enabled && Tex(_texRect)) Draw9Slice(sb, _texRect, _rect2Rect);
@@ -629,9 +629,9 @@ namespace Client.Main.Controls.UI.Game.Hud
                 // Borda da 2ª janela: só ela aparece enquanto as duas estão abertas.
                 if (ImprintLayout.ExpBorder2Enabled && Tex(_texExpBorder)) sb.Draw(_texExpBorder, _expBorder2Rect, Color.White);
                 if (ImprintLayout.Title2Enabled)
-                    DrawCenteredText(sb, font, "Skill Info", _title2Rect, new Color(230, 200, 120), ImprintLayout.Title2Font / 25f * _scale);
+                    DrawCenteredText(sb, font, "Thông tin chiêu", _title2Rect, new Color(230, 200, 120), ImprintLayout.Title2Font / 25f * _scale);
                 if (ImprintLayout.Title3Enabled)
-                    DrawCenteredText(sb, font, "Description", _title3Rect, new Color(230, 200, 120), ImprintLayout.Title3Font / 25f * _scale);
+                    DrawCenteredText(sb, font, "Mô tả", _title3Rect, new Color(230, 200, 120), ImprintLayout.Title3Font / 25f * _scale);
 
                 // Conteúdo do Skill Info: ícone grande + nome (área _skillBgRect), e a
                 // descrição (tooltip) na área "Description" (_rect1Rect).
@@ -665,12 +665,12 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
 
             // Abas.
-            if (ImprintLayout.TabBasicEnabled) DrawTab(sb, pixel, font, _tabBasicRect, "Basic Skill", !_tabSpecial, ImprintLayout.TabBasicFont);
-            if (ImprintLayout.TabSpecialEnabled) DrawTab(sb, pixel, font, _tabSpecialRect, "Special Skill", _tabSpecial, ImprintLayout.TabSpecialFont);
+            if (ImprintLayout.TabBasicEnabled) DrawTab(sb, pixel, font, _tabBasicRect, "Chiêu cơ bản", !_tabSpecial, ImprintLayout.TabBasicFont);
+            if (ImprintLayout.TabSpecialEnabled) DrawTab(sb, pixel, font, _tabSpecialRect, "Chiêu đặc biệt", _tabSpecial, ImprintLayout.TabSpecialFont);
 
             // Título: só o TEXTO (a barra vermelha já vem no painel-template).
             if (ImprintLayout.TitleEnabled)
-                DrawCenteredText(sb, font, "Skill Imprint", _titleRect, new Color(230, 200, 120), ImprintLayout.TitleFont / 25f * _scale);
+                DrawCenteredText(sb, font, "Gắn chiêu", _titleRect, new Color(230, 200, 120), ImprintLayout.TitleFont / 25f * _scale);
 
             // Botão de fechar (arte). Troca pra variação hover quando o mouse está em cima.
             if (ImprintLayout.CloseEnabled)
@@ -681,8 +681,8 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
 
             // Botões Save/Cancel (arte padrão ok_cancel).
-            if (ImprintLayout.SaveEnabled) DrawOkButton(sb, font, _saveRect, "Save", ImprintLayout.SaveFont, false);
-            if (ImprintLayout.CancelEnabled) DrawOkButton(sb, font, _cancelRect, "Cancel", ImprintLayout.CancelFont, true);
+            if (ImprintLayout.SaveEnabled) DrawOkButton(sb, font, _saveRect, "Lưu", ImprintLayout.SaveFont, false);
+            if (ImprintLayout.CancelEnabled) DrawOkButton(sb, font, _cancelRect, "Hủy", ImprintLayout.CancelFont, true);
 
             // Ícone "fantasma" que segue o cursor enquanto arrasta uma skill pro slot.
             if (_dragSkill && _dragSkillId != 0)

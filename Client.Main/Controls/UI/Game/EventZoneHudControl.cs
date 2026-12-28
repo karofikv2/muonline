@@ -74,22 +74,22 @@ namespace Client.Main.Controls.UI.Game
             string selupan = RaklionEventState.DescribeSelupan(RaklionEventState.SelupanState);
             if (selupan.Length > 0) _lines.Add((selupan, ModernHudTheme.Warning));
             if (RaklionEventState.LastBattleSuccess is bool success)
-                _lines.Add((success ? "Selupan defeated" : "Battle failed", success ? ModernHudTheme.Success : ModernHudTheme.Danger));
+                _lines.Add((success ? "Đã hạ Selupan" : "Thất bại", success ? ModernHudTheme.Success : ModernHudTheme.Danger));
         }
 
         private void BuildKanturu()
         {
             if (KanturuEventState.ResultVisible)
-                _lines.Add((KanturuEventState.ResultVictory ? "KANTURU CLEARED" : "KANTURU FAILED",
+                _lines.Add((KanturuEventState.ResultVictory ? "ĐÃ QUA KANTURU" : "KANTURU THẤT BẠI",
                     KanturuEventState.ResultVictory ? ModernHudTheme.Success : ModernHudTheme.Danger));
 
             if (!KanturuEventState.HudVisible) return;
             _lines.Add(("KANTURU", ModernHudTheme.TextGold));
             _lines.Add((KanturuEventState.StageLabel, ModernHudTheme.TextWhite));
             if (KanturuEventState.TimeLeft >= 0f)
-                _lines.Add(($"Time: {FormatTime(KanturuEventState.TimeLeft)}", KanturuEventState.TimeLeft < 60f ? ModernHudTheme.Danger : ModernHudTheme.Warning));
-            _lines.Add(($"Monsters: {KanturuEventState.Monsters}", ModernHudTheme.TextWhite));
-            _lines.Add(($"Players: {KanturuEventState.Users}", ModernHudTheme.TextGray));
+                _lines.Add(($"Thời gian: {FormatTime(KanturuEventState.TimeLeft)}", KanturuEventState.TimeLeft < 60f ? ModernHudTheme.Danger : ModernHudTheme.Warning));
+            _lines.Add(($"Quái: {KanturuEventState.Monsters}", ModernHudTheme.TextWhite));
+            _lines.Add(($"Người chơi: {KanturuEventState.Users}", ModernHudTheme.TextGray));
         }
 
         private void BuildCrywolf()
@@ -100,28 +100,28 @@ namespace Client.Main.Controls.UI.Game
             {
                 // The occupation is only Peace or Occupied in the End state.
                 bool defended = CrywolfEventState.Occupation == 0;
-                _lines.Add((defended ? "The fortress was defended" : "The fortress was occupied", defended ? ModernHudTheme.Success : ModernHudTheme.Danger));
+                _lines.Add((defended ? "Đã giữ được pháo đài" : "Pháo đài đã thất thủ", defended ? ModernHudTheme.Success : ModernHudTheme.Danger));
                 if (CrywolfEventState.Rank >= 0)
                     _lines.Add(($"Rank {CrywolfEventState.RankLetter(CrywolfEventState.Rank)}   Exp {CrywolfEventState.Experience:N0}", ModernHudTheme.TextWhite));
                 if (CrywolfEventState.Heroes.Count > 0)
                 {
-                    _lines.Add(("Heroes", ModernHudTheme.TextGold));
+                    _lines.Add(("Người dẫn đầu", ModernHudTheme.TextGold));
                     for (int i = 0; i < CrywolfEventState.Heroes.Count; i++)
                         _lines.Add(($"{i + 1}. {CrywolfEventState.Heroes[i].Name}  {CrywolfEventState.Heroes[i].Score:N0}", ModernHudTheme.TextWhite));
                 }
                 if (CrywolfEventState.ChaosRateBenefit > 0)
-                    _lines.Add(($"Chaos Machine bonus: +{CrywolfEventState.ChaosRateBenefit}%", ModernHudTheme.Success));
+                    _lines.Add(($"Thưởng máy Chaos: +{CrywolfEventState.ChaosRateBenefit}%", ModernHudTheme.Success));
                 return;
             }
 
-            _lines.Add((state == 3 ? "Contract the altars!" : "Defend the statue!", ModernHudTheme.TextWhite));
+            _lines.Add((state == 3 ? "Nhận giữ các tế đàn!" : "Bảo vệ tượng!", ModernHudTheme.TextWhite));
             if (CrywolfEventState.TimeLeft >= 0f)
-                _lines.Add(($"Time: {FormatTime(CrywolfEventState.TimeLeft)}", ModernHudTheme.Warning));
-            _lines.Add(($"Statue shield: {CrywolfEventState.ShieldPercent}%", CrywolfEventState.ShieldPercent > 0 ? ModernHudTheme.Secondary : ModernHudTheme.Danger));
+                _lines.Add(($"Thời gian: {FormatTime(CrywolfEventState.TimeLeft)}", ModernHudTheme.Warning));
+            _lines.Add(($"Khiên tượng: {CrywolfEventState.ShieldPercent}%", CrywolfEventState.ShieldPercent > 0 ? ModernHudTheme.Secondary : ModernHudTheme.Danger));
             for (int i = 0; i < CrywolfEventState.AltarCount; i++)
             {
                 bool contracted = CrywolfEventState.IsAltarContracted(i);
-                _lines.Add(($"Altar {i + 1}: {(contracted ? "Contracted" : "Free")} ({CrywolfEventState.AltarContractsLeft(i)} left)",
+                _lines.Add(($"Tế đàn {i + 1}: {(contracted ? "Contracted" : "Free")} (còn {CrywolfEventState.AltarContractsLeft(i)})",
                     contracted ? ModernHudTheme.Success : ModernHudTheme.TextGray));
             }
 

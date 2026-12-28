@@ -21,7 +21,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
         {
             foreach (var category in Create(() => { }))
             {
-                if (category.Name == "Advanced")
+                if (category.Icon == "advanced")
                     continue;   // debug views: never restored
                 foreach (var option in category.Build())
                     if (option is not SettingHeader && option.Persist)
@@ -29,22 +29,50 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             }
         }
 
-        public static List<SettingsCategory> Create(Action rebuild) => new()
+        /// <summary>The categories for this platform: on Android without the options marked as desktop only.</summary>
+        public static List<SettingsCategory> Create(Action rebuild)
         {
-            new SettingsCategory { Name = "Display", Icon = "display", Subtitle = "Resolution, window mode and frame rate", Build = () => BuildDisplay(rebuild) },
-            new SettingsCategory { Name = "Graphics", Icon = "graphics", Subtitle = "Overall quality, textures and shadows", Build = BuildGraphics },
-            new SettingsCategory { Name = "Lighting", Icon = "lighting", Subtitle = "Sun, dynamic lights and material shaders", Build = BuildLighting },
-            new SettingsCategory { Name = "Audio", Icon = "audio", Subtitle = "Music and sound effects", Build = BuildAudio },
-            new SettingsCategory { Name = "Interface", Icon = "interface", Subtitle = "HUD style and on-screen information", Build = BuildInterface },
-            new SettingsCategory { Name = "Performance", Icon = "performance", Subtitle = "Update rates and low-end hardware options", Build = BuildPerformance },
-            new SettingsCategory { Name = "Advanced", Icon = "advanced", Subtitle = "Developer and debugging views", Build = BuildAdvanced },
+            var categories = CreateAll(rebuild);
+            if (!OperatingSystem.IsAndroid())
+                return categories;
+
+            categories.RemoveAll(category => category.Icon == "advanced");
+            return categories.ConvertAll(category => new SettingsCategory
+            {
+                Name = category.Name,
+                Icon = category.Icon,
+                Subtitle = category.Subtitle,
+                Build = () => WithoutDesktopOptions(category.Build())
+            });
+        }
+
+        private static List<SettingOption> WithoutDesktopOptions(List<SettingOption> options)
+        {
+            options.RemoveAll(option => option.DesktopOnly);
+
+            // Drop headings which lost all of their options.
+            for (int i = options.Count - 1; i >= 0; i--)
+                if (options[i] is SettingHeader && (i == options.Count - 1 || options[i + 1] is SettingHeader))
+                    options.RemoveAt(i);
+            return options;
+        }
+
+        private static List<SettingsCategory> CreateAll(Action rebuild) => new()
+        {
+            new SettingsCategory { Name = "Hiển thị", Icon = "display", Subtitle = "Độ nét và tốc độ khung hình", Build = () => BuildDisplay(rebuild) },
+            new SettingsCategory { Name = "Đồ họa", Icon = "graphics", Subtitle = "Chất lượng hình ảnh và hiệu ứng", Build = BuildGraphics },
+            new SettingsCategory { Name = "Ánh sáng", Icon = "lighting", Subtitle = "Nắng và ánh sáng", Build = BuildLighting },
+            new SettingsCategory { Name = "Âm thanh", Icon = "audio", Subtitle = "Nhạc nền và âm thanh", Build = BuildAudio },
+            new SettingsCategory { Name = "Giao diện", Icon = "interface", Subtitle = "Kiểu giao diện và thông tin trên màn hình", Build = BuildInterface },
+            new SettingsCategory { Name = "Hiệu năng", Icon = "performance", Subtitle = "Tốc độ cập nhật và tối ưu cho máy yếu", Build = BuildPerformance },
+            new SettingsCategory { Name = "Nâng cao", Icon = "advanced", Subtitle = "Dành cho lập trình viên", Build = BuildAdvanced },
         };
 
         // --- Categories ---------------------------------------------------------------------------------
 
         private static List<SettingOption> BuildDisplay(Action rebuild)
         {
-            var list = new List<SettingOption> { new SettingHeader { Label = "Screen" } };
+            var list = new List<SettingOption> { new SettingHeader { Label = "Màn hình" } };
 
             var settings = MuGame.AppSettings?.Graphics;
             if (settings != null)
@@ -54,6 +82,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 list.Add(new SettingChoice
                 {
                     Label = "Resolution",
+                    DesktopOnly = true,
                     Persist = false,
                     Description = "Window or screen size. 16:9 modes keep the interface proportions intact.",
                     Choices = labels,
@@ -64,6 +93,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 list.Add(new SettingChoice
                 {
                     Label = "Window Mode",
+                    DesktopOnly = true,
                     Persist = false,
                     Description = "Borderless uses the monitor's desktop resolution.",
                     Choices = new[] { "Windowed", "Borderless", "Fullscreen" },
@@ -77,28 +107,31 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 });
             }
 
-            float[] scales = { 0.375f, 0.5f, 0.6f, 0.75f, 0.9f, 1f, 1.25f, 1.5f, 2f, 3f };
+            float[] scales = GraphicsQualityManager.IsPhone
+                ? new[] { 0.375f, 0.5f, 0.6f, 0.75f, 0.9f, 1f }
+                : new[] { 0.375f, 0.5f, 0.6f, 0.75f, 0.9f, 1f, 1.25f, 1.5f, 2f, 3f };
             list.Add(new SettingChoice
             {
-                Label = "Render Scale",
-                Description = "Internal 3D resolution. Below 100% is faster, above 100% supersamples for sharper edges.",
+                Label = "Độ nét 3D",
+                Description = "Độ phân giải bên trong game. Dưới 100% thì nhanh và đỡ nóng máy hơn.",
                 Choices = Array.ConvertAll(scales, s => (s * 100f).ToString("0.#", CultureInfo.InvariantCulture) + "%"),
                 GetIndex = () => Array.FindIndex(scales, s => MathF.Abs(Constants.RENDER_SCALE - s) < 0.01f),
                 SetIndex = i => SettingsActions.SetRenderScale(scales[i])
             });
 
-            list.Add(new SettingHeader { Label = "Frame Rate" });
+            list.Add(new SettingHeader { Label = "Tốc độ khung hình" });
             list.Add(new SettingToggle
             {
-                Label = "V-Sync",
-                Description = "Synchronise frames with the monitor refresh rate to remove tearing.",
+                Label = "Đồng bộ dọc (V-Sync)",
+                Description = "Khớp với tần số quét của màn hình để hình không bị xé.",
                 Get = () => !Constants.DISABLE_VSYNC,
                 Set = SettingsActions.SetVSync
             });
             list.Add(new SettingToggle
             {
-                Label = "Unlimited FPS",
-                Description = "Render as fast as possible. Turns V-Sync off.",
+                Label = "Không giới hạn FPS",
+                DesktopOnly = true,
+                Description = "Chạy nhanh hết mức, tắt V-Sync.",
                 Get = () => Constants.UNLIMITED_FPS,
                 Set = SettingsActions.SetUnlimitedFps
             });
@@ -107,7 +140,11 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
         private static List<SettingOption> BuildGraphics()
         {
-            GraphicsQualityPreset[] presets = { GraphicsQualityPreset.Auto, GraphicsQualityPreset.Low, GraphicsQualityPreset.Medium, GraphicsQualityPreset.High };
+            // Medium and High turn on shaders which freeze the game on phones, so Android only offers the light ones.
+            GraphicsQualityPreset[] presets = GraphicsQualityManager.IsPhone
+                ? new[] { GraphicsQualityPreset.Auto, GraphicsQualityPreset.Low }
+                : new[] { GraphicsQualityPreset.Auto, GraphicsQualityPreset.Low, GraphicsQualityPreset.Medium, GraphicsQualityPreset.High };
+            string[] presetNames = { "Tự động", "Thấp", "Vừa", "Cao" };
             Constants.ShadowQuality[] shadows =
             {
                 Constants.ShadowQuality.Off, Constants.ShadowQuality.Low, Constants.ShadowQuality.Medium,
@@ -116,19 +153,20 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
             return new List<SettingOption>
             {
-                new SettingHeader { Label = "Quality" },
+                new SettingHeader { Label = "Chất lượng" },
                 new SettingChoice
                 {
-                    Label = "Quality Preset",
+                    Label = "Mức chất lượng",
                     Persist = false,
-                    Description = "Auto detects your GPU. Low 0.75x, Medium 0.90x and High 1.00x render scale.",
-                    Choices = new[] { "Auto", "Low", "Medium", "High" },
+                    Description = "Tự động chọn mức hợp với máy. Trên điện thoại chỉ dùng mức nhẹ để game không bị đơ.",
+                    Choices = presetNames[..presets.Length],
                     GetIndex = () => Array.IndexOf(presets, GraphicsQualityManager.UserPreset),
                     SetIndex = i => SettingsActions.ApplyQualityPreset(presets[i])
                 },
                 new SettingToggle
                 {
                     Label = "High Quality Textures",
+                    DesktopOnly = true,
                     Description = "Use full resolution textures for the world and characters.",
                     Get = () => Constants.HIGH_QUALITY_TEXTURES,
                     Set = v => Constants.HIGH_QUALITY_TEXTURES = v
@@ -136,6 +174,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Remastered Textures",
+                    DesktopOnly = true,
                     Persist = false,
                     Description = "Detailed high resolution textures for buildings, walls, ground and water. Off shows the original ones.",
                     Get = () => Constants.REMASTERED_TEXTURES,
@@ -144,6 +183,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Anti-Aliasing (FXAA)",
+                    DesktopOnly = true,
                     Description = "Smooth jagged edges with a fast post-process filter.",
                     Get = () => GraphicsManager.Instance.IsFXAAEnabled,
                     Set = v => GraphicsManager.Instance.IsFXAAEnabled = v
@@ -151,6 +191,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingChoice
                 {
                     Label = "Anti-Aliasing (MSAA)",
+                    DesktopOnly = true,
                     Description = "Hardware edge smoothing of models and terrain. Sharper than FXAA; 4x is a good balance, 8x costs more GPU.",
                     Choices = new[] { "Off", "2x", "4x", "8x" },
                     GetIndex = () => Array.IndexOf(MsaaSampleChoices, Constants.MSAA_SAMPLES),
@@ -159,6 +200,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Grass",
+                    DesktopOnly = true,
                     Description = "Draw grass on the terrain.",
                     Get = () => Constants.DRAW_GRASS,
                     Set = SettingsActions.SetGrass
@@ -166,6 +208,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Shadows on Grass",
+                    DesktopOnly = true,
                     Description = "Shadows of characters and objects fall on the grass blades, not only on the ground under them.",
                     Get = () => GroundShadowMask.Enabled,
                     Set = v => GroundShadowMask.Enabled = v,
@@ -173,28 +216,29 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 },
                 new SettingToggle
                 {
-                    Label = "Ground Variation",
-                    Description = "Breaks up the repeating pattern of ground textures.",
+                    Label = "Mặt đất tự nhiên",
+                    Description = "Làm nền đất bớt lặp lại hoa văn.",
                     Get = () => Constants.TERRAIN_ANTI_TILING,
                     Set = v => Constants.TERRAIN_ANTI_TILING = v
                 },
                 new SettingToggle
                 {
-                    Label = "Weapon Trails",
-                    Description = "Glowing trails behind swung weapons.",
+                    Label = "Vệt vũ khí",
+                    Description = "Vệt sáng khi vung vũ khí.",
                     Get = () => Constants.ENABLE_WEAPON_TRAIL,
                     Set = v => Constants.ENABLE_WEAPON_TRAIL = v
                 },
                 new SettingToggle
                 {
-                    Label = "Menu Scene Effects",
-                    Description = "Glow, animated water, mist, fireflies and stars on the login and character selection scenes.",
+                    Label = "Hiệu ứng màn hình chờ",
+                    Description = "Ánh sáng, nước, sương ở màn hình đăng nhập và chọn nhân vật.",
                     Get = () => Constants.ENABLE_MENU_SCENE_EFFECTS,
                     Set = v => Constants.ENABLE_MENU_SCENE_EFFECTS = v
                 },
                 new SettingToggle
                 {
                     Label = "World Glow (Bloom)",
+                    DesktopOnly = true,
                     Description = "Soft glow around fire, spells and lamps, with a light colour grade and vignette. Costs a few post-process passes.",
                     Get = () => Constants.ENABLE_WORLD_BLOOM,
                     Set = v => Constants.ENABLE_WORLD_BLOOM = v
@@ -202,6 +246,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Map Colour Grading",
+                    DesktopOnly = true,
                     Description = "Per-map colour mood (warm Lorencia, cold Devias, teal Atlans...). Needs World Glow.",
                     Get = () => Constants.ENABLE_MAP_COLOR_GRADE,
                     Set = v => Constants.ENABLE_MAP_COLOR_GRADE = v
@@ -209,6 +254,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Ambient Occlusion (SSAO)",
+                    DesktopOnly = true,
                     Description = "Darkens creases and where models meet the ground. Extra depth pass, about 1-2 ms. Needs World Glow.",
                     Get = () => Constants.ENABLE_SSAO,
                     Set = v => Constants.ENABLE_SSAO = v
@@ -216,6 +262,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingSlider
                 {
                     Label = "SSAO Strength",
+                    DesktopOnly = true,
                     Description = "How dark the ambient occlusion gets. 100% is the default; 0% skips the SSAO passes.",
                     Min = 0f,
                     Max = 200f,
@@ -226,6 +273,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Height Fog",
+                    DesktopOnly = true,
                     Description = "Low-lying mist in valleys and dungeons on maps that define it.",
                     Get = () => Constants.ENABLE_HEIGHT_FOG,
                     Set = v => Constants.ENABLE_HEIGHT_FOG = v
@@ -233,6 +281,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingSlider
                 {
                     Label = "Character Rim Light",
+                    DesktopOnly = true,
                     Description = "Soft light on the edges of characters and monsters so they stand out from the background.",
                     Min = 0f,
                     Max = 100f,
@@ -244,6 +293,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingChoice
                 {
                     Label = "Shadow Quality",
+                    DesktopOnly = true,
                     Description = "Shadow map resolution and distance: Low 512px, Medium/High 1024px, Ultra 2048px.",
                     Choices = new[] { "Off", "Low", "Medium", "High", "Ultra" },
                     GetIndex = () => Array.IndexOf(shadows, Constants.GetCurrentShadowQuality()),
@@ -256,6 +306,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Shadow Mapping",
+                    DesktopOnly = true,
                     Description = "Real-time shadows cast by the sun. Enabling it picks Medium quality if shadows were off.",
                     Get = () => Constants.ENABLE_SHADOW_MAPPING,
                     Set = v =>
@@ -269,6 +320,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 new SettingToggle
                 {
                     Label = "Monster Mesh Shadows",
+                    DesktopOnly = true,
                     Persist = false,
                     Description = "Always give monsters full mesh shadows instead of simple blob shadows.",
                     Get = () => MuGame.AppSettings?.Graphics?.ForceMonsterMeshShadows == true,
@@ -287,18 +339,18 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
         private static List<SettingOption> BuildLighting() => new()
         {
-            new SettingHeader { Label = "Sun" },
+            new SettingHeader { Label = "Mặt trời" },
             new SettingToggle
             {
-                Label = "Sun Light",
-                Description = "Directional sunlight on the world.",
+                Label = "Ánh nắng",
+                Description = "Nắng chiếu theo hướng trong map.",
                 Get = () => Constants.SUN_ENABLED,
                 Set = v => Constants.SUN_ENABLED = v
             },
             new SettingToggle
             {
-                Label = "Day-Night Cycle",
-                Description = "Move the sun with the real-world clock.",
+                Label = "Ngày và đêm",
+                Description = "Mặt trời di chuyển theo giờ thật.",
                 Get = () => Constants.ENABLE_DAY_NIGHT_CYCLE,
                 Set = v =>
                 {
@@ -309,9 +361,9 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingChoice
             {
-                Label = "Sun Direction",
-                Description = "Side of the world the sunlight comes from.",
-                Choices = new[] { "West", "East" },
+                Label = "Hướng nắng",
+                Description = "Nắng chiếu từ phía nào.",
+                Choices = new[] { "Tây", "Đông" },
                 GetIndex = () => Constants.SUN_DIRECTION.X >= 0f ? 1 : 0,
                 SetIndex = i =>
                 {
@@ -324,8 +376,8 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingSlider
             {
-                Label = "Sun Strength",
-                Description = "Brightness of the sunlight.",
+                Label = "Độ sáng của nắng",
+                Description = "Nắng sáng nhiều hay ít.",
                 Get = () => Constants.SUN_STRENGTH * 100f,
                 Set = v => Constants.SUN_STRENGTH = MathHelper.Clamp(v, 0f, 200f) / 100f,
                 Max = 200f,
@@ -333,8 +385,8 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingSlider
             {
-                Label = "Sun Shadow",
-                Description = "Darkness of the areas the sun does not reach.",
+                Label = "Độ tối của bóng",
+                Description = "Vùng không có nắng tối tới mức nào.",
                 Get = () => Constants.SUN_SHADOW_STRENGTH * 100f,
                 Set = v => Constants.SUN_SHADOW_STRENGTH = MathHelper.Clamp(v, 0f, 100f) / 100f,
                 Step = 5f
@@ -343,6 +395,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             new SettingToggle
             {
                 Label = "Dynamic Lights",
+                DesktopOnly = true,
                 Description = "Torches, spells and effects light up their surroundings.",
                 Get = () => Constants.ENABLE_DYNAMIC_LIGHTS,
                 Set = v => Constants.ENABLE_DYNAMIC_LIGHTS = v
@@ -350,6 +403,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             new SettingToggle
             {
                 Label = "GPU Lighting Shader",
+                DesktopOnly = true,
                 Description = "Compute dynamic lighting per pixel on the GPU. Required for terrain GPU lighting.",
                 Get = () => Constants.ENABLE_DYNAMIC_LIGHTING_SHADER,
                 Set = v =>
@@ -362,6 +416,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             new SettingToggle
             {
                 Label = "Terrain GPU Lighting",
+                DesktopOnly = true,
                 Description = "Light the terrain with the GPU shader. Needs the GPU lighting shader.",
                 Get = () => Constants.ENABLE_TERRAIN_GPU_LIGHTING,
                 Set = v => Constants.ENABLE_TERRAIN_GPU_LIGHTING = v,
@@ -370,6 +425,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             new SettingToggle
             {
                 Label = "Item Material Shader",
+                DesktopOnly = true,
                 Description = "Metallic shine and glow on excellent and upgraded items.",
                 Get = () => Constants.ENABLE_ITEM_MATERIAL_SHADER,
                 Set = v => Constants.ENABLE_ITEM_MATERIAL_SHADER = v
@@ -377,6 +433,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             new SettingToggle
             {
                 Label = "Monster Material Shader",
+                DesktopOnly = true,
                 Description = "Material effects on monsters.",
                 Get = () => Constants.ENABLE_MONSTER_MATERIAL_SHADER,
                 Set = v => Constants.ENABLE_MONSTER_MATERIAL_SHADER = v
@@ -385,11 +442,11 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
         private static List<SettingOption> BuildAudio() => new()
         {
-            new SettingHeader { Label = "Music" },
+            new SettingHeader { Label = "Nhạc" },
             new SettingToggle
             {
-                Label = "Background Music",
-                Description = "Play the music of the current map.",
+                Label = "Nhạc nền",
+                Description = "Phát nhạc của map đang đứng.",
                 Get = () => Constants.BACKGROUND_MUSIC,
                 Set = v =>
                 {
@@ -399,8 +456,8 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingSlider
             {
-                Label = "Music Volume",
-                Description = "Volume of the background music.",
+                Label = "Âm lượng nhạc",
+                Description = "Độ to của nhạc nền.",
                 Get = () => Constants.BACKGROUND_MUSIC_VOLUME,
                 Set = v =>
                 {
@@ -411,11 +468,11 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 Step = 5f,
                 IsAvailable = () => Constants.BACKGROUND_MUSIC
             },
-            new SettingHeader { Label = "Sound Effects" },
+            new SettingHeader { Label = "Âm thanh" },
             new SettingToggle
             {
-                Label = "Sound Effects",
-                Description = "Combat, skill, ambient and interface sounds.",
+                Label = "Âm thanh",
+                Description = "Tiếng đánh, chiêu, môi trường và giao diện.",
                 Get = () => Constants.SOUND_EFFECTS,
                 Set = v =>
                 {
@@ -425,8 +482,8 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingSlider
             {
-                Label = "Effects Volume",
-                Description = "Volume of all sound effects.",
+                Label = "Âm lượng hiệu ứng",
+                Description = "Độ to của các âm thanh.",
                 Get = () => Constants.SOUND_EFFECTS_VOLUME,
                 Set = v =>
                 {
@@ -440,21 +497,21 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
         private static List<SettingOption> BuildInterface() => new()
         {
-            new SettingHeader { Label = "Layout" },
+            new SettingHeader { Label = "Bố cục" },
             new SettingChoice
             {
-                Label = "Interface Style",
+                Label = "Kiểu giao diện",
                     Persist = false,
-                Description = "Modern is the original interface. Classic uses the alternate HUD, windows and assets.",
+                Description = "Classic có nút cho điện thoại. Modern là kiểu dùng trên máy tính.",
                 Choices = new[] { "Modern", "Classic" },
                 GetIndex = () => UiThemeManager.CurrentId == UiThemeId.Classic ? 1 : 0,
                 SetIndex = i => UiThemeManager.SetTheme(i == 1 ? UiThemeId.Classic : UiThemeId.Modern)
             },
-            new SettingHeader { Label = "Movement & Camera" },
+            new SettingHeader { Label = "Di chuyển và góc nhìn" },
             new SettingToggle
             {
-                Label = "Smooth Movement",
-                Description = "Characters walk paths in smooth curves without stopping at every tile. Off: original tile-by-tile walk.",
+                Label = "Đi mượt",
+                Description = "Nhân vật đi theo đường cong mượt. Tắt thì đi từng ô như bản gốc.",
                 Get = () => Constants.SMOOTH_PATH_CORNERS,
                 Set = v =>
                 {
@@ -464,23 +521,23 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingToggle
             {
-                Label = "Smooth Camera Height",
-                Description = "The camera follows the ground height smoothly instead of every bump.",
+                Label = "Góc nhìn mượt",
+                Description = "Camera không giật theo chỗ gồ ghề.",
                 Get = () => Constants.SMOOTH_CAMERA_HEIGHT,
                 Set = v => Constants.SMOOTH_CAMERA_HEIGHT = v
             },
             new SettingToggle
             {
-                Label = "Inventory Camera Zoom",
-                Description = "Opening the inventory in a safe zone moves the camera in to show off the character's equipment.",
+                Label = "Phóng gần khi mở túi",
+                Description = "Mở túi trong thành thì camera lại gần để ngắm đồ.",
                 Get = () => Constants.INVENTORY_CAMERA_SHOWCASE,
                 Set = v => Constants.INVENTORY_CAMERA_SHOWCASE = v
             },
-            new SettingHeader { Label = "Information" },
+            new SettingHeader { Label = "Thông tin" },
             new SettingToggle
             {
-                Label = "Statistics Panel",
-                Description = "Show the FPS and rendering statistics panel.",
+                Label = "Bảng thông số",
+                Description = "Hiện FPS và thông số đồ họa.",
                 Get = () => Constants.SHOW_DEBUG_PANEL,
                 Set = v =>
                 {
@@ -492,8 +549,8 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
 
         private static List<SettingOption> BuildPerformance() => new()
         {
-            new SettingHeader { Label = "Update Rates" },
-            PerformanceFpsSlider("Animation Update Rate", "How often character and monster animations are updated.",
+            new SettingHeader { Label = "Tốc độ cập nhật" },
+            PerformanceFpsSlider("Cử động", "Số lần cập nhật cử động nhân vật và quái mỗi giây.",
                 () => Constants.ANIMATION_UPDATE_FPS,
                 (graphics, fps) =>
                 {
@@ -501,7 +558,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                     if (graphics != null)
                         graphics.AnimationUpdateFps = fps;
                 }),
-            PerformanceFpsSlider("Light Update Rate", "How often dynamic lights are recalculated.",
+            PerformanceFpsSlider("Ánh sáng", "Số lần tính lại ánh sáng mỗi giây.",
                 () => Constants.DYNAMIC_LIGHT_UPDATE_FPS,
                 (graphics, fps) =>
                 {
@@ -509,10 +566,11 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                     if (graphics != null)
                         graphics.DynamicLightUpdateFps = fps;
                 }),
-            new SettingHeader { Label = "Hardware" },
+            new SettingHeader { Label = "Phần cứng" },
             new SettingToggle
             {
                 Label = "Optimize for Integrated GPU",
+                DesktopOnly = true,
                 Description = "Cheaper rendering paths for laptops and integrated graphics.",
                 Get = () => Constants.OPTIMIZE_FOR_INTEGRATED_GPU,
                 Set = v => Constants.OPTIMIZE_FOR_INTEGRATED_GPU = v
@@ -520,28 +578,30 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             new SettingToggle
             {
                 Label = "Dynamic Buffer Pool",
+                DesktopOnly = true,
                 Description = "Reuse GPU buffers between frames to reduce stutter.",
                 Get = () => Constants.ENABLE_DYNAMIC_BUFFER_POOL,
                 Set = DynamicBufferPool.SetEnabled
             },
             new SettingToggle
             {
-                Label = "Item Material Animation",
-                Description = "Animate the shine of item materials.",
+                Label = "Đồ lấp lánh",
+                DesktopOnly = true,
+                Description = "Ánh sáng chạy trên đồ.",
                 Get = () => Constants.ENABLE_ITEM_MATERIAL_ANIMATION,
                 Set = v => Constants.ENABLE_ITEM_MATERIAL_ANIMATION = v
             },
             new SettingToggle
             {
-                Label = "Low Quality Switch",
-                Description = "Allow switching to low quality rendering when performance drops.",
+                Label = "Tự giảm chất lượng",
+                Description = "Tự hạ chất lượng khi máy chậm.",
                 Get = () => Constants.ENABLE_LOW_QUALITY_SWITCH,
                 Set = v => Constants.ENABLE_LOW_QUALITY_SWITCH = v
             },
             new SettingToggle
             {
-                Label = "Low Quality on Login Screen",
-                Description = "Render the login scene in low quality.",
+                Label = "Giảm chất lượng màn hình đăng nhập",
+                Description = "Màn hình đăng nhập dùng chất lượng thấp cho nhẹ.",
                 Get = () => Constants.ENABLE_LOW_QUALITY_IN_LOGIN_SCENE,
                 Set = v => Constants.ENABLE_LOW_QUALITY_IN_LOGIN_SCENE = v
             },

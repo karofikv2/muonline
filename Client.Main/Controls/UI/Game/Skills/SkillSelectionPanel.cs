@@ -217,14 +217,14 @@ namespace Client.Main.Controls.UI.Game.Skills
             for (int i = 0; i < _skills.Count; i++)
                 DrawSlot(sb, At(_slotRects[i]), _skills[i], i == _hovered, alpha);
             if (_skills.Count == 0)
-                OrnateDraw.TextCentered(sb, "No skills learned yet", grid, 14f, OrnateStyle.TextMuted, alpha);
+                OrnateDraw.TextCentered(sb, "Chưa học chiêu nào", grid, 14f, OrnateStyle.TextMuted, alpha);
 
             DrawDetail(sb, At(_detailLocal), _hovered >= 0 ? _skills[_hovered] : null, alpha);
             DrawFooter(sb, At(_footerLocal), alpha);
 
             OrnateWidgets.CloseButton(sb, CloseRect, _closeHovered, alpha);
-            OrnateDraw.TitlePlaque(sb, "Skills", frame.Center.X, frame.Y + 2, 38, alpha);
-            string count = _skills.Count == 1 ? "1 skill" : $"{_skills.Count} skills";
+            OrnateDraw.TitlePlaque(sb, "Chiêu", frame.Center.X, frame.Y + 2, 38, alpha);
+            string count = _skills.Count == 1 ? "1 chiêu" : $"{_skills.Count} chiêu";
             OrnateDraw.TextCentered(sb, count, new Rectangle(frame.X, frame.Y + 30, frame.Width, 20), 12f, OrnateStyle.TextMuted, alpha);
         }
 
@@ -285,7 +285,7 @@ namespace Client.Main.Controls.UI.Game.Skills
 
             if (skill == null)
             {
-                OrnateDraw.TextCentered(sb, "Hover a skill to see its details", area, 13f, OrnateStyle.TextMuted, alpha);
+                OrnateDraw.TextCentered(sb, "Chạm vào chiêu để xem chi tiết", area, 13f, OrnateStyle.TextMuted, alpha);
                 return;
             }
 
@@ -300,19 +300,19 @@ namespace Client.Main.Controls.UI.Game.Skills
             var definition = SkillDatabase.GetSkillDefinition(skill.SkillId);
             string type = SkillDatabase.GetSkillType(skill.SkillId) switch
             {
-                SkillType.Area => "Area skill",
-                SkillType.Self => "Self skill",
-                _ => "Target skill",
+                SkillType.Area => "Chiêu diện rộng",
+                SkillType.Self => "Chiêu cho bản thân",
+                _ => "Chiêu đơn mục tiêu",
             };
             int textX = icon.Right + 12;
             int textWidth = area.Right - textX - 10;
             string name = Ellipsize(SkillDatabase.GetSkillName(skill.SkillId), 17f, textWidth);
             OrnateDraw.Text(sb, name, new Vector2(textX, icon.Y + 4), 17f, OrnateStyle.Gold, alpha, bold: true);
-            string subtitle = skill.SkillLevel > 0 ? $"{type}  ·  Level {skill.SkillLevel}" : type;
+            string subtitle = skill.SkillLevel > 0 ? $"{type}  ·  Cấp {skill.SkillLevel}" : type;
             OrnateDraw.Text(sb, subtitle, new Vector2(textX, icon.Y + 30), 12f, OrnateStyle.TextMuted, alpha);
             string? key = HotbarKeyOf?.Invoke(skill.SkillId);
             if (!string.IsNullOrEmpty(key))
-                OrnateDraw.Text(sb, $"On hotbar: {key}", new Vector2(textX, icon.Y + 46), 12f, OrnateStyle.GoldDim, alpha);
+                OrnateDraw.Text(sb, $"Trên thanh chiêu: {key}", new Vector2(textX, icon.Y + 46), 12f, OrnateStyle.GoldDim, alpha);
 
             OrnateDraw.Divider(sb, new Rectangle(area.X + 12, icon.Bottom + 8, area.Width - 24, 12), alpha);
 
@@ -327,20 +327,20 @@ namespace Client.Main.Controls.UI.Game.Skills
 
             if (definition == null)
             {
-                Row("Details", "not available", OrnateStyle.TextMuted);
+                Row("Chi tiết", "chưa có", OrnateStyle.TextMuted);
                 return;
             }
 
             if (definition.ManaCost > 0)
-                Row("Mana cost", definition.ManaCost.ToString(CultureInfo.InvariantCulture), ManaColor);
+                Row("Tốn mana", definition.ManaCost.ToString(CultureInfo.InvariantCulture), ManaColor);
             if (definition.AbilityGaugeCost > 0)
-                Row("AG cost", definition.AbilityGaugeCost.ToString(CultureInfo.InvariantCulture), AgColor);
+                Row("Tốn AG", definition.AbilityGaugeCost.ToString(CultureInfo.InvariantCulture), AgColor);
             if (definition.Damage > 0)
-                Row("Base damage", definition.Damage.ToString(CultureInfo.InvariantCulture), OrnateStyle.TextLight);
+                Row("Sát thương gốc", definition.Damage.ToString(CultureInfo.InvariantCulture), OrnateStyle.TextLight);
             if (definition.Distance > 0)
-                Row("Range", definition.Distance.ToString(CultureInfo.InvariantCulture), OrnateStyle.TextLight);
+                Row("Tầm đánh", definition.Distance.ToString(CultureInfo.InvariantCulture), OrnateStyle.TextLight);
             if (definition.Delay > 0)
-                Row("Cooldown", (definition.Delay / 1000f).ToString("0.##", CultureInfo.InvariantCulture) + " s", OrnateStyle.TextLight);
+                Row("Hồi chiêu", (definition.Delay / 1000f).ToString("0.##", CultureInfo.InvariantCulture) + " s", OrnateStyle.TextLight);
 
             bool anyRequirement = definition.RequiredLevel > 0 || definition.RequiredStrength > 0 || definition.RequiredDexterity > 0 ||
                                   definition.RequiredEnergy > 0 || definition.RequiredLeadership > 0;
@@ -348,7 +348,7 @@ namespace Client.Main.Controls.UI.Game.Skills
                 return;
 
             y += 10;
-            OrnateWidgets.SectionHeader(sb, new Rectangle(area.X + 10, y, area.Width - 20, 24), "Requirements", alpha);
+            OrnateWidgets.SectionHeader(sb, new Rectangle(area.X + 10, y, area.Width - 20, 24), "Yêu cầu", alpha);
             y += 30;
             void Requirement(string label, int required, int have)
             {
@@ -357,17 +357,17 @@ namespace Client.Main.Controls.UI.Game.Skills
             }
 
             Requirement("Level", definition.RequiredLevel, _state?.Level ?? 0);
-            Requirement("Strength", definition.RequiredStrength, _state?.TotalStrength ?? 0);
-            Requirement("Agility", definition.RequiredDexterity, _state?.TotalAgility ?? 0);
-            Requirement("Energy", definition.RequiredEnergy, _state?.TotalEnergy ?? 0);
-            Requirement("Command", definition.RequiredLeadership, _state?.TotalLeadership ?? 0);
+            Requirement("Sức mạnh", definition.RequiredStrength, _state?.TotalStrength ?? 0);
+            Requirement("Nhanh nhẹn", definition.RequiredDexterity, _state?.TotalAgility ?? 0);
+            Requirement("Năng lượng", definition.RequiredEnergy, _state?.TotalEnergy ?? 0);
+            Requirement("Mệnh lệnh", definition.RequiredLeadership, _state?.TotalLeadership ?? 0);
         }
 
         private void DrawFooter(SpriteBatch sb, Rectangle area, float alpha)
         {
             string text = string.IsNullOrEmpty(TargetSlotLabel)
-                ? "Click a skill to choose it   ·   Esc closes"
-                : $"Click a skill to put it on slot {TargetSlotLabel}   ·   Esc closes";
+                ? "Chạm vào chiêu để chọn"
+                : $"Chạm vào chiêu để gắn vào ô {TargetSlotLabel}";
             OrnateDraw.TextCentered(sb, text, area, 12f, OrnateStyle.TextMuted, alpha);
         }
 

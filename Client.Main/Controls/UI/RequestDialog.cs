@@ -112,7 +112,7 @@ namespace Client.Main.Controls.UI
             Controls.Add(_label);
 
             _acceptButton = MakeButton(
-                text: "Accept",
+                text: "Nhận",
                 bg: Theme.BgDarkest,
                 bgH: Color.Lerp(Theme.BgLight, Theme.AccentDim, 0.35f),
                 bgP: Color.Lerp(Theme.BgDarkest, Theme.AccentDim, 0.55f),
@@ -124,7 +124,7 @@ namespace Client.Main.Controls.UI
             Controls.Add(_acceptButton);
 
             _rejectButton = MakeButton(
-                text: "Reject",
+                text: "Từ chối",
                 bg: Theme.BgDarkest,
                 bgH: Color.Lerp(Theme.BgLight, Theme.Danger, 0.25f),
                 bgP: Color.Lerp(Theme.BgDarkest, Theme.Danger, 0.45f),

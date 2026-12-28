@@ -39,7 +39,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             4 => "Chaos Castle",
             5 => "Illusion Temple",
             6 => "Doppelganger",
-            _ => "The event",
+            _ => "Event",
         };
 
         /// <summary>
@@ -155,7 +155,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             _logger.LogInformation("Mini game score table (0x93): rank {Rank}, {Count} entries.", rank, entries.Count);
             ushort map = _characterState.MapId;
-            string title = map is >= 18 and <= 23 or 53 ? "CHAOS CASTLE" : map is 9 or 32 ? "DEVIL SQUARE" : "EVENT RESULT";
+            string title = map is >= 18 and <= 23 or 53 ? "CHAOS CASTLE" : map is 9 or 32 ? "DEVIL SQUARE" : "KẾT QUẢ";
             MuGame.ScheduleOnMainThread(() => (MuGame.Instance?.ActiveScene as GameScene)?.MiniGameScore?.ShowResults(title, rank, entries));
             return Task.CompletedTask;
         }

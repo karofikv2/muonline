@@ -57,7 +57,7 @@ namespace Client.Main.Controls.UI.Game.Skills
             sb.Draw(pixel, rect, BackgroundColor * Alpha);
 
             // Title
-            var title = "Master Skill Tree";
+            var title = "Cây chiêu Master";
             var tsz = _font.MeasureString(title) * 0.7f;
             sb.DrawString(_font, title, new Vector2(rect.Center.X - tsz.X / 2, rect.Y + 8),
                 ModernHudTheme.TextGold * Alpha, 0f, Vector2.Zero, 0.7f, SpriteEffects.None, 0f);

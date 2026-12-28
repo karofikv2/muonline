@@ -376,6 +376,6 @@ namespace Client.Main.Scenes
 
         private static Vector2 TileOf(Vector2 location) => new((int)location.X, (int)location.Y);
         private static int IndexOf(Vector2 tile) => (int)tile.Y * Size + (int)tile.X;
-        private void Say(string message) => _scene.ChatLog?.AddMessage("System", message, MessageType.System);
+        private void Say(string message) => _scene.ChatLog?.AddMessage("Hệ thống", message, MessageType.System);
     }
 }

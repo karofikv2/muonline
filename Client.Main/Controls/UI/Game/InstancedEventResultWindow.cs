@@ -25,7 +25,7 @@ namespace Client.Main.Controls.UI.Game
 
         private static InstancedEventResultWindow? _instance;
 
-        private string _title = "EVENT RESULT";
+        private string _title = "KẾT QUẢ";
         private string _headline = string.Empty;
         private Color _headlineColor = ModernHudTheme.TextWhite;
         private List<string> _details = new();
@@ -121,7 +121,7 @@ namespace Client.Main.Controls.UI.Game
                 }
             }
 
-            PlayerShopUi.DrawButton(sb, Translate(CloseButtonLocal), "CLOSE", _closeHovered, true, ModernHudTheme.Accent, Alpha, 13f);
+            PlayerShopUi.DrawButton(sb, Translate(CloseButtonLocal), "ĐÓNG", _closeHovered, true, ModernHudTheme.Accent, Alpha, 13f);
         }
     }
 }

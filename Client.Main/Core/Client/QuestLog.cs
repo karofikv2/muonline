@@ -59,8 +59,8 @@ namespace Client.Main.Core.Client
 
         public static string ConditionText(Condition c) => c.Type switch
         {
-            ConditionType.MonsterKills => $"Kill {NpcDatabase.GetNpcName(c.RequirementId)}",
-            ConditionType.Item => $"Bring {ItemName(c.RequirementId)}",
+            ConditionType.MonsterKills => $"Diệt {NpcDatabase.GetNpcName(c.RequirementId)}",
+            ConditionType.Item => $"Mang {ItemName(c.RequirementId)}",
             _ => c.Type.ToString(),
         };
 

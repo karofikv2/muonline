@@ -14,19 +14,19 @@ namespace Client.Main.Controls.UI.SelectCharacter
         public static IReadOnlyList<Info> Creatable { get; } = new[]
         {
             new Info(CharacterClassNumber.DarkWizard, "Dark Wizard",
-                "Masters of destructive magic.\nHigh magic damage, low defense.", "class_wizard", "NewFace01"),
+                "Bậc thầy phép thuật.\nSát thương phép cao, thủ thấp.", "class_wizard", "NewFace01"),
             new Info(CharacterClassNumber.DarkKnight, "Dark Knight",
-                "Warriors of strength and honor.\nHigh health and physical damage.", "class_knight", "NewFace02"),
+                "Chiến binh cận chiến.\nMáu và sát thương vật lý cao.", "class_knight", "NewFace02"),
             new Info(CharacterClassNumber.FairyElf, "Fairy Elf",
-                "Agile archers and healers.\nHigh agility, support abilities.", "class_elf", "NewFace03"),
+                "Cung thủ và hỗ trợ.\nNhanh nhẹn, hồi máu, buff.", "class_elf", "NewFace03"),
             new Info(CharacterClassNumber.MagicGladiator, "Magic Gladiator",
-                "Hybrid warriors with magic.\nBalanced melee and magic skills.", "class_gladiator", "NewFace04"),
+                "Vừa kiếm vừa phép.\nCân bằng cả hai đường.", "class_gladiator", "NewFace04"),
             new Info(CharacterClassNumber.DarkLord, "Dark Lord",
-                "Commanders with dark powers.\nSummons pets and commands armies.", "class_lord", "NewFace05"),
+                "Chúa tể bóng tối.\nCó ngựa, quạ và mệnh lệnh.", "class_lord", "NewFace05"),
             new Info(CharacterClassNumber.Summoner, "Summoner",
-                "Mystics with curse powers.\nCurses enemies and summons allies.", "class_summoner", "NewFace06"),
+                "Thuật sĩ triệu hồi.\nNguyền rủa và gọi linh thú.", "class_summoner", "NewFace06"),
             new Info(CharacterClassNumber.RageFighter, "Rage Fighter",
-                "Hand-to-hand combat masters.\nHighest HP, powerful combos.", "class_fighter", "NewFace07"),
+                "Võ sĩ tay không.\nMáu cao nhất, combo mạnh.", "class_fighter", "NewFace07"),
         };
 
         public static string PreviewModelFor(CharacterClassNumber value)
@@ -72,11 +72,11 @@ namespace Client.Main.Controls.UI.SelectCharacter
         public static string ValidateName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
-                return "Enter a character name.";
+                return "Hãy nhập tên nhân vật.";
             if (name.Length < MinNameLength)
-                return $"The name needs at least {MinNameLength} characters.";
+                return $"Tên phải có ít nhất {MinNameLength} ký tự.";
             if (name.Length > MaxNameLength)
-                return $"The name can have at most {MaxNameLength} characters.";
+                return $"Tên dài tối đa {MaxNameLength} ký tự.";
             return null;
         }
     }

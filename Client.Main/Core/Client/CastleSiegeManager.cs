@@ -326,22 +326,22 @@ namespace Client.Main.Core.Client
 
         public static string GetStateName(SiegeState state) => state switch
         {
-            SiegeState.RegisterGuild => "Guild registration",
-            SiegeState.RegisterMark => "Sign of Lord registration",
-            SiegeState.Notify => "Announcement",
-            SiegeState.Ready => "Preparation",
-            SiegeState.Start => "Battle in progress",
-            SiegeState.End => "Battle ended",
-            SiegeState.EndCycle => "Cycle ended",
-            _ => "Truce",
+            SiegeState.RegisterGuild => "Đăng ký bang",
+            SiegeState.RegisterMark => "Nộp Sign of Lord",
+            SiegeState.Notify => "Công bố",
+            SiegeState.Ready => "Chuẩn bị",
+            SiegeState.Start => "Đang đánh",
+            SiegeState.End => "Trận đã xong",
+            SiegeState.EndCycle => "Hết chu kỳ",
+            _ => "Đình chiến",
         };
 
         public static string GetSideName(JoinSide side) => side switch
         {
-            JoinSide.Defense => "Defense",
-            JoinSide.Attack1 => "Attack 1",
-            JoinSide.Attack2 => "Attack 2",
-            JoinSide.Attack3 => "Attack 3",
+            JoinSide.Defense => "Phòng thủ",
+            JoinSide.Attack1 => "Công 1",
+            JoinSide.Attack2 => "Công 2",
+            JoinSide.Attack3 => "Công 3",
             _ => "None",
         };
     }

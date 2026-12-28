@@ -20,12 +20,12 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
         private static readonly (string Label, PetCommand Command, Color Color)[] CommandButtons =
         [
-            ("Attack (Random)", PetCommand.AttackRandom, new Color(220, 50, 40)),
-            ("Attack (Same Target)", PetCommand.AttackSameTarget, new Color(200, 80, 40)),
-            ("Attack (With Owner)", PetCommand.AttackWithOwner, new Color(180, 120, 40)),
-            ("Defense", PetCommand.Defense, new Color(40, 140, 220)),
-            ("Collect Items", PetCommand.Collect, new Color(180, 160, 40)),
-            ("Wait (Stay)", PetCommand.Wait, new Color(140, 140, 140)),
+            ("Đánh (ngẫu nhiên)", PetCommand.AttackRandom, new Color(220, 50, 40)),
+            ("Đánh (cùng mục tiêu)", PetCommand.AttackSameTarget, new Color(200, 80, 40)),
+            ("Đánh (cùng chủ)", PetCommand.AttackWithOwner, new Color(180, 120, 40)),
+            ("Phòng thủ", PetCommand.Defense, new Color(40, 140, 220)),
+            ("Nhặt đồ", PetCommand.Collect, new Color(180, 160, 40)),
+            ("Đứng chờ", PetCommand.Wait, new Color(140, 140, 140)),
         ];
 
         private const int BtnHeight = 26;

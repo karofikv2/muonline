@@ -46,11 +46,11 @@ namespace Client.Main.Controls.UI.Game
         /// <summary>The text of the dialog for a StateInfo packet; the server sends state "Standby" while the next opening is awaited.</summary>
         public static string DescribeState(byte state, bool canEnter, int users, uint remainSeconds) => state switch
         {
-            1 => $"The event opens in {Math.Max(1, (remainSeconds + 59) / 60)} minute(s).",
-            2 when canEnter => $"The gateway is open. {users} player(s) inside.",
-            4 when canEnter => $"The Tower of Refinement is open. Closes in {FormatHoursMinutes(remainSeconds)}.",
-            2 or 3 => "The battle is in progress. Entry is closed.",
-            _ => "The gateway is closed.",
+            1 => $"Event mở sau {Math.Max(1, (remainSeconds + 59) / 60)} phút.",
+            2 when canEnter => $"Cổng đang mở. Có {users} người bên trong.",
+            4 when canEnter => $"Tower of Refinement đang mở. Đóng sau {FormatHoursMinutes(remainSeconds)}.",
+            2 or 3 => "Đang có trận, cửa đã đóng.",
+            _ => "Cổng đang đóng.",
         };
 
         private static string FormatHoursMinutes(uint seconds) => $"{seconds / 3600}h {seconds % 3600 / 60:D2}m";
@@ -117,8 +117,8 @@ namespace Client.Main.Controls.UI.Game
             for (int i = 0; i < lines.Count && i < 5; i++)
                 PlayerShopUi.DrawText(sb, lines[i], new Vector2(area.X + 8, area.Y + 10 + i * 18), ModernHudTheme.TextWhite, 13f, Alpha);
 
-            PlayerShopUi.DrawButton(sb, Translate(EnterButtonLocal), "ENTER", _enterHovered, _canEnter, ModernHudTheme.Accent, Alpha, 13f);
-            PlayerShopUi.DrawButton(sb, Translate(CloseButtonLocal), "CLOSE", _closeHovered, true, ModernHudTheme.Accent, Alpha, 13f);
+            PlayerShopUi.DrawButton(sb, Translate(EnterButtonLocal), "VÀO", _enterHovered, _canEnter, ModernHudTheme.Accent, Alpha, 13f);
+            PlayerShopUi.DrawButton(sb, Translate(CloseButtonLocal), "ĐÓNG", _closeHovered, true, ModernHudTheme.Accent, Alpha, 13f);
         }
     }
 }

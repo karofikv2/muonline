@@ -260,7 +260,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         {
             if (_state.MasterLevelUpPoints == 0)
             {
-                AddChat("No master points available.");
+                AddChat("Hết điểm master.");
                 return;
             }
 
@@ -270,7 +270,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             int level = GetLevel(skillId);
             if (level >= node.Entry.MaxLevel)
             {
-                AddChat("This skill is already at maximum level.");
+                AddChat("Chiêu này đã tối đa.");
                 return;
             }
             if (node.Entry.Required != 0 && GetLevel(node.Entry.Required) < 10)
@@ -295,7 +295,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private static void AddChat(string msg)
         {
             var scene = MuGame.Instance?.ActiveScene as Scenes.GameScene;
-            scene?.ChatLog?.AddMessage("System", msg, Models.MessageType.System);
+            scene?.ChatLog?.AddMessage("Hệ thống", msg, Models.MessageType.System);
         }
 
         private int GetLevel(ushort skillId) =>
@@ -360,9 +360,9 @@ namespace Client.Main.Controls.UI.Game.Hud
             float expPct = _state.MasterExperienceForNextLevel > 0
                 ? MathHelper.Clamp((float)(_state.MasterExperience / (double)_state.MasterExperienceForNextLevel) * 100f, 0f, 100f)
                 : 0f;
-            DrawCentered(sb, font, $"Level: {_state.MasterLevel}", MasteryLayout.Field1CX,
+            DrawCentered(sb, font, $"Cấp: {_state.MasterLevel}", MasteryLayout.Field1CX,
                          MasteryLayout.FieldTextY, MasteryLayout.FieldFont, white);
-            DrawCentered(sb, font, $"Points: {_state.MasterLevelUpPoints}", MasteryLayout.Field2CX,
+            DrawCentered(sb, font, $"Điểm: {_state.MasterLevelUpPoints}", MasteryLayout.Field2CX,
                          MasteryLayout.FieldTextY, MasteryLayout.FieldFont, white);
             DrawCentered(sb, font, $"EXP: {expPct:0.00}%", MasteryLayout.Field3CX,
                          MasteryLayout.FieldTextY, MasteryLayout.FieldFont, white);
@@ -483,16 +483,16 @@ namespace Client.Main.Controls.UI.Game.Hud
             var lines = new List<(string Text, Color Color)>
             {
                 (node.Entry.Name, ModernHudTheme.TextGold),
-                ($"Level: {level} / {node.Entry.MaxLevel}", ModernHudTheme.TextWhite),
+                ($"Cấp: {level} / {node.Entry.MaxLevel}", ModernHudTheme.TextWhite),
             };
             if (node.Entry.Required != 0)
             {
                 string reqName = ServerMasterSkills.All.First(e => e.Number == node.Entry.Required).Name;
                 bool ok = GetLevel(node.Entry.Required) >= 10;
-                lines.Add(($"Requires: {reqName} Lv.10", ok ? ModernHudTheme.Success : ModernHudTheme.Danger));
+                lines.Add(($"Cần: {reqName} cấp 10", ok ? ModernHudTheme.Success : ModernHudTheme.Danger));
             }
             if (_state.MasterLevelUpPoints > 0 && level < node.Entry.MaxLevel)
-                lines.Add(("Click to learn (+1)", ModernHudTheme.TextGray));
+                lines.Add(("Chạm để học (+1)", ModernHudTheme.TextGray));
 
             // Fonte maior pro TÍTULO; corpo na fonte do layout. Tudo medido antes.
             float scBody = MasteryLayout.TooltipFont / 25f * _scale;

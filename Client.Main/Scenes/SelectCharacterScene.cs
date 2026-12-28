@@ -64,7 +64,7 @@ namespace Client.Main.Scenes
             _networkManager = networkManager ?? throw new ArgumentNullException(nameof(networkManager));
             _logger = MuGame.AppLoggerFactory.CreateLogger<SelectCharacterScene>();
 
-            _loadingScreen = new LoadingScreenControl { Visible = true, Message = "Loading Characters..." };
+            _loadingScreen = new LoadingScreenControl { Visible = true, Message = "Đang tải nhân vật..." };
             Controls.Add(_loadingScreen);
             _loadingScreen.BringToFront();
 
@@ -128,7 +128,7 @@ namespace Client.Main.Scenes
             _roster.EnterRequested += OnEnterGameButtonClick;
             Controls.Add(_roster);
 
-            _enterGameButton = new OrnateButtonControl("ENTER GAME", OrnateButtonStyle.Primary, new Point(300, 50))
+            _enterGameButton = new OrnateButtonControl("VÀO GAME", OrnateButtonStyle.Primary, new Point(300, 50))
             {
                 Align = ControlAlign.HorizontalCenter | ControlAlign.Bottom,
                 Margin = new Margin { Bottom = 34 },
@@ -137,7 +137,7 @@ namespace Client.Main.Scenes
             _enterGameButton.Clicked += OnEnterGameButtonClick;
             Controls.Add(_enterGameButton);
 
-            _backButton = new OrnateButtonControl("Back", OrnateButtonStyle.Standard, new Point(160, 40))
+            _backButton = new OrnateButtonControl("Quay lại", OrnateButtonStyle.Standard, new Point(160, 40))
             {
                 Align = ControlAlign.Left | ControlAlign.Bottom,
                 Margin = new Margin { Left = 34, Bottom = 38 },
@@ -241,22 +241,22 @@ namespace Client.Main.Scenes
         protected override async Task LoadSceneContentWithProgress(Action<string, float> progressCallback)
         {
             DisableDayNightCycleForScene();
-            UpdateLoadProgress("Initializing Character Selection...", 0.0f);
+            UpdateLoadProgress("Đang mở màn hình chọn nhân vật...", 0.0f);
             _logger.LogInformation(">>> SelectCharacterScene LoadSceneContentWithProgress starting...");
 
             try
             {
-                UpdateLoadProgress("Creating Select World...", 0.05f);
+                UpdateLoadProgress("Đang dựng cảnh...", 0.05f);
                 _selectWorld = new SelectWorld { Visible = false };
                 Controls.Add(_selectWorld);
 
-                UpdateLoadProgress("Initializing Select World (Graphics)...", 0.1f);
+                UpdateLoadProgress("Đang tải hình ảnh...", 0.1f);
                 await _selectWorld.Initialize();
                 await MuGame.YieldToNextFrameAsync(
                     "CharacterSelection.AttachWorld",
                     MainThreadDispatcher.WorkPriority.Critical);
                 World = _selectWorld;
-                UpdateLoadProgress("Select World Initialized.", 0.35f);
+                UpdateLoadProgress("Đã dựng cảnh.", 0.35f);
                 _logger.LogInformation("--- SelectCharacterScene: SelectWorld initialized and set.");
 
                 if (_selectWorld.Terrain != null)
@@ -283,7 +283,7 @@ namespace Client.Main.Scenes
 
                 if (_characters.Any())
                 {
-                    UpdateLoadProgress("Preparing Character Data...", 0.40f);
+                    UpdateLoadProgress("Đang chuẩn bị nhân vật...", 0.40f);
                     await _characterController.CreateCharactersAsync(
                         _characters,
                         _selectWorld,
@@ -312,15 +312,15 @@ namespace Client.Main.Scenes
                         float progressPerCharacter = totalCharacterProgressSpan / _characters.Count;
                         for (int i = 0; i < _characters.Count; i++)
                         {
-                            UpdateLoadProgress($"Configuring character {i + 1}/{_characters.Count}...", characterCreationStartProgress + (i + 1) * progressPerCharacter);
+                            UpdateLoadProgress($"Đang chuẩn bị nhân vật {i + 1}/{_characters.Count}...", characterCreationStartProgress + (i + 1) * progressPerCharacter);
                         }
                     }
                     else
                     {
-                        UpdateLoadProgress("No characters to configure.", characterCreationEndProgress);
+                        UpdateLoadProgress("Chưa có nhân vật.", characterCreationEndProgress);
                     }
 
-                    UpdateLoadProgress("Preparing first character-selection frame...", 0.90f);
+                    UpdateLoadProgress("Đang chuẩn bị hiển thị...", 0.90f);
                     await _selectWorld.PrepareInitialRenderResourcesAsync(
                         "CharacterSelection.PrewarmWorld");
                     await MuGame.YieldToNextFrameAsync(
@@ -329,13 +329,13 @@ namespace Client.Main.Scenes
                     _selectWorld.Visible = true;
                     _characterController.EnsureActiveCharacterVisible(_selectWorld);
                     _selectWorld.PrepareInitialVisibilitySnapshot();
-                    UpdateLoadProgress("Character Objects Ready.", 0.94f);
+                    UpdateLoadProgress("Nhân vật đã sẵn sàng.", 0.94f);
                     _logger.LogInformation("--- SelectCharacterScene: Character creation finished.");
                 }
                 else
                 {
                     _currentCharacterIndex = -1;
-                    string message = "No characters found on this account.";
+                    string message = "Tài khoản chưa có nhân vật.";
                     _logger.LogWarning("--- SelectCharacterScene: {Message}", message);
                     UpdateLoadProgress(message, 0.90f);
                     RefreshSelectionUi();
@@ -354,14 +354,14 @@ namespace Client.Main.Scenes
             catch (Exception ex)
             {
                 _logger.LogError(ex, "!!! SelectCharacterScene: Error during world initialization or character creation.");
-                UpdateLoadProgress("Error loading character selection.", 1.0f);
+                UpdateLoadProgress("Lỗi khi tải màn hình chọn nhân vật.", 1.0f);
                 RefreshSelectionUi();
             }
             finally
             {
                 _initialLoadComplete = true;
                 RefreshSelectionUi();
-                UpdateLoadProgress("Character Selection Ready.", 1.0f);
+                UpdateLoadProgress("Đã sẵn sàng.", 1.0f);
                 _logger.LogInformation("<<< SelectCharacterScene LoadSceneContentWithProgress finished.");
             }
 
@@ -438,7 +438,7 @@ namespace Client.Main.Scenes
             if (matchedIndex < 0)
             {
                 _logger.LogError("Character '{CharacterName}' selected, but not found in the character list.", characterName);
-                MessageWindow.Show($"Error selecting character '{characterName}'.");
+                MessageWindow.Show($"Lỗi khi chọn nhân vật '{characterName}'.");
                 return;
             }
 
@@ -453,7 +453,7 @@ namespace Client.Main.Scenes
             if (!canSelect)
             {
                 _logger.LogWarning("Character selection attempted but NetworkManager state is not ConnectedToGameServer or SelectingCharacter. State: {State}", currentState);
-                MessageWindow.Show($"Cannot select character. Invalid network state: {currentState}");
+                MessageWindow.Show($"Chưa chọn được nhân vật, kết nối: {currentState}");
                 _selectedCharacterInfo = null;
                 return;
             }
@@ -683,7 +683,7 @@ namespace Client.Main.Scenes
             MuGame.ScheduleOnMainThread(() =>
             {
                 _logger.LogError("SelectCharacterScene received NetworkError: {Error}", errorMessage);
-                MessageWindow.Show($"Network Error: {errorMessage}");
+                MessageWindow.Show($"Lỗi mạng: {errorMessage}");
                 EnableInteractionAfterSelection();
                 RequestReturnToLogin();
             });
@@ -703,7 +703,7 @@ namespace Client.Main.Scenes
                     else
                     {
                         _logger.LogWarning("Disconnected while in character selection. Returning to LoginScene.");
-                        MessageWindow.Show("Connection lost.");
+                        MessageWindow.Show("Mất kết nối.");
                     }
 
                     RequestReturnToLogin();
@@ -743,7 +743,7 @@ namespace Client.Main.Scenes
                 _loadingScreen = new LoadingScreenControl { Visible = true };
                 Controls.Add(_loadingScreen);
             }
-            _loadingScreen.Message = $"Entering game as {characterName}...";
+            _loadingScreen.Message = $"Đang vào game với {characterName}...";
             _loadingScreen.Progress = 0f;
             _loadingScreen.Visible = true;
             _loadingScreen.BringToFront();
@@ -900,7 +900,7 @@ namespace Client.Main.Scenes
             if (characterService != null)
             {
                 _ = characterService.SendCreateCharacterRequestAsync(data.Name, data.Class);
-                MessageWindow.Show($"Creating character '{data.Name}'...\nPlease wait for server response.");
+                MessageWindow.Show($"Đang tạo nhân vật '{data.Name}'...\nChờ máy chủ trả lời.");
 
                 // Request updated character list after a short delay
                 _ = RefreshCharacterListAfterDelay();
@@ -908,7 +908,7 @@ namespace Client.Main.Scenes
             else
             {
                 _logger.LogError("CharacterService not available - cannot create character.");
-                MessageWindow.Show("Error: Cannot create character at this time.");
+                MessageWindow.Show("Lúc này chưa tạo được nhân vật.");
             }
         }
 
@@ -1003,13 +1003,13 @@ namespace Client.Main.Scenes
             if (characterService != null)
             {
                 _ = characterService.SendDeleteCharacterRequestAsync(characterName, securityCode);
-                MessageWindow.Show($"Deleting character '{characterName}'...\nPlease wait for server response.");
+                MessageWindow.Show($"Đang xóa nhân vật '{characterName}'...\nChờ máy chủ trả lời.");
                 _currentlySelectedCharacterName = null;
             }
             else
             {
                 _logger.LogError("CharacterService not available - cannot delete character.");
-                MessageWindow.Show("Error: Cannot delete character at this time.");
+                MessageWindow.Show("Lúc này chưa xóa được nhân vật.");
             }
 
             CloseDeletionDialog();
@@ -1167,7 +1167,7 @@ namespace Client.Main.Scenes
         {
             if (string.IsNullOrEmpty(_currentlySelectedCharacterName))
             {
-                MessageWindow.Show("Please select a character first.");
+                MessageWindow.Show("Hãy chọn nhân vật trước.");
                 return;
             }
 
@@ -1176,7 +1176,7 @@ namespace Client.Main.Scenes
             if (matchedIndex < 0)
             {
                 _logger.LogWarning("Character '{Name}' not found in character list.", _currentlySelectedCharacterName);
-                MessageWindow.Show($"Error: Character '{_currentlySelectedCharacterName}' not found.");
+                MessageWindow.Show($"Không tìm thấy nhân vật '{_currentlySelectedCharacterName}'.");
                 return;
             }
 
@@ -1191,7 +1191,7 @@ namespace Client.Main.Scenes
             if (!canSelect)
             {
                 _logger.LogWarning("Character selection attempted but NetworkManager state is not ConnectedToGameServer or SelectingCharacter. State: {State}", currentState);
-                MessageWindow.Show($"Cannot select character. Invalid network state: {currentState}");
+                MessageWindow.Show($"Chưa chọn được nhân vật, kết nối: {currentState}");
                 _selectedCharacterInfo = null;
                 return;
             }
@@ -1221,7 +1221,7 @@ namespace Client.Main.Scenes
                 Controls.Add(_loadingScreen);
             }
 
-            _loadingScreen.Message = "Returning to login...";
+            _loadingScreen.Message = "Đang về màn hình đăng nhập...";
             _loadingScreen.Progress = 0f;
             _loadingScreen.Visible = true;
             _loadingScreen.BringToFront();

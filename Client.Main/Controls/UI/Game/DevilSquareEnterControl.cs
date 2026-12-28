@@ -119,10 +119,10 @@ namespace Client.Main.Controls.UI.Game
 
         private static readonly string[] InstructionLines =
         {
-            "Enter with a Devil's Invitation ticket.",
-            "Only the highlighted gate matches your level.",
-            "Each gate corresponds to a specific level range.",
-            "Entrance closes shortly before the event starts."
+            "Cần vé Devil's Invitation.",
+            "Chỉ cổng đang sáng là hợp cấp của bạn.",
+            "Mỗi cổng dành cho một khoảng cấp.",
+            "Cửa đóng ngay trước khi event bắt đầu."
         };
 
         private DevilSquareEnterControl()
@@ -434,7 +434,7 @@ namespace Client.Main.Controls.UI.Game
 
                 if (isActive)
                 {
-                    string actionText = _hasMatchingInvitation ? "ENTER" : "INVITATION";
+                    string actionText = _hasMatchingInvitation ? "VÀO" : "VÉ";
                     Color actionColor = _hasMatchingInvitation ? Theme.Success : Theme.Warning;
                     Vector2 actionSize = _font.MeasureString(actionText) * FONT_SCALE_SMALL;
                     float actionX = rowRect.Right - actionSize.X - 12;
@@ -446,23 +446,23 @@ namespace Client.Main.Controls.UI.Game
 
         private void DrawFooterStatus(SpriteBatch sb)
         {
-            string gateText = $"Active Gate: Devil Square {_activeIndex + 1}";
+            string gateText = $"Cổng của bạn: Devil Square {_activeIndex + 1}";
             string statusText;
             Color statusColor;
 
             if (_hasMatchingInvitation)
             {
-                statusText = $"Invitation OK: Devil's Invitation +{_expectedInvitationLevel}";
+                statusText = $"Vé đúng: Devil's Invitation +{_expectedInvitationLevel}";
                 statusColor = Theme.Success;
             }
             else if (_hasAnyInvitation)
             {
-                statusText = $"Invitation mismatch: need +{_expectedInvitationLevel}, have +{_foundInvitationLevel}";
+                statusText = $"Sai vé: cần +{_expectedInvitationLevel}, đang có +{_foundInvitationLevel}";
                 statusColor = Theme.Warning;
             }
             else
             {
-                statusText = "Devil's Invitation required to enter.";
+                statusText = "Cần Devil's Invitation để vào.";
                 statusColor = Theme.Danger;
             }
 
@@ -634,11 +634,11 @@ namespace Client.Main.Controls.UI.Game
                 _entryLabels[i] = $"Devil Square {i + 1}";
                 if (i == ENTRY_COUNT - 1)
                 {
-                    _entryRanges[i] = "Master Level";
+                    _entryRanges[i] = "Cấp Master";
                 }
                 else
                 {
-                    _entryRanges[i] = $"Lv {LevelRanges[i].Min}~{LevelRanges[i].Max}";
+                    _entryRanges[i] = $"Cấp {LevelRanges[i].Min}~{LevelRanges[i].Max}";
                 }
             }
 

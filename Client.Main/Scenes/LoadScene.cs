@@ -87,7 +87,7 @@ namespace Client.Main.Scenes
 
         private sealed class DownloadProgress
         {
-            public string StatusText { get; set; } = "Initializing...";
+            public string StatusText { get; set; } = "Đang khởi động...";
             public float Progress { get; set; }
             public long DownloadedBytes { get; set; }
             public long TotalBytes { get; set; }
@@ -188,8 +188,8 @@ namespace Client.Main.Scenes
             {
                 ShowStats = true,
                 FallbackTexture = _backgroundTexture,
-                Subtitle = "Preparing",
-                Title = "Game Data"
+                Subtitle = "Đang chuẩn bị",
+                Title = "Dữ liệu game"
             };
             // Decode the loading kit now so later loading screens (character select, entering the world) have it.
             _ = LoadingScreenView.PreloadAsync();
@@ -266,7 +266,7 @@ namespace Client.Main.Scenes
             catch (Exception ex)
             {
                 Debug.WriteLine($"[LoadScene] Critical error: {ex}");
-                UpdateProgress(p => p.StatusText = $"Error: {ex.Message}");
+                UpdateProgress(p => p.StatusText = $"Lỗi: {ex.Message}");
                 await Task.Delay(5000, CancellationToken.None);
                 await TransitionToNextSceneAsync(CancellationToken.None);
             }
@@ -286,7 +286,7 @@ namespace Client.Main.Scenes
                 {
                     UpdateProgress(p =>
                     {
-                        p.StatusText = "Connecting...";
+                        p.StatusText = "Đang kết nối...";
                         p.IsDownloading = true;
                         p.Progress = 0;
                     });
@@ -313,7 +313,7 @@ namespace Client.Main.Scenes
                     lastError = ex;
                     Debug.WriteLine($"[LoadScene] Download failed from {url}: {ex.Message}");
                     SafeDeleteFile(localZip);
-                    UpdateProgress(p => p.StatusText = "Trying alternative source...");
+                    UpdateProgress(p => p.StatusText = "Đang thử nguồn khác...");
                     await Task.Delay(RetryDelayMs, ct);
                 }
             }
@@ -324,14 +324,14 @@ namespace Client.Main.Scenes
             // Extract
             UpdateProgress(p =>
             {
-                p.StatusText = "Extracting...";
+                p.StatusText = "Đang giải nén...";
                 p.IsDownloading = false;
                 p.Progress = 0f;
             });
 
             await ExtractZipWithProgressAsync(localZip, extractPath, ct);
 
-            UpdateProgress(p => p.StatusText = "Cleaning up...");
+            UpdateProgress(p => p.StatusText = "Đang dọn dẹp...");
             SafeDeleteFile(localZip);
         }
 
@@ -357,7 +357,7 @@ namespace Client.Main.Scenes
             await nextScene.InitializeWithProgressReporting((text, prog) =>
                 UpdateProgress(p => { p.StatusText = text; p.Progress = prog; }));
 
-            UpdateProgress(p => { p.StatusText = "Starting..."; p.Progress = 1f; });
+            UpdateProgress(p => { p.StatusText = "Đang mở game..."; p.Progress = 1f; });
             await Task.Delay(200, ct);
             MuGame.Instance.ChangeScene(nextScene);
         }
@@ -425,7 +425,7 @@ namespace Client.Main.Scenes
                 {
                     p.TotalBytes = totalBytes;
                     p.DownloadedBytes = 0;
-                    p.StatusText = "Downloading...";
+                    p.StatusText = "Đang tải...";
                 });
 
                 var stopwatch = Stopwatch.StartNew();
@@ -452,7 +452,7 @@ namespace Client.Main.Scenes
                 await dest.FlushAsync(ct);
                 ReportProgress(downloadedBytes, downloadedBytes); // Use actual size for 100%
 
-                UpdateProgress(p => p.StatusText = "Download complete!");
+                UpdateProgress(p => p.StatusText = "Tải xong!");
             }
             finally
             {
@@ -470,7 +470,7 @@ namespace Client.Main.Scenes
             {
                 p.TotalBytes = totalSize;
                 p.DownloadedBytes = 0;
-                p.StatusText = "Downloading...";
+                p.StatusText = "Đang tải...";
             });
 
             // Pre-allocate file
@@ -539,7 +539,7 @@ namespace Client.Main.Scenes
 
             // Final progress
             ReportProgress(totalSize, totalSize);
-            UpdateProgress(p => p.StatusText = "Download complete!");
+            UpdateProgress(p => p.StatusText = "Tải xong!");
 
             // Verify file size
             var actualSize = new FileInfo(destination).Length;
@@ -807,7 +807,7 @@ namespace Client.Main.Scenes
                         UpdateProgress(p =>
                         {
                             p.Progress = progress;
-                            p.StatusText = $"Extracting: {entry.Name}";
+                            p.StatusText = $"Đang giải nén: {entry.Name}";
                         });
                     }
                 }
@@ -815,7 +815,7 @@ namespace Client.Main.Scenes
                 UpdateProgress(p =>
                 {
                     p.Progress = 1f;
-                    p.StatusText = "Extraction complete!";
+                    p.StatusText = "Giải nén xong!";
                 });
             }, ct);
         }

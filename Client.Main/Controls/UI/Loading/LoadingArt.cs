@@ -52,17 +52,17 @@ namespace Client.Main.Controls.UI.Loading
         /// <summary>Tips about real client features, shown in rotation while loading.</summary>
         public static IReadOnlyList<string> Tips { get; } = new[]
         {
-            "Press ESC to open the game menu, the settings and character select.",
-            "Press Space to pick up the nearest item in range.",
-            "Hold Alt to highlight items lying on the ground.",
-            "Press I or V to open your inventory and C for character info.",
-            "Press M to open the move list and travel between maps.",
-            "Press Tab to toggle the mini map.",
-            "Press Enter to chat. F5 shows or hides the chat frame, F4 changes its size.",
-            "Press G to open your guild and F for your friends list.",
-            "Double-click a character or press Enter on the selection screen to enter the world.",
-            "If the game runs slowly, lower Render Scale or Shadow Quality in Settings.",
-            "Switch between the Modern and Classic interface in Settings > Interface.",
+            "Bấm biểu tượng menu để mở cài đặt và chọn nhân vật.",
+            "Chạm vào món đồ dưới đất để nhặt.",
+            "Tự đánh (nút Guide) có thể tự nhặt ngọc và đồ xịn.",
+            "Trong túi đồ, giữ vào món đồ để dùng.",
+            "Bấm nút Forge để chuyển map.",
+            "Chạm tên map ở góc trên để mở bản đồ, chạm tiếp để tự đi tới.",
+            "Đánh theo nhóm thì cả nhóm cùng nhận kinh nghiệm.",
+            "Bấm nút Nhóm để mời người đứng gần vào nhóm.",
+            "Chaos Castle cần vé Armor of Guardsman, giữ vào vé trong túi để vào.",
+            "Máy chậm thì giảm Độ nét 3D trong Cài đặt.",
+            "Đổi giao diện Modern hoặc Classic trong Cài đặt > Giao diện.",
         };
     }
 }

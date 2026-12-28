@@ -98,7 +98,7 @@ namespace Client.Main.Controls.UI.Game.CashShop
 
             if (!_shop.IsAvailable)
             {
-                RequestDialog.ShowInfo("The cash shop is not available on this server.");
+                RequestDialog.ShowInfo("Máy chủ này không có cash shop.");
                 return;
             }
 
@@ -112,7 +112,7 @@ namespace Client.Main.Controls.UI.Game.CashShop
             _opening = false;
             if (!allowed)
             {
-                RequestDialog.ShowInfo("The cash shop can only be opened in a safe zone, while not trading or talking to an NPC.");
+                RequestDialog.ShowInfo("Chỉ mở được cash shop trong thành, khi không giao dịch hay nói chuyện với NPC.");
                 return;
             }
 
@@ -203,7 +203,7 @@ namespace Client.Main.Controls.UI.Game.CashShop
                 var package = SelectedPackage;
                 return new List<ButtonSpec>
                 {
-                    new("BUY", package != null, ModernHudTheme.Success, () => Buy(package!)),
+                    new("MUA", package != null, ModernHudTheme.Success, () => Buy(package!)),
                     new("GIFT", package?.IsGiftable == true && _receiver.Value.Trim().Length > 0, ModernHudTheme.Accent, () => Gift(package!)),
                 };
             }
@@ -212,7 +212,7 @@ namespace Client.Main.Controls.UI.Game.CashShop
             return new List<ButtonSpec>
             {
                 new("USE", entry != null, ModernHudTheme.Success, () => Use(entry!)),
-                new("REFRESH", true, ModernHudTheme.Accent, () => RequestStorage(_tab == Tab.Gifts, _shop.StoragePage)),
+                new("TẢI LẠI", true, ModernHudTheme.Accent, () => RequestStorage(_tab == Tab.Gifts, _shop.StoragePage)),
             };
         }
 
@@ -460,7 +460,7 @@ namespace Client.Main.Controls.UI.Game.CashShop
         {
             int nameX = list.X + 10, extraX = list.Right - 150;
             PlayerShopUi.DrawText(sb, "Item", new Vector2(nameX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
-            PlayerShopUi.DrawText(sb, _tab == Tab.Gifts ? "From" : "Option", new Vector2(extraX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, _tab == Tab.Gifts ? "Người gửi" : "Option", new Vector2(extraX, header.Y + 3), ModernHudTheme.TextGold, 11f, Alpha);
 
             var storage = _shop.Storage;
             if (storage.Count == 0)

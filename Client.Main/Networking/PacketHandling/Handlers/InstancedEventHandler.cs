@@ -72,16 +72,16 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
             string headline;
             Color color;
-            if (winner < 0) { headline = "DRAW"; color = Color.White; }
-            else if (ownTeam < 0) { headline = $"{TeamName(winner)} win"; color = Color.White; }
-            else if (ownTeam == winner) { headline = "VICTORY"; color = new Color(128, 255, 128); }
-            else { headline = "DEFEAT"; color = new Color(255, 128, 128); }
+            if (winner < 0) { headline = "HÒA"; color = Color.White; }
+            else if (ownTeam < 0) { headline = $"{TeamName(winner)} thắng"; color = Color.White; }
+            else if (ownTeam == winner) { headline = "CHIẾN THẮNG"; color = new Color(128, 255, 128); }
+            else { headline = "THẤT BẠI"; color = new Color(255, 128, 128); }
 
             var details = new[] { $"Allied Forces {result.AlliedPoints}  :  {result.IllusionPoints} Illusion Forces" };
             MuGame.ScheduleOnMainThread(() =>
             {
                 InstancedEventHud.Instance.Hide();
-                InstancedEventResultWindow.Instance.ShowResult("ILLUSION TEMPLE", headline, color, details, rows, "Team", "Experience");
+                InstancedEventResultWindow.Instance.ShowResult("ILLUSION TEMPLE", headline, color, details, rows, "Team", "Kinh nghiệm");
             });
         }
 
@@ -105,7 +105,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         {
             0 or 1 => null,
             3 => "The admission and scroll levels do not match.",
-            4 => "The Illusion Temple is full.",
+            4 => "Illusion Temple đã đầy.",
             7 => "Player killers cannot enter the Illusion Temple.",
             _ => $"You cannot enter the Illusion Temple ({result}).",
         };
@@ -203,9 +203,9 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         public static string DescribeDoppelgangerEnter(byte result) => result switch
         {
             0 or 4 => null,
-            2 => "Battle has already commenced. You cannot enter.",
+            2 => "Trận đã bắt đầu, không vào được nữa.",
             3 => "You cannot enter if you are a 1st Stage Outlaw.",
-            _ => "You cannot enter the Doppelganger event.",
+            _ => "Không vào được Doppelganger.",
         };
 
         [PacketHandler(0xBF, 0x0E)] // DoppelgangerEnterResult (S2C)
@@ -270,9 +270,9 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             byte result = packet.Span[4];
             (string headline, string detail, Color color) = result switch
             {
-                0 => ("SUCCESS", "The magic circle was defended.", new Color(128, 255, 128)),
-                2 => ("FAILED", "Too many monsters reached the magic circle.", new Color(255, 128, 128)),
-                _ => ("FAILED", "You failed to defend the magic circle.", new Color(255, 128, 128)),
+                0 => ("THÀNH CÔNG", "Đã giữ được vòng phép.", new Color(128, 255, 128)),
+                2 => ("THẤT BẠI", "Quá nhiều quái lọt vào vòng phép.", new Color(255, 128, 128)),
+                _ => ("THẤT BẠI", "Không giữ được vòng phép.", new Color(255, 128, 128)),
             };
             MuGame.ScheduleOnMainThread(() =>
             {
@@ -315,11 +315,11 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (!InstancedEventPackets.TryParseEmpireGuardianResult(packet.Span, out var result)) return Task.CompletedTask;
             (string headline, Color color) = result.Result switch
             {
-                1 => ("ZONE CLEARED", new Color(128, 255, 128)),
-                2 => ("EVENT COMPLETED", new Color(128, 255, 128)),
-                _ => ("EVENT FAILED", new Color(255, 128, 128)),
+                1 => ("ĐÃ QUA KHU", new Color(128, 255, 128)),
+                2 => ("HOÀN THÀNH", new Color(128, 255, 128)),
+                _ => ("THẤT BẠI", new Color(255, 128, 128)),
             };
-            var details = result.Result == 2 ? new[] { $"Experience Gained: {result.Experience:N0}" } : Array.Empty<string>();
+            var details = result.Result == 2 ? new[] { $"Kinh nghiệm nhận: {result.Experience:N0}" } : Array.Empty<string>();
             MuGame.ScheduleOnMainThread(() =>
             {
                 InstancedEventHud.Instance.Hide();

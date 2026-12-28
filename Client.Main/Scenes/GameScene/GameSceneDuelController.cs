@@ -71,20 +71,20 @@ namespace Client.Main.Scenes
 
             if (targetPlayer == null)
             {
-                _chatLog?.AddMessage("System", "Target player is no longer available.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Người đó không còn ở đây.", MessageType.Error);
                 return;
             }
 
             if (!CanRequestDuelWithTarget(targetPlayer, explicitTarget: true, out string reason))
             {
-                _chatLog?.AddMessage("System", reason, MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", reason, MessageType.Error);
                 return;
             }
 
             var characterService = MuGame.Network?.GetCharacterService();
             if (characterService == null)
             {
-                _chatLog?.AddMessage("System", "CharacterService not available.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Chưa kết nối xong, thử lại nhé.", MessageType.Error);
                 return;
             }
 
@@ -99,7 +99,7 @@ namespace Client.Main.Scenes
                     _logger?.LogError(ex, "Failed to send duel request.");
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        _chatLog?.AddMessage("System", "Failed to send duel request.", MessageType.Error);
+                        _chatLog?.AddMessage("Hệ thống", "Chưa gửi được lời thách đấu.", MessageType.Error);
                     });
                 }
             });
@@ -126,7 +126,7 @@ namespace Client.Main.Scenes
         {
             if (IsInChaosCastle())
             {
-                _chatLog?.AddMessage("System", "You can't use duel commands in Chaos Castle.", MessageType.System);
+                _chatLog?.AddMessage("Hệ thống", "Trong Chaos Castle không thách đấu được.", MessageType.System);
                 return;
             }
 
@@ -144,7 +144,7 @@ namespace Client.Main.Scenes
             var characterService = MuGame.Network?.GetCharacterService();
             if (characterService == null)
             {
-                _chatLog?.AddMessage("System", "CharacterService not available.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Chưa kết nối xong, thử lại nhé.", MessageType.Error);
                 return;
             }
 
@@ -159,7 +159,7 @@ namespace Client.Main.Scenes
                     _logger?.LogError(ex, "Failed to send duel stop request.");
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        _chatLog?.AddMessage("System", "Failed to stop duel.", MessageType.Error);
+                        _chatLog?.AddMessage("Hệ thống", "Chưa dừng được trận đấu.", MessageType.Error);
                     });
                 }
             });
@@ -174,7 +174,7 @@ namespace Client.Main.Scenes
 
             if (IsInChaosCastle())
             {
-                _chatLog?.AddMessage("System", "You can't use duel commands in Chaos Castle.", MessageType.System);
+                _chatLog?.AddMessage("Hệ thống", "Trong Chaos Castle không thách đấu được.", MessageType.System);
                 return;
             }
 
@@ -186,33 +186,33 @@ namespace Client.Main.Scenes
 
             if (state.IsDuelActive)
             {
-                _chatLog?.AddMessage("System", "You are already in a duel.", MessageType.System);
+                _chatLog?.AddMessage("Hệ thống", "Bạn đang trong trận đấu.", MessageType.System);
                 return;
             }
 
             if (state.Level < 30)
             {
-                _chatLog?.AddMessage("System", "You must be at least level 30 to start a duel.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Phải từ cấp 30 mới đấu được.", MessageType.Error);
                 return;
             }
 
             var targetPlayer = FindDuelTarget(targetName);
             if (targetPlayer == null)
             {
-                _chatLog?.AddMessage("System", "No valid duel target found nearby.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Không có ai ở gần để thách đấu.", MessageType.Error);
                 return;
             }
 
             if (!CanRequestDuelWithTarget(targetPlayer, explicitTarget: !string.IsNullOrWhiteSpace(targetName), out string reason))
             {
-                _chatLog?.AddMessage("System", reason, MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", reason, MessageType.Error);
                 return;
             }
 
             var characterService = MuGame.Network?.GetCharacterService();
             if (characterService == null)
             {
-                _chatLog?.AddMessage("System", "CharacterService not available.", MessageType.Error);
+                _chatLog?.AddMessage("Hệ thống", "Chưa kết nối xong, thử lại nhé.", MessageType.Error);
                 return;
             }
 
@@ -227,7 +227,7 @@ namespace Client.Main.Scenes
                     _logger?.LogError(ex, "Failed to send duel start request.");
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        _chatLog?.AddMessage("System", "Failed to send duel request.", MessageType.Error);
+                        _chatLog?.AddMessage("Hệ thống", "Chưa gửi được lời thách đấu.", MessageType.Error);
                     });
                 }
             });
@@ -298,38 +298,38 @@ namespace Client.Main.Scenes
             reason = string.Empty;
             if (_scene.Hero == null || target == null || target == _scene.Hero)
             {
-                reason = "Invalid duel target.";
+                reason = "Không đấu với mục tiêu này được.";
                 return false;
             }
 
             if (target.IsDead)
             {
-                reason = "You can't duel a dead player.";
+                reason = "Không đấu với người đã chết được.";
                 return false;
             }
 
             var state = MuGame.Network?.GetCharacterState();
             if (state == null)
             {
-                reason = "Character state not available.";
+                reason = "Chưa có dữ liệu nhân vật.";
                 return false;
             }
 
             if (state.IsDuelActive)
             {
-                reason = "You are already in a duel.";
+                reason = "Bạn đang trong trận đấu.";
                 return false;
             }
 
             if (state.Level < 30)
             {
-                reason = "You must be at least level 30 to start a duel.";
+                reason = "Phải từ cấp 30 mới đấu được.";
                 return false;
             }
 
             if (Math.Abs(target.Location.X - _scene.Hero.Location.X) > 1 || Math.Abs(target.Location.Y - _scene.Hero.Location.Y) > 1)
             {
-                reason = "You must be standing next to the target player to start a duel.";
+                reason = "Phải đứng cạnh người muốn đấu.";
                 return false;
             }
 
@@ -338,7 +338,7 @@ namespace Client.Main.Scenes
                 Models.Direction oppositeHeroDir = (Models.Direction)(((int)_scene.Hero.Direction + 4) & 7);
                 if (target.Direction != oppositeHeroDir)
                 {
-                    reason = "You need to face the target player to start a duel.";
+                    reason = "Phải quay mặt về người muốn đấu.";
                     return false;
                 }
             }

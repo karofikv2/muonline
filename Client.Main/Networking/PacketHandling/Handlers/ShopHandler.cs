@@ -69,7 +69,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             _characterState.RemoveInventoryItem(slot);
             MuGame.ScheduleOnMainThread(() =>
                 (MuGame.Instance?.ActiveScene as GameScene)?.ChatLog?.AddMessage(
-                    "System", $"Your shop item was sold to {buyer}.", Models.MessageType.Info));
+                    "Hệ thống", $"{buyer} đã mua đồ trong shop của bạn.", Models.MessageType.Info));
             return Task.CompletedTask;
         }
 
@@ -115,7 +115,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 return Task.CompletedTask;
             }
             if (data[4] == 1) _characterState.SetPlayerShopOpen(true);
-            else MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("The server rejected opening your shop."));
+            else MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("Máy chủ không cho mở shop."));
             return Task.CompletedTask;
         }
 
@@ -143,7 +143,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (!PlayerShopListParser.TryParse(packet.Span, _targetVersion == TargetProtocolVersion.Season6, out var shop))
             {
                 _logger.LogWarning("Invalid or unsupported player shop list ({Length} bytes).", packet.Length);
-                MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("Could not read the player shop offer."));
+                MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("Không đọc được đồ trong shop."));
                 return Task.CompletedTask;
             }
 
@@ -165,7 +165,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (!PlayerShopBuyResultParser.TryParse(packet.Span, _targetVersion == TargetProtocolVersion.Season6, out var result))
             {
                 _logger.LogWarning("Invalid player shop purchase response ({Length} bytes).", packet.Length);
-                MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("Could not read the purchase response. Check your inventory before trying again."));
+                MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("Chưa rõ kết quả mua. Xem lại túi rồi hẵng thử tiếp."));
                 return Task.CompletedTask;
             }
 
@@ -176,7 +176,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             {
                 (MuGame.Instance?.ActiveScene as GameScene)?.PlayerShop?.PurchaseFinished(result.SellerId, result.Success);
                 if (!result.Success)
-                    RequestDialog.ShowInfo($"Purchase failed (server result {result.Result}).");
+                    RequestDialog.ShowInfo($"Không mua được (mã {result.Result}).");
             });
             return Task.CompletedTask;
         }
@@ -437,7 +437,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     "StoreItemList parsed: requested={Requested}, parsed={Parsed}, target={Target}",
                     count,
                     parsedItems,
-                    toChaosMachine ? "ChaosMachine" : toVault ? "Vault" : "Shop");
+                    toChaosMachine ? "ChaosMachine" : toVault ? "Kho đồ" : "Cửa hàng");
 
                 if (toChaosMachine) _characterState.RaiseChaosMachineItemsChanged();
                 else if (toVault) _characterState.RaiseVaultItemsChanged();
@@ -474,19 +474,19 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     var scene = MuGame.Instance?.ActiveScene as GameScene;
                     string msg = res.Result switch
                     {
-                        ItemCraftingResult.CraftingResult.Success => "Mix succeeded.",
-                        ItemCraftingResult.CraftingResult.Failed => "Mix failed.",
-                        ItemCraftingResult.CraftingResult.NotEnoughMoney => "Not enough Zen.",
-                        ItemCraftingResult.CraftingResult.TooManyItems => "Too many items in mix box.",
-                        ItemCraftingResult.CraftingResult.CharacterLevelTooLow => "Character level too low.",
-                        ItemCraftingResult.CraftingResult.LackingMixItems => "Missing required items.",
-                        ItemCraftingResult.CraftingResult.IncorrectMixItems => "Incorrect mix items.",
-                        ItemCraftingResult.CraftingResult.InvalidItemLevel => "Invalid item level.",
-                        ItemCraftingResult.CraftingResult.CharacterClassTooLow => "Character class too low.",
-                        _ => $"Mix result: {res.Result}"
+                        ItemCraftingResult.CraftingResult.Success => "Ép thành công!",
+                        ItemCraftingResult.CraftingResult.Failed => "Ép xịt rồi.",
+                        ItemCraftingResult.CraftingResult.NotEnoughMoney => "Không đủ Zen.",
+                        ItemCraftingResult.CraftingResult.TooManyItems => "Quá nhiều đồ trong ô ép.",
+                        ItemCraftingResult.CraftingResult.CharacterLevelTooLow => "Cấp nhân vật chưa đủ.",
+                        ItemCraftingResult.CraftingResult.LackingMixItems => "Thiếu nguyên liệu.",
+                        ItemCraftingResult.CraftingResult.IncorrectMixItems => "Sai nguyên liệu.",
+                        ItemCraftingResult.CraftingResult.InvalidItemLevel => "Sai cấp cộng của đồ.",
+                        ItemCraftingResult.CraftingResult.CharacterClassTooLow => "Class nhân vật chưa đủ.",
+                        _ => $"Kết quả ép: {res.Result}"
                     };
 
-                    scene?.ChatLog?.AddMessage("System", msg, Client.Main.Models.MessageType.System);
+                    scene?.ChatLog?.AddMessage("Hệ thống", msg, Client.Main.Models.MessageType.System);
                 });
             }
             catch (Exception ex)
@@ -528,7 +528,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         string reason = ChatMessageHandler.TryGetRecentBlueSystemMessage(2000);
                         if (string.IsNullOrWhiteSpace(reason))
                         {
-                            reason = "Purchase failed. Please check Zen or space.";
+                            reason = "Không mua được. Kiểm tra Zen hoặc chỗ trống trong túi.";
                         }
                         RequestDialog.ShowInfo(reason);
                     });

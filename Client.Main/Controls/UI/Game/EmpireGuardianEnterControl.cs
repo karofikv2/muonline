@@ -47,7 +47,7 @@ namespace Client.Main.Controls.UI.Game
             sb.DrawString(_font, title, new Vector2(rect.Center.X - tsz.X / 2, y), ModernHudTheme.TextGold * Alpha, 0f, Vector2.Zero, 0.8f, SpriteEffects.None, 0f);
             y += 38;
 
-            string[] lines = ["Level: 300+", "Tickets: 1 Armor of Guardman", "Reward: Experience, Master Points, Rare Items", "", "[Press ESC to close]"];
+            string[] lines = ["Cấp: từ 300", "Vé: 1 Armor of Guardman", "Thưởng: kinh nghiệm, điểm Master, đồ hiếm", "", "[Bấm quay lại để đóng]"];
             foreach (var line in lines)
             {
                 var sz = _font.MeasureString(line) * 0.5f;

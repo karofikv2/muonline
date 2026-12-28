@@ -29,7 +29,7 @@ namespace Client.Main.Scenes
         {
             if (_mapController?.IsChangingWorld == true || MuGame.Network == null || !MuGame.Network.IsConnected)
             {
-                _chatLog.AddMessage("System", "Cannot send message while disconnected or changing maps.", MessageType.Error);
+                _chatLog.AddMessage("Hệ thống", "Đang mất kết nối hoặc chuyển map, chưa gửi được tin.", MessageType.Error);
                 return;
             }
 
@@ -50,7 +50,7 @@ namespace Client.Main.Scenes
                         _logger?.LogError(ex, "Failed to send whisper message");
                         MuGame.ScheduleOnMainThread(() =>
                         {
-                            _chatLog?.AddMessage("System", "Failed to send whisper message.", MessageType.Error);
+                            _chatLog?.AddMessage("Hệ thống", "Chưa gửi được tin thì thầm.", MessageType.Error);
                         });
                     }
                 });
@@ -68,7 +68,7 @@ namespace Client.Main.Scenes
                         _logger?.LogError(ex, "Failed to send chat message");
                         MuGame.ScheduleOnMainThread(() =>
                         {
-                            _chatLog?.AddMessage("System", "Failed to send message.", MessageType.Error);
+                            _chatLog?.AddMessage("Hệ thống", "Chưa gửi được tin.", MessageType.Error);
                         });
                     }
                 });

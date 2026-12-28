@@ -119,7 +119,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
                     if (!update.Success)
                     {
-                        RequestDialog.ShowInfo("Vault money transfer failed.");
+                        RequestDialog.ShowInfo("Chưa chuyển được Zen với kho.");
                     }
                 });
             }
@@ -193,7 +193,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     if (value == NotGetItem)
                     {
                         _logger.LogInformation("Item pick-up failed (0x22 value=0xFF).");
-                        ShowPickupChatMessage("Item pick-up failed.");
+                        ShowPickupChatMessage("Không nhặt được đồ.");
                         _characterState.ClearPendingPickedItem();
                         ResetPendingPickupObject();
                         return Task.CompletedTask;
@@ -208,7 +208,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                             _characterState.UpdateInventoryZen(moneyUpdate.Money);
                             if (hadPendingPickup)
                             {
-                                ShowPickupChatMessage($"Picked up Zen. Total: {moneyUpdate.Money:N0}");
+                                ShowPickupChatMessage($"Nhặt Zen. Tổng: {moneyUpdate.Money:N0}");
                             }
                             else
                             {
@@ -239,7 +239,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     if (packet.Length <= itemDataOffset)
                     {
                         _logger.LogWarning("Item pick-up success (slot {Slot}) has no item data.", targetSlot);
-                        ShowPickupChatMessage("Item pick-up error (missing item data).");
+                        ShowPickupChatMessage("Lỗi nhặt đồ (thiếu dữ liệu).");
                         _characterState.ClearPendingPickedItem();
                         ResetPendingPickupObject();
                         return Task.CompletedTask;
@@ -257,7 +257,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     _characterState.ClearPendingPickedItem();
                     string itemName = ItemDatabase.GetItemName(itemData) ?? "Item";
                     _logger.LogInformation("Item '{ItemName}' picked up successfully into slot {Slot}.", itemName, targetSlot);
-                    ShowPickupChatMessage($"Picked up '{itemName}'.");
+                    ShowPickupChatMessage($"Đã nhặt '{itemName}'.");
                     SoundController.Instance.PlayBuffer("Sound/pGetItem.wav");
                     ResetPendingPickupObject();
                     return Task.CompletedTask;
@@ -279,13 +279,13 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 }
                 else if (failReasonEnum == ItemPickUpRequestFailed.ItemPickUpFailReason.General) // 0xFF
                 {
-                    messageToUser = "Item pick-up failed.";
+                    messageToUser = "Không nhặt được đồ.";
                     _characterState.ClearPendingPickedItem();
                     ResetPendingPickupObject();
                 }
                 else if (failReasonEnum == ItemPickUpRequestFailed.ItemPickUpFailReason.__MaximumInventoryMoneyReached) // 0xFE
                 {
-                    messageToUser = "Your inventory is full (money limit reached).";
+                    messageToUser = "Túi đầy hoặc Zen đã tới giới hạn.";
                     _characterState.ClearPendingPickedItem();
                     ResetPendingPickupObject();
                 }
@@ -297,7 +297,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     if (itemDataSpan.IsEmpty)
                     {
                         _logger.LogWarning("Item pickup 'success' (0x22, Slot: {Slot}) received, but item data is empty.", targetSlot);
-                        messageToUser = "Item pick-up error (missing item data).";
+                        messageToUser = "Lỗi nhặt đồ (thiếu dữ liệu).";
                         _characterState.ClearPendingPickedItem();
                         ResetPendingPickupObject();
                     }
@@ -316,7 +316,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     else
                     {
                         _logger.LogError("Failed to commit stashed item for slot {Slot} after receiving 'success' type message (0x22, SubCode={SubCode:X2}). No pending item data was stashed by client?", targetSlot, targetSlot);
-                        messageToUser = "Item pick-up error (client state issue).";
+                        messageToUser = "Lỗi nhặt đồ, thử lại.";
                         _characterState.ClearPendingPickedItem();
                         ResetPendingPickupObject();
                     }
@@ -342,7 +342,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             MuGame.ScheduleOnMainThread(() =>
             {
                 var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
-                gameScene?.ChatLog?.AddMessage("System", message, messageType);
+                gameScene?.ChatLog?.AddMessage("Hệ thống", message, messageType);
             });
         }
 
@@ -414,7 +414,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     {
                         _characterState.NotifyPlayerShopMoveResult(failedShopFrom, 0, false);
                         _characterState.RaiseInventoryChanged();
-                        MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("The server rejected the shop item move."));
+                        MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo("Máy chủ không cho chuyển món này."));
                         return Task.CompletedTask;
                     }
                     var failed = new ItemMoveRequestFailed(packet);
@@ -429,7 +429,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         MuGame.ScheduleOnMainThread(() =>
                         {
                             var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
-                            gameScene?.ChatLog?.AddMessage("System", "Moving the item failed.", Client.Main.Models.MessageType.Error);
+                            gameScene?.ChatLog?.AddMessage("Hệ thống", "Chưa chuyển được đồ.", Client.Main.Models.MessageType.Error);
                         });
                     }
                     // Then, try restore any pending storage move (vault <-> inventory)
@@ -446,7 +446,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         {
                             _characterState.RaiseInventoryChanged();
                             var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
-                            gameScene?.ChatLog?.AddMessage("System", "Moving the item failed.", Client.Main.Models.MessageType.Error);
+                            gameScene?.ChatLog?.AddMessage("Hệ thống", "Chưa chuyển được đồ.", Client.Main.Models.MessageType.Error);
                         });
                     }
                     // Chaos machine storage move failed
@@ -460,7 +460,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         {
                             _characterState.RaiseInventoryChanged();
                             var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
-                            gameScene?.ChatLog?.AddMessage("System", "Moving the item failed.", Client.Main.Models.MessageType.Error);
+                            gameScene?.ChatLog?.AddMessage("Hệ thống", "Chưa chuyển được đồ.", Client.Main.Models.MessageType.Error);
                         });
                     }
                     else
@@ -469,7 +469,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         MuGame.ScheduleOnMainThread(() =>
                         {
                             var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
-                            gameScene?.ChatLog?.AddMessage("System", "Moving the item failed.", Client.Main.Models.MessageType.Error);
+                            gameScene?.ChatLog?.AddMessage("Hệ thống", "Chưa chuyển được đồ.", Client.Main.Models.MessageType.Error);
                         });
                     }
                 }
@@ -608,7 +608,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     {
                         _characterState.RaiseInventoryChanged();
                         var gameScene = MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene;
-                        gameScene?.ChatLog?.AddMessage("System", "Dropping the item failed.", Client.Main.Models.MessageType.Error);
+                        gameScene?.ChatLog?.AddMessage("Hệ thống", "Chưa vứt được đồ.", Client.Main.Models.MessageType.Error);
                     });
                 }
             }

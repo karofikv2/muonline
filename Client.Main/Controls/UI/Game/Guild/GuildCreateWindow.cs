@@ -154,8 +154,8 @@ namespace Client.Main.Controls.UI.Game.Guild
         private string? GetBlocker()
         {
             string name = _name.Value.Trim();
-            if (name.Length < 2) return "The guild name must have 2 to 8 characters.";
-            if (Array.TrueForAll(_mark, p => p == 0)) return "Paint your guild mark first.";
+            if (name.Length < 2) return "Tên bang dài 2 đến 8 ký tự.";
+            if (Array.TrueForAll(_mark, p => p == 0)) return "Hãy vẽ huy hiệu bang trước.";
             return null;
         }
 
@@ -278,10 +278,10 @@ namespace Client.Main.Controls.UI.Game.Guild
             try
             {
                 PlayerShopUi.DrawWindow(sb, DisplayRectangle, Alpha);
-                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), "CREATE GUILD", null, Alpha);
+                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), "LẬP BANG", null, Alpha);
                 PlayerShopUi.DrawCloseButton(sb, Translate(CloseLocal), _closeHovered, Alpha);
 
-                PlayerShopUi.DrawText(sb, "Guild name", Translate(new Rectangle(Pad, NameLabelY, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
+                PlayerShopUi.DrawText(sb, "Tên bang", Translate(new Rectangle(Pad, NameLabelY, 0, 0)).Location.ToVector2(), ModernHudTheme.TextGray, 11f, Alpha);
                 string counter = $"{_name.Value.Length}/{GuildManager.MaxGuildNameLength}";
                 var counterSize = PlayerShopUi.Measure(counter, 10f);
                 PlayerShopUi.DrawText(sb, counter, new Vector2(DisplayRectangle.Right - Pad - counterSize.X, DisplayRectangle.Y + NameLabelY + 1),
@@ -306,7 +306,7 @@ namespace Client.Main.Controls.UI.Game.Guild
 
                 // Preview.
                 var preview = Translate(PreviewLocal);
-                PlayerShopUi.DrawText(sb, "Preview", new Vector2(preview.X, preview.Y - 20), ModernHudTheme.TextGray, 11f, Alpha);
+                PlayerShopUi.DrawText(sb, "Xem trước", new Vector2(preview.X, preview.Y - 20), ModernHudTheme.TextGray, 11f, Alpha);
                 PlayerShopUi.DrawPanel(sb, new Rectangle(preview.X - 3, preview.Y - 3, preview.Width + 6, preview.Height + 6), ModernHudTheme.BgDarkest, Alpha);
                 var small = new Rectangle(preview.X + 20, preview.Bottom + 14, 24, 24);
                 PlayerShopUi.DrawPanel(sb, new Rectangle(small.X - 3, small.Y - 3, small.Width + 6, small.Height + 6), ModernHudTheme.BgDarkest, Alpha);
@@ -327,13 +327,13 @@ namespace Client.Main.Controls.UI.Game.Guild
                     UiDrawHelper.DrawBorder(sb, swatch, (i == _color ? ModernHudTheme.AccentBright : ModernHudTheme.BorderOuter) * Alpha, i == _color ? 2 : 1);
                 }
 
-                string hint = _error ?? (_waiting ? "Waiting for server..." : "Left click: paint   Right click: erase");
+                string hint = _error ?? (_waiting ? "Đang chờ máy chủ..." : "Chạm để tô màu");
                 Color hintColor = _error != null ? ModernHudTheme.Danger : _waiting ? ModernHudTheme.TextGold : ModernHudTheme.TextGray;
                 PlayerShopUi.DrawTextCentered(sb, hint, Translate(new Rectangle(Pad, HintY, WindowWidth - Pad * 2, 16)), hintColor, 11f, Alpha);
 
                 bool canCreate = !_waiting && GetBlocker() == null;
-                PlayerShopUi.DrawButton(sb, Translate(CreateLocal), "CREATE", _createHovered, canCreate, ModernHudTheme.Success, Alpha, 14f);
-                PlayerShopUi.DrawButton(sb, Translate(CancelLocal), "CANCEL", _cancelHovered, true, ModernHudTheme.Danger, Alpha, 14f);
+                PlayerShopUi.DrawButton(sb, Translate(CreateLocal), "TẠO", _createHovered, canCreate, ModernHudTheme.Success, Alpha, 14f);
+                PlayerShopUi.DrawButton(sb, Translate(CancelLocal), "HỦY", _cancelHovered, true, ModernHudTheme.Danger, Alpha, 14f);
             }
             finally
             {
@@ -356,7 +356,7 @@ namespace Client.Main.Controls.UI.Game.Guild
                 var placeholder = PlayerShopUi.BeginUiBatch();
                 try
                 {
-                    PlayerShopUi.DrawText(sb, "2-8 letters or digits", new Vector2(_name.DisplayRectangle.X + 6, _name.DisplayRectangle.Y + 5),
+                    PlayerShopUi.DrawText(sb, "2-8 chữ hoặc số", new Vector2(_name.DisplayRectangle.X + 6, _name.DisplayRectangle.Y + 5),
                         ModernHudTheme.TextGray * 0.7f, 11f, Alpha, shadow: false);
                 }
                 finally

@@ -58,7 +58,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     _logger.LogInformation("Trade request was declined by {Partner}.", partnerName);
                     MuGame.ScheduleOnMainThread(() =>
                     {
-                        MessageWindow.Show($"{partnerName} declined your trade request.");
+                        MessageWindow.Show($"{partnerName} từ chối giao dịch.");
                     });
                     return Task.CompletedTask;
                 }
@@ -221,12 +221,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     string message = result switch
                     {
-                        TradeFinished.TradeResult.Success => "Trade completed successfully!",
-                        TradeFinished.TradeResult.Cancelled => "Trade was cancelled.",
-                        TradeFinished.TradeResult.FailedByFullInventory => "Trade failed: Inventory is full.",
-                        TradeFinished.TradeResult.TimedOut => "Trade timed out.",
-                        TradeFinished.TradeResult.FailedByItemsNotAllowedToTrade => "Trade failed: One or more items cannot be traded.",
-                        _ => "Trade ended."
+                        TradeFinished.TradeResult.Success => "Giao dịch xong!",
+                        TradeFinished.TradeResult.Cancelled => "Giao dịch đã hủy.",
+                        TradeFinished.TradeResult.FailedByFullInventory => "Không giao dịch được: túi đầy.",
+                        TradeFinished.TradeResult.TimedOut => "Giao dịch hết giờ chờ.",
+                        TradeFinished.TradeResult.FailedByItemsNotAllowedToTrade => "Không giao dịch được: có món không được phép.",
+                        _ => "Giao dịch đã kết thúc."
                     };
 
                     MessageWindow.Show(message);

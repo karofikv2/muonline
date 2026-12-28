@@ -57,13 +57,22 @@ namespace Client.Main.Graphics
         public static GraphicsQualityPreset ActivePreset { get; private set; } = GraphicsQualityPreset.High;
         public static GraphicsAdapterInfo LastAdapterInfo { get; private set; } = new GraphicsAdapterInfo(string.Empty, string.Empty, null, null, false, false, false);
 
+        public static bool IsPhone => OperatingSystem.IsAndroid();
+
+        /// <summary>
+        /// Medium and High compile and run shaders which hang the graphics driver of phones. A saved one is replaced,
+        /// otherwise the game would freeze again on every start.
+        /// </summary>
+        private static GraphicsQualityPreset ForPlatform(GraphicsQualityPreset preset)
+            => IsPhone && preset is GraphicsQualityPreset.Medium or GraphicsQualityPreset.High ? GraphicsQualityPreset.Auto : preset;
+
         public static GraphicsQualityPreset ParsePreset(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 return GraphicsQualityPreset.Auto;
 
             if (Enum.TryParse(value, true, out GraphicsQualityPreset preset))
-                return preset;
+                return ForPlatform(preset);
 
             return GraphicsQualityPreset.Auto;
         }

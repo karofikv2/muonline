@@ -577,7 +577,7 @@ namespace Client.Main.Controls.UI.Game.Character
             for (int i = 0; i < BTN_STAT_COUNT; i++)
             {
                 string label = i == BTN_STAT_COUNT - 1 && !_lastIsDarkLordFamily
-                    ? "COMBAT"
+                    ? "CHIẾN ĐẤU"
                     : s_statShortNames[i];
                 Vector2 position = new(23f, s_statRowY[i] - 1f);
                 spriteBatch.DrawString(font, label, position + Vector2.One, Color.Black * 0.6f,
@@ -1029,7 +1029,7 @@ namespace Client.Main.Controls.UI.Game.Character
                 if (snapshot.MasterLevelUpPoints > 0)
                 {
                     _statPointsText.Visible = true;
-                    _statPointsText.Text = $"Points: {snapshot.MasterLevelUpPoints}";
+                    _statPointsText.Text = $"Điểm: {snapshot.MasterLevelUpPoints}";
                 }
                 else
                 {
@@ -1039,10 +1039,10 @@ namespace Client.Main.Controls.UI.Game.Character
             }
             else
             {
-                _levelText.Text = $"Level: {snapshot.Level}";
+                _levelText.Text = $"Cấp: {snapshot.Level}";
                 _expText.Text = $"Exp: {snapshot.Experience} / {snapshot.ExperienceForNextLevel}";
                 _statPointsText.Visible = snapshot.LevelUpPoints > 0;
-                _statPointsText.Text = snapshot.LevelUpPoints > 0 ? $"Points: {snapshot.LevelUpPoints}" : string.Empty;
+                _statPointsText.Text = snapshot.LevelUpPoints > 0 ? $"Điểm: {snapshot.LevelUpPoints}" : string.Empty;
             }
 
             if (snapshot.Resets is ushort resets)
@@ -1071,25 +1071,25 @@ namespace Client.Main.Controls.UI.Game.Character
             if (snapshot.HasPhysicalDamage)
             {
                 _strDetail1Text.Visible = true;
-                _strDetail1Text.Text = $"Attack Damage: {snapshot.PhysicalMin}~{snapshot.PhysicalMax}";
+                _strDetail1Text.Text = $"Sát thương: {snapshot.PhysicalMin}~{snapshot.PhysicalMax}";
                 _strDetail2Text.Visible = true;
-                _strDetail2Text.Text = $"Attack Speed: +{snapshot.AttackSpeed}";
+                _strDetail2Text.Text = $"Tốc độ đánh: +{snapshot.AttackSpeed}";
             }
             else
             {
                 ushort totalStr = (ushort)(snapshot.BaseStrength + snapshot.AddedStrength);
                 _strDetail1Text.Visible = true;
-                _strDetail1Text.Text = $"Strength: {totalStr}";
+                _strDetail1Text.Text = $"Sức mạnh: {totalStr}";
                 _strDetail2Text.Visible = false;
                 _strDetail2Text.Text = string.Empty;
             }
 
             _agiDetail1Text.Visible = true;
-            _agiDetail1Text.Text = $"Defense: +{snapshot.Defense}";
+            _agiDetail1Text.Text = $"Phòng thủ: +{snapshot.Defense}";
             _agiDetail2Text.Visible = true;
-            _agiDetail2Text.Text = $"Attack Rate: {snapshot.PvPAttackRate}%";
+            _agiDetail2Text.Text = $"Tỉ lệ đánh trúng: {snapshot.PvPAttackRate}%";
             _agiDetail3Text.Visible = true;
-            _agiDetail3Text.Text = $"Defense Rate: {snapshot.PvPDefenseRate}%";
+            _agiDetail3Text.Text = $"Tỉ lệ né: {snapshot.PvPDefenseRate}%";
 
             _vitDetail1Text.Visible = true;
             _vitDetail1Text.Text = $"HP: {snapshot.CurrentHealth}/{snapshot.MaxHealth}";
@@ -1099,7 +1099,7 @@ namespace Client.Main.Controls.UI.Game.Character
             if (snapshot.HasMagicalDamage)
             {
                 _eneDetail1Text.Visible = true;
-                _eneDetail1Text.Text = $"Wizardry Damage: {snapshot.MagicalMin}~{snapshot.MagicalMax}";
+                _eneDetail1Text.Text = $"Sát thương phép: {snapshot.MagicalMin}~{snapshot.MagicalMax}";
                 _eneDetail2Text.Visible = true;
                 _eneDetail2Text.Text = $"Mana: {snapshot.CurrentMana}/{snapshot.MaxMana}";
                 _eneDetail3Text.Visible = true;
@@ -1116,9 +1116,9 @@ namespace Client.Main.Controls.UI.Game.Character
             }
 
             _pvmInfo1Text.Visible = true;
-            _pvmInfo1Text.Text = $"PvM Attack Success Rate: {snapshot.PvMAttackRate}%";
+            _pvmInfo1Text.Text = $"Đánh trúng quái: {snapshot.PvMAttackRate}%";
             _pvmInfo2Text.Visible = true;
-            _pvmInfo2Text.Text = $"PvM Defense Success Rate: {snapshot.PvMDefenseRate}%";
+            _pvmInfo2Text.Text = $"Né đòn quái: {snapshot.PvMDefenseRate}%";
 
             // Show/hide Leadership (CMD) stat value text based on character class
             _statValueTexts[4].Visible = isDarkLordFamily;

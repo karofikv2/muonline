@@ -75,12 +75,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                             bool hasCarrier = questItemCarrierIndex is not (0x00FF or 0xFFFF) && questItemType != 0xFF;
                             string objective = playState switch
                             {
-                                1 when maxKillMonster > 1 => $"Kill monsters: {curKillMonster}/{maxKillMonster}",
-                                1 => "Destroy the castle gate",
-                                _ when maxKillMonster > 0 => $"Kill sorcerers: {curKillMonster}/{maxKillMonster}",
-                                _ when hasCarrier => "Bring weapon to the Archangel",
-                                _ when questItemType != 0xFF => "Pick up the weapon",
-                                _ => "Destroy the statue",
+                                1 when maxKillMonster > 1 => $"Diệt quái: {curKillMonster}/{maxKillMonster}",
+                                1 => "Phá cổng thành",
+                                _ when maxKillMonster > 0 => $"Diệt pháp sư: {curKillMonster}/{maxKillMonster}",
+                                _ when hasCarrier => "Mang vũ khí trả Archangel",
+                                _ when questItemType != 0xFF => "Nhặt vũ khí",
+                                _ => "Phá tượng",
                             };
                             BloodCastleTimeControl.Instance.ShowWindow(objective, remainSec);
 
@@ -130,7 +130,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                                     9 => "The castle collapses further!",
                                     _ => "Only the centre of the castle remains!",
                                 };
-                                (MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene)?.ChatLog?.AddMessage("System", text, Models.MessageType.System);
+                                (MuGame.Instance?.ActiveScene as Client.Main.Scenes.GameScene)?.ChatLog?.AddMessage("Hệ thống", text, Models.MessageType.System);
                             }
                             break;
 
@@ -184,14 +184,14 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     string message = result switch
                     {
-                        0 => "Successfully entered Blood Castle!",
-                        1 => "Failed to enter Blood Castle.",
-                        2 => "Blood Castle ticket not found or invalid level.",
-                        3 => "You cannot enter at this time.",
-                        4 => "Blood Castle is full.",
-                        5 => "Your level is too low.",
-                        6 => "Your level is too high.",
-                        _ => $"Failed to enter Blood Castle (code: {result})."
+                        0 => "Đã vào Blood Castle!",
+                        1 => "Không vào được Blood Castle.",
+                        2 => "Không có vé Blood Castle hoặc vé sai cấp.",
+                        3 => "Chưa đến giờ vào.",
+                        4 => "Blood Castle đã đầy.",
+                        5 => "Cấp của bạn chưa đủ.",
+                        6 => "Cấp của bạn quá cao.",
+                        _ => $"Không vào được Blood Castle (mã: {result})."
                     };
 
                     if (result == 0)

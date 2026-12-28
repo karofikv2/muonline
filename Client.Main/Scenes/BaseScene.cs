@@ -79,17 +79,17 @@ namespace Client.Main.Scenes
             progressCallback?.Invoke("Disposing previous world...", 0.0f * (progressCallback == null ? 1.0f : 1.0f)); // Progress for this step
             World?.Dispose();
 
-            progressCallback?.Invoke($"Creating World {typeof(T).Name}...", 0.1f * (progressCallback == null ? 1.0f : 1.0f));
+            progressCallback?.Invoke($"Đang dựng map...", 0.1f * (progressCallback == null ? 1.0f : 1.0f));
             var newWorld = new T();
             Controls.Add(newWorld);
 
-            progressCallback?.Invoke($"Initializing World {typeof(T).Name}...", 0.2f * (progressCallback == null ? 1.0f : 1.0f));
+            progressCallback?.Invoke($"Đang tải map...", 0.2f * (progressCallback == null ? 1.0f : 1.0f));
             // If WorldControl needs fine-grained progress, it would need InitializeWithProgressReporting too.
             // For now, its Initialize() is treated as one block.
             await newWorld.Initialize();
 
             World = newWorld;
-            progressCallback?.Invoke($"World {typeof(T).Name} Ready.", 1.0f * (progressCallback == null ? 1.0f : 1.0f));
+            progressCallback?.Invoke($"Map đã sẵn sàng.", 1.0f * (progressCallback == null ? 1.0f : 1.0f));
 
             DebugPanel.Dispose();
         }
@@ -127,16 +127,16 @@ namespace Client.Main.Scenes
                 if (!usesReservedInitialization)
                     Status = GameControlStatus.Initializing;
 
-                Report($"Initializing {GetType().Name}...", 0.05f);
+                Report($"Đang chuẩn bị...", 0.05f);
 
                 var controlsToInitialize = Controls
                     .Where(control => control.Status == GameControlStatus.NonInitialized)
                     .ToArray();
                 if (controlsToInitialize.Length > 0)
                 {
-                    Report($"Initializing UI Controls for {GetType().Name}...", 0.10f);
+                    Report($"Đang chuẩn bị giao diện...", 0.10f);
                     await InitializeControlsInBatchesAsync(controlsToInitialize, Report);
-                    Report($"UI Controls Initialized for {GetType().Name}.", 0.15f);
+                    Report($"Giao diện đã sẵn sàng.", 0.15f);
                 }
                 else
                 {
@@ -156,11 +156,11 @@ namespace Client.Main.Scenes
                     $"SceneInit.{GetType().Name}.Finalize",
                     MainThreadDispatcher.WorkPriority.Critical);
 
-                Report($"Finalizing {GetType().Name}...", 0.95f);
+                Report($"Sắp xong...", 0.95f);
                 AfterLoad();
 
                 Status = GameControlStatus.Ready;
-                Report($"{GetType().Name} Ready.", 1.0f);
+                Report($"Đã sẵn sàng.", 1.0f);
 
                 // Complete this workflow outside the current dispatcher action so the parent
                 // scene-change state machine cannot inherit the complete finalization cost.
@@ -200,7 +200,7 @@ namespace Client.Main.Scenes
                     MainThreadDispatcher.WorkPriority.High);
 
                 report?.Invoke(
-                    $"Initializing UI Controls for {GetType().Name} ({initialized}/{controls.Length})...",
+                    $"Đang chuẩn bị giao diện ({initialized}/{controls.Length})...",
                     0.10f + 0.05f * initialized / Math.Max(1, controls.Length));
             }
         }
@@ -208,9 +208,9 @@ namespace Client.Main.Scenes
         protected virtual async Task LoadSceneContentWithProgress(Action<string, float> progressCallback)
         {
             // Base implementation calls the old Load method and reports basic progress
-            progressCallback?.Invoke($"Loading content for {GetType().Name}...", 0.2f); // Generic start
+            progressCallback?.Invoke($"Đang tải dữ liệu...", 0.2f); // Generic start
             await Load(); // Calls existing Load method of the derived scene
-            progressCallback?.Invoke($"Content loaded for {GetType().Name}.", 0.9f); // Generic end
+            progressCallback?.Invoke($"Đã tải dữ liệu.", 0.9f); // Generic end
         }
 
         public override void Update(GameTime gameTime)

@@ -42,9 +42,9 @@ namespace Client.Main.Controls.UI.Game.Hud
         public static float ColBottom = 990f;
 
         // Column titles (the database only provides Left/Middle/Right; the editor can rename them).
-        public static string ColTitleLeft = "Common Skills";
-        public static string ColTitleMiddle = "Specialty I";
-        public static string ColTitleRight = "Specialty II";
+        public static string ColTitleLeft = "Chiêu chung";
+        public static string ColTitleMiddle = "Chuyên môn I";
+        public static string ColTitleRight = "Chuyên môn II";
 
         // Nodes (circular socket, icon, and count).
         public static int SubCols = 5;          // Sub-columns per tree.

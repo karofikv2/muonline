@@ -145,7 +145,7 @@ namespace Client.Main.Controls.UI.Game
             UiDrawHelper.DrawBorder(sb, rect, ModernHudTheme.BorderOuter);
 
             int points = InstancedEventHud.Instance.SkillPoints;
-            PlayerShopUi.DrawTextCentered(sb, $"KILL POINTS: {points}", new Rectangle(rect.X, rect.Y + 3, rect.Width, 17), ModernHudTheme.TextGold, FontSize);
+            PlayerShopUi.DrawTextCentered(sb, $"ĐIỂM HẠ: {points}", new Rectangle(rect.X, rect.Y + 3, rect.Width, 17), ModernHudTheme.TextGold, FontSize);
 
             for (int i = 0; i < Skills.Length; i++)
             {

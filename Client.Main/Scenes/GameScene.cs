@@ -215,7 +215,7 @@ namespace Client.Main.Scenes
                 if (mapId.HasValue && MapWorldRegistry.TryGetValue((byte)mapId.Value, out Type destination))
                     _loadingView.SetDestination(destination);
                 _loadingView.Progress = 0.01f;
-                _loadingView.StatusText = "Preparing game interface...";
+                _loadingView.StatusText = "Đang chuẩn bị giao diện...";
                 Controls.Add(_loadingView);
                 await LoadingScreenView.PreloadAsync(_loadingView.Art);
             }
@@ -225,7 +225,7 @@ namespace Client.Main.Scenes
                 _initialLoadingScreen = new LoadingScreenControl
                 {
                     Visible = true,
-                    Message = "Preparing game interface...",
+                    Message = "Đang chuẩn bị giao diện...",
                     Progress = 0.01f
                 };
                 Controls.Add(_initialLoadingScreen);
@@ -272,7 +272,7 @@ namespace Client.Main.Scenes
                 }
             }
 
-            Report("Preparing game interface...", 0.01f);
+            Report("Đang chuẩn bị giao diện...", 0.01f);
 
             // Phase 1: controls required by the loading and messaging paths.
             Controls.Add(NpcShopControl.Instance);
@@ -315,7 +315,7 @@ namespace Client.Main.Scenes
                 if (service == null || !await service.SendPlayerShopItemBuyRequestAsync(ownerId, ownerName, slot))
                 {
                     PlayerShop.PurchaseFinished();
-                    RequestDialog.ShowInfo("Could not send the purchase request.");
+                    RequestDialog.ShowInfo("Chưa gửi được yêu cầu mua.");
                 }
             };
             Controls.Add(PlayerShop);
@@ -559,7 +559,7 @@ namespace Client.Main.Scenes
             // controls such as the chat log and input box.
             UiThemeManager.ThemeChanged += HandleUiThemeChanged;
             _sceneShellInitialized = true;
-            Report("Game interface prepared.", 0.04f);
+            Report("Đã chuẩn bị giao diện.", 0.04f);
 
             // Optional assets are deliberately not awaited by the scene transition.
             _ = _uiPreloadController.StartPreloadAsync();
@@ -611,19 +611,19 @@ namespace Client.Main.Scenes
             WorldControl worldInstance = null;
             try
             {
-                UpdateLoadProgress("Initializing Game Scene...", 0.0f);
+                UpdateLoadProgress("Đang vào game...", 0.0f);
 
                 var charState = MuGame.Network?.GetCharacterState();
                 if (charState == null)
                 {
-                    UpdateLoadProgress("Error: CharacterState is null.", 1.0f);
+                    UpdateLoadProgress("Lỗi: chưa có dữ liệu nhân vật.", 1.0f);
                     _logger?.LogDebug("CharacterState is null in GameScene.Load, cannot proceed.");
                     _modernHud.Visible = false;
                     return;
                 }
 
                 // Phase 1: apply the small, data-only hero state.
-                UpdateLoadProgress("Setting up hero info...", 0.05f);
+                UpdateLoadProgress("Đang chuẩn bị nhân vật...", 0.05f);
                 _hero.CharacterClass = _characterInfo.Class;
                 _hero.Name = _characterInfo.Name;
                 charState.UpdateCoreCharacterInfo(
@@ -654,7 +654,7 @@ namespace Client.Main.Scenes
 
                 // Phase 2: create a hidden world shell. Keeping it hidden prevents the renderer
                 // from cold-starting terrain, culling and model buffers before loading completes.
-                UpdateLoadProgress($"Creating world: {initialWorldType.Name}...", 0.20f);
+                UpdateLoadProgress($"Đang dựng map...", 0.20f);
                 if (World != null)
                 {
                     Controls.Remove(World);
@@ -681,16 +681,16 @@ namespace Client.Main.Scenes
 
                 // Phase 3: initialize the hidden world. Any unavoidable cold I/O is now isolated
                 // to a named transition phase and cannot be combined with hero publication.
-                UpdateLoadProgress($"Loading world: {initialWorldType.Name}...", 0.30f);
+                UpdateLoadProgress($"Đang tải map...", 0.30f);
                 await worldInstance.Initialize();
-                UpdateLoadProgress($"World {initialWorldType.Name} initialized.", 0.60f);
+                UpdateLoadProgress($"Đã tải map.", 0.60f);
 
                 await MuGame.YieldToNextFrameAsync(
                     "GameScene.Load.HeroAssets",
                     MainThreadDispatcher.WorkPriority.Critical);
 
                 // Phase 4: load the hero before adding it to the live object collection.
-                UpdateLoadProgress("Loading hero assets...", 0.65f);
+                UpdateLoadProgress("Đang tải nhân vật...", 0.65f);
                 if (_hero.Status == GameControlStatus.NonInitialized ||
                     _hero.Status == GameControlStatus.Initializing)
                 {
@@ -722,19 +722,19 @@ namespace Client.Main.Scenes
 
                 // Phase 5: queue each scope category in a separate frame. Remote objects load
                 // asynchronously and are published only after their own assets are ready.
-                UpdateLoadProgress("Importing nearby players...", 0.80f);
+                UpdateLoadProgress("Đang tải người chơi quanh đây...", 0.80f);
                 await (_scopeImportController?.ImportPendingRemotePlayersAsync() ?? Task.CompletedTask);
                 await MuGame.YieldToNextFrameAsync(
                     "GameScene.Load.ImportNpcsMonsters",
                     MainThreadDispatcher.WorkPriority.High);
 
-                UpdateLoadProgress("Importing nearby NPCs and monsters...", 0.86f);
+                UpdateLoadProgress("Đang tải NPC và quái...", 0.86f);
                 await (_scopeImportController?.ImportPendingNpcsMonstersAsync() ?? Task.CompletedTask);
                 await MuGame.YieldToNextFrameAsync(
                     "GameScene.Load.ImportDroppedItems",
                     MainThreadDispatcher.WorkPriority.High);
 
-                UpdateLoadProgress("Importing dropped items...", 0.90f);
+                UpdateLoadProgress("Đang tải đồ dưới đất...", 0.90f);
                 await (_scopeImportController?.ImportPendingDroppedItemsAsync() ?? Task.CompletedTask);
 
                 await MuGame.YieldToNextFrameAsync(
@@ -749,7 +749,7 @@ namespace Client.Main.Scenes
                 await MuGame.YieldToNextFrameAsync(
                     "GameScene.Load.PreloadCombatAssets",
                     MainThreadDispatcher.WorkPriority.Low);
-                UpdateLoadProgress("Preloading effects and sounds...", 0.96f);
+                UpdateLoadProgress("Đang tải hiệu ứng và âm thanh...", 0.96f);
                 await PreloadCombatAssetsAsync();
                 await MonsterHitEffect.PrewarmRenderingAsync(worldInstance);
 
@@ -765,13 +765,13 @@ namespace Client.Main.Scenes
                 if (worldInstance is WalkableWorldControl finalWalkable)
                     _scopeImportController?.EnsureWalkerNetworkId(finalWalkable, charState.Id, "final verification");
 
-                _mapController?.UpdateLoadProgress("Preparing first frame...", 0.99f);
+                _mapController?.UpdateLoadProgress("Sắp xong...", 0.99f);
                 _ = QueueWorldActivationAfterLoadingFrame(() =>
                 {
                     _hero.SnapToTerrainHeight();
                     worldInstance.Visible = true;
                     _modernHud.Visible = true;
-                    _mapController?.UpdateLoadProgress("Game ready!", 1.0f);
+                    _mapController?.UpdateLoadProgress("Vào game thôi!", 1.0f);
                     ScheduleMapNameUpdateNextFrame("GameScene.UpdateInitialMapName");
                     _ = RefreshMiniMapAsync();
                 }, "GameScene.ActivateInitialWorld");
@@ -818,7 +818,7 @@ namespace Client.Main.Scenes
         {
             _logger?.LogDebug($"Player requested warp to map index: {mapIndex}");
             var mapName = mapDisplayName;
-            _chatLog.AddMessage("System", $"Warping to {mapName} (ID {mapIndex})...", MessageType.System);
+            _chatLog.AddMessage("Hệ thống", $"Đang chuyển tới {mapName} (số {mapIndex})...", MessageType.System);
 
             try
             {
@@ -827,7 +827,7 @@ namespace Client.Main.Scenes
             catch (Exception ex)
             {
                 _logger?.LogDebug(ex, $"Error sending warp request for map index {mapIndex}.");
-                _chatLog.AddMessage("System", $"Error warping: {ex.Message}", MessageType.Error);
+                _chatLog.AddMessage("Hệ thống", $"Lỗi chuyển map: {ex.Message}", MessageType.Error);
             }
         }
 
@@ -1107,7 +1107,7 @@ namespace Client.Main.Scenes
                 if (_loadingView != null)
                 {
                     _loadingView.Progress = initialLoading?.Progress ?? _loadingView.Progress;
-                    _loadingView.StatusText = initialLoading?.Message ?? "Preparing game interface...";
+                    _loadingView.StatusText = initialLoading?.Message ?? "Đang chuẩn bị giao diện...";
                     _loadingView.Visible = true;
                     DrawLoadingView(_loadingView, gameTime);
                 }
@@ -1119,7 +1119,7 @@ namespace Client.Main.Scenes
                 GraphicsDevice.Clear(new Color(12, 12, 20));
                 var loading = _mapController?.LoadingScreen;
                 _loadingView.Progress = loading?.Progress ?? 0f;
-                _loadingView.StatusText = loading?.Message ?? "Loading...";
+                _loadingView.StatusText = loading?.Message ?? "Đang tải...";
                 _loadingView.Visible = true;
                 DrawLoadingView(_loadingView, gameTime);
                 SchedulePendingWorldActivation();
@@ -1457,7 +1457,7 @@ namespace Client.Main.Scenes
             var service = MuGame.Network?.GetCharacterService();
             if (service == null) return;
             RequestDialog.Show(
-                "Do you want to create a guild?",
+                "Bạn muốn lập bang không?",
                 onAccept: () => _ = AcceptGuildMasterDialogAsync(service),
                 onReject: () => _ = service.SendGuildMasterAnswerAsync(false));
         }
@@ -1481,7 +1481,7 @@ namespace Client.Main.Scenes
             var service = MuGame.Network?.GetCharacterService();
             if (service == null) return;
             RequestDialog.Show(
-                $"{requesterName} wants to join your guild.",
+                $"{requesterName} xin vào bang của bạn.",
                 onAccept: () => _ = service.SendGuildJoinResponseAsync(true, requesterId),
                 onReject: () => _ = service.SendGuildJoinResponseAsync(false, requesterId));
         }
@@ -1493,7 +1493,7 @@ namespace Client.Main.Scenes
             var service = MuGame.Network?.GetCharacterService();
             if (service == null) return;
             RequestDialog.Show(
-                $"{requester} wants to add you as a friend.",
+                $"{requester} muốn kết bạn với bạn.",
                 onAccept: () => _ = service.SendFriendAddResponseAsync(true, requester),
                 onReject: () => _ = service.SendFriendAddResponseAsync(false, requester));
         }
@@ -1532,7 +1532,7 @@ namespace Client.Main.Scenes
             window.Show();
 
             if (!await session.ConnectAsync(host))
-                ChatLog?.AddMessage("System", $"Could not connect to the chat server ({host}).", Models.MessageType.Error);
+                ChatLog?.AddMessage("Hệ thống", $"Không kết nối được máy chủ trò chuyện ({host}).", Models.MessageType.Error);
         }
 
         public override void Dispose()

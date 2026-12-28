@@ -103,7 +103,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             CloseShop();
             _requestedOwner = ownerId;
             _keepPosition = true;
-            _reopenStatus = bought != null ? $"Purchased {PlayerShopUi.GetItemDisplayName(bought.Item)}" : "Purchase completed";
+            _reopenStatus = bought != null ? $"Đã mua {PlayerShopUi.GetItemDisplayName(bought.Item)}" : "Mua xong";
             RefreshRequested?.Invoke(ownerId, ownerName);
         }
 
@@ -159,7 +159,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             if (Visible && _ownerId == ownerId)
             {
                 CloseShop();
-                RequestDialog.ShowInfo($"{_ownerName} closed the shop.");
+                RequestDialog.ShowInfo($"{_ownerName} đã đóng shop.");
             }
         }
 
@@ -241,18 +241,18 @@ namespace Client.Main.Controls.UI.Game.Inventory
             string itemName = PlayerShopUi.GetItemDisplayName(entry.Item);
             if (!entry.Known || entry.Price == 0)
             {
-                RequestDialog.ShowInfo("This item or its price cannot be identified. Purchase is unavailable.");
+                RequestDialog.ShowInfo("Không đọc được đồ hoặc giá, chưa mua được.");
                 return;
             }
             if (entry.Price > CurrentZen)
             {
-                RequestDialog.ShowInfo($"Not enough Zen. {itemName} costs {PlayerShopUi.FormatZen(entry.Price)} Zen, you have {PlayerShopUi.FormatZen(CurrentZen)}.");
+                RequestDialog.ShowInfo($"Không đủ Zen. {itemName} giá {PlayerShopUi.FormatZen(entry.Price)} Zen, bạn có {PlayerShopUi.FormatZen(CurrentZen)}.");
                 return;
             }
 
             ushort ownerId = _ownerId;
             string ownerName = _ownerName;
-            RequestDialog.Show($"Buy {itemName} for {PlayerShopUi.FormatZen(entry.Price)} Zen?",
+            RequestDialog.Show($"Mua {itemName} với {PlayerShopUi.FormatZen(entry.Price)} Zen?",
                 onAccept: () =>
                 {
                     if (Visible && !_purchasePending && _ownerId == ownerId && _ownerName == ownerName && _items.Contains(entry))
@@ -262,7 +262,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                         BuyRequested?.Invoke(ownerId, ownerName, entry.Slot);
                     }
                 },
-                acceptText: "Buy", rejectText: "Cancel");
+                acceptText: "Mua", rejectText: "Hủy");
         }
 
         // ─────────────────────────────── Draw ───────────────────────────────
@@ -279,8 +279,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
             {
                 var rect = DisplayRectangle;
                 PlayerShopUi.DrawWindow(sb, rect, Alpha);
-                string title = string.IsNullOrWhiteSpace(_storeName) ? "Personal Shop" : _storeName;
-                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), title, $"Seller: {_ownerName}", Alpha);
+                string title = string.IsNullOrWhiteSpace(_storeName) ? "Shop riêng" : _storeName;
+                PlayerShopUi.DrawHeader(sb, Translate(new Rectangle(0, 0, WindowWidth, HeaderHeight)), title, $"Người bán: {_ownerName}", Alpha);
                 PlayerShopUi.DrawCloseButton(sb, Translate(CloseLocal), _closeHovered, Alpha);
 
                 var grid = Grid;
@@ -296,12 +296,12 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 }
 
                 if (_items.Count == 0)
-                    PlayerShopUi.DrawTextCentered(sb, "This shop has no items left.", grid, ModernHudTheme.TextGray, 12f, Alpha);
+                    PlayerShopUi.DrawTextCentered(sb, "Shop đã hết đồ.", grid, ModernHudTheme.TextGray, 12f, Alpha);
 
                 if (_purchasePending)
                 {
                     sb.Draw(pixel, grid, Color.Black * 0.55f * Alpha);
-                    PlayerShopUi.DrawTextCentered(sb, "Purchasing...", grid, ModernHudTheme.TextGold, 14f, Alpha);
+                    PlayerShopUi.DrawTextCentered(sb, "Đang mua...", grid, ModernHudTheme.TextGold, 14f, Alpha);
                 }
 
                 DrawInfo(sb);
@@ -316,7 +316,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
         {
             var info = Translate(new Rectangle(Pad - 4, InfoY, WindowWidth - (Pad - 4) * 2, 22));
             PlayerShopUi.DrawPanel(sb, info, ModernHudTheme.BgMid, Alpha);
-            PlayerShopUi.DrawText(sb, "Your Zen:", new Vector2(info.X + 8, info.Y + 4), ModernHudTheme.TextGray, 11f, Alpha);
+            PlayerShopUi.DrawText(sb, "Zen của bạn:", new Vector2(info.X + 8, info.Y + 4), ModernHudTheme.TextGray, 11f, Alpha);
             string zen = PlayerShopUi.FormatZen(CurrentZen);
             var zenSize = PlayerShopUi.Measure(zen, 12f);
             PlayerShopUi.DrawText(sb, zen, new Vector2(info.Right - zenSize.X - 8, info.Y + 3), ModernHudTheme.TextGold, 12f, Alpha);
@@ -330,7 +330,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             }
             else
             {
-                hint = _items.Count == 1 ? "1 item  |  Click an item to buy" : $"{_items.Count} items  |  Click an item to buy";
+                hint = _items.Count == 1 ? "1 món  |  Chạm vào món đồ để mua" : $"{_items.Count} món  |  Chạm vào món đồ để mua";
                 hintColor = ModernHudTheme.TextGray;
             }
             var line = Translate(new Rectangle(Pad, InfoY + 26, WindowWidth - Pad * 2, 18));

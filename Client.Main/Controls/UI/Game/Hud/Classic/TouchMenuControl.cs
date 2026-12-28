@@ -113,17 +113,17 @@ namespace Client.Main.Controls.UI.Game.Hud
             AutoViewSize = false;
             _entries = new[]
             {
-                new MenuEntry("Forge", "Interface/DH/mi_menu_forge.OZP", OpenMoveWindow),
-                new MenuEntry("Guide", "Interface/DH/mi_menu_guide.OZP", OpenMuHelper),
-                new MenuEntry("Allocate", "Interface/DH/mi_menu_allocate.OZP", OpenMastery),
+                new MenuEntry("Chuyển map", "Interface/DH/mi_menu_forge.OZP", OpenMoveWindow),
+                new MenuEntry("Tự đánh", "Interface/DH/mi_menu_guide.OZP", OpenMuHelper),
+                new MenuEntry("Master", "Interface/DH/mi_menu_allocate.OZP", OpenMastery),
                 new MenuEntry("Nhóm", "Interface/DH/mi_menu_friend.OZP", InviteNearbyPlayers),
                 // The Skill book opens the Skill Imprint screen.
-                new MenuEntry("Skill", "Interface/DH/mi_menu_skill.OZP", OpenImprint),
-                new MenuEntry("Mail", "Interface/DH/mi_menu_mail.OZP", OpenLetters),
+                new MenuEntry("Gắn chiêu", "Interface/DH/mi_menu_skill.OZP", OpenImprint),
+                new MenuEntry("Công thành", "Interface/DH/mi_menu_mail.OZP", ConfirmCastleSiege),
                 // The potion tab occupies the former gear slot; Settings moves down one row.
-                new MenuEntry("Potions", "Interface/DH/mi_menu_potion_tab.OZP", OpenPotionImprint),
-                new MenuEntry("Settings", "Interface/DH/mi_menu_settings.OZP", OpenExitMenu),
-                new MenuEntry("Exit", "Interface/DH/mi_menu_exit.OZP", ConfirmAndQuit),
+                new MenuEntry(PotionsLabel, "Interface/DH/mi_menu_potion_tab.OZP", OpenPotionImprint),
+                new MenuEntry("Cài đặt", "Interface/DH/mi_menu_settings.OZP", OpenExitMenu),
+                new MenuEntry("Thoát", "Interface/DH/mi_menu_exit.OZP", ConfirmAndQuit),
             };
             _entryTex = new Texture2D[_entries.Length];
             _entryRects = new Rectangle[_entries.Length];
@@ -217,11 +217,13 @@ namespace Client.Main.Controls.UI.Game.Hud
             });
         }
 
-        private void OpenLetters()
+        // Starts a castle siege against the soldiers of the private server (its add-on handles the command).
+        private void ConfirmCastleSiege()
         {
-            _open = false;
-            UpdateBounds();
-            (Scene as GameScene)?.FriendList?.ShowLetters();
+            Close();
+            RequestDialog.Show("Mở trận công thành ngay bây giờ?\nBạn cùng 5 lính đánh chiếm thành trong 30 phút.",
+                () => _ = MuGame.Network?.SendPublicChatMessageAsync("/congthanh"),
+                acceptText: "Đánh", rejectText: "Để sau");
         }
 
         private void OpenImprint()
@@ -299,7 +301,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         {
             _open = false;
             UpdateBounds();
-            RequestDialog.Show("Do you want to exit the game?", () =>
+            RequestDialog.Show("Bạn muốn thoát game?", () =>
             {
 #if !IOS
                 MuGame.ScheduleOnMainThread(() => MuGame.Instance.Exit());
@@ -515,7 +517,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                     var tex = _entryTex[i];
                     // The potion tab has less transparent padding, so shrink it slightly to
                     // match the apparent size of the other icons.
-                    if (_entries[i].Label == "Potions")
+                    if (_entries[i].Label == PotionsLabel)
                     {
                         int shrink = (int)(rect.Width * 0.14f);
                         rect = new Rectangle(rect.X + shrink / 2, rect.Y + shrink / 2, rect.Width - shrink, rect.Height - shrink);
@@ -529,8 +531,12 @@ namespace Client.Main.Controls.UI.Game.Hud
                         DrawDisc(sb, pixel, new Vector2(rect.X + rect.Width / 2f, rect.Y + rect.Height / 2f), rect.Width / 2f - 1, new Color(24, 22, 18) * (0.95f * fa));
                     }
 
-                    // Labels are intentionally omitted because the mobile icons are explicit.
+                    DrawCaption(sb, _entries[i].Label, _entryRects[i], rise, fa);
                 }
+
+                // The fixed buttons get their captions while the menu is open.
+                DrawCaption(sb, "Nhân vật", _notifRect, 0, fa);
+                DrawCaption(sb, "Túi đồ", _bagRect, 0, fa);
             }
 
             // Restaura o batch padrão da cena (PointClamp).
@@ -538,6 +544,22 @@ namespace Client.Main.Controls.UI.Game.Hud
             sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, Controllers.UiScaler.SpriteTransform);
 
             base.Draw(gameTime);
+        }
+
+        private const string PotionsLabel = "Gắn bình";
+        private const float CaptionFontSize = 12f;
+
+        // The icons alone do not explain themselves, so the name stands in the gap below each of them.
+        private static void DrawCaption(SpriteBatch sb, string text, Rectangle icon, int offsetY, float alpha)
+        {
+            SpriteFont font = GraphicsManager.GetUiFont(CaptionFontSize, out float scale);
+            if (font == null)
+                return;
+
+            float width = font.MeasureString(text).X * scale;
+            float x = icon.X + (icon.Width - width) / 2f;
+            x = MathF.Min(x, UiScaler.VirtualSize.X - width - 2f);
+            DrawOutlined(sb, font, text, new Vector2(x, icon.Bottom + offsetY + 1), scale, new Color(235, 215, 165) * alpha, 1);
         }
 
         private static void DrawDisc(SpriteBatch sb, Texture2D pixel, Vector2 c, float r, Color color)

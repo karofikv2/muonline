@@ -230,13 +230,13 @@ namespace Client.Main.Controls.UI.Game
                 };
             }
 
-            var party = Make("Party Invite", y);
-            var trade = Make("Trade Request", y + height * 1);
-            var duel = Make("Duel Request", y + height * 2);
-            var store = Make("View Store", y + height * 3);
-            var whisper = Make("Whisper", y + height * 4);
-            var friend = Make("Add Friend", y + height * 5);
-            var guild = Make("Join Guild", y + height * 6);
+            var party = Make("Mời vào nhóm", y);
+            var trade = Make("Giao dịch", y + height * 1);
+            var duel = Make("Thách đấu", y + height * 2);
+            var store = Make("Xem shop", y + height * 3);
+            var whisper = Make("Thì thầm", y + height * 4);
+            var friend = Make("Kết bạn", y + height * 5);
+            var guild = Make("Xin vào bang", y + height * 6);
 
             return (party, trade, duel, store, whisper, friend, guild);
         }

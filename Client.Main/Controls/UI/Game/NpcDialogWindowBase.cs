@@ -46,7 +46,7 @@ namespace Client.Main.Controls.UI.Game
             _buttons.Add((local, text, enabled, click));
         }
 
-        protected void AddCloseButton(int row, int column, int columns) => AddButton(row, column, columns, () => "CLOSE", () => true, Hide);
+        protected void AddCloseButton(int row, int column, int columns) => AddButton(row, column, columns, () => "ĐÓNG", () => true, Hide);
 
         public override void Hide()
         {

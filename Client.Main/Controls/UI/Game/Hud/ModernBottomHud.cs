@@ -93,7 +93,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private Rectangle[] _potionPickerItemRects = Array.Empty<Rectangle>();
 
         // Interface buttons
-        private static readonly string[] ButtonLabels = { "MENU", "CHAR", "INV", "PARTY", "GUILD", "FRIENDS" };
+        private static readonly string[] ButtonLabels = { "MENU", "NV", "TÚI", "NHÓM", "BANG", "BẠN" };
         private int _hoveredButton = -1;
         private int _hoveredSlot = -1;
 
@@ -946,7 +946,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 3 => "Dinorant",
                 4 => "Dark Horse",
                 5 => "Dark Raven",
-                _ => string.IsNullOrWhiteSpace(defaultName) ? "Companion" : defaultName
+                _ => string.IsNullOrWhiteSpace(defaultName) ? "Thú đi cùng" : defaultName
             };
         }
 

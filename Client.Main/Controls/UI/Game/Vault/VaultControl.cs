@@ -765,7 +765,7 @@ namespace Client.Main.Controls.UI.Game
 
             if (_font != null)
             {
-                string title = "Storage";
+                string title = "Kho đồ";
                 float scale = 13f / 25f;
                 Vector2 size = _font.MeasureString(title) * scale;
                 Vector2 pos = new((WINDOW_WIDTH - size.X) / 2f, 65f - size.Y / 2f);
@@ -810,8 +810,8 @@ namespace Client.Main.Controls.UI.Game
                 DrawPanel(spriteBatch, _zenFieldRect, Theme.SlotBg);
             }
 
-            DrawSeason6Button(spriteBatch, _depositButtonRect, "Deposit", _s6ButtonGold);
-            DrawSeason6Button(spriteBatch, _withdrawButtonRect, "Withdraw", _s6ButtonDark);
+            DrawSeason6Button(spriteBatch, _depositButtonRect, "Gửi", _s6ButtonGold);
+            DrawSeason6Button(spriteBatch, _withdrawButtonRect, "Rút", _s6ButtonDark);
         }
 
         private void DrawSeason6PageButtons(SpriteBatch spriteBatch)
@@ -913,7 +913,7 @@ namespace Client.Main.Controls.UI.Game
 
             if (_font != null)
             {
-                string title = "VAULT";
+                string title = "KHO ĐỒ";
                 float scale = 0.50f;
                 Vector2 size = _font.MeasureString(title) * scale;
                 Vector2 pos = new((WINDOW_WIDTH - size.X) / 2, (HEADER_HEIGHT - size.Y) / 2 + 2);
@@ -939,7 +939,7 @@ namespace Client.Main.Controls.UI.Game
             var pixel = GraphicsManager.Instance.Pixel;
             if (pixel == null) return;
 
-            DrawSectionHeader(spriteBatch, "STORED ITEMS", _gridFrameRect.X, _gridFrameRect.Y + 4, _gridFrameRect.Width);
+            DrawSectionHeader(spriteBatch, "ĐỒ TRONG KHO", _gridFrameRect.X, _gridFrameRect.Y + 4, _gridFrameRect.Width);
             DrawPanel(spriteBatch, _gridFrameRect, Theme.BgMid);
 
             spriteBatch.Draw(pixel, _gridRect, Theme.SlotBg);
@@ -1009,7 +1009,7 @@ namespace Client.Main.Controls.UI.Game
             OrnateDraw.Window(spriteBatch, frame, alpha);
             OrnateItemUi.Grid(spriteBatch, grid, Columns, VisibleRows, VAULT_SQUARE_WIDTH, alpha);
             OrnateDraw.Divider(spriteBatch, new Rectangle(frame.X + 40, grid.Bottom + 4, frame.Width - 80, 14), alpha);
-            OrnateDraw.TitlePlaque(spriteBatch, "Vault", frame.Center.X, frame.Y + 2, 40, alpha);
+            OrnateDraw.TitlePlaque(spriteBatch, "Kho đồ", frame.Center.X, frame.Y + 2, 40, alpha);
         }
 
         /// <summary>Rim colour of an item's backing plate by rarity (as in the inventory); null for plain items.</summary>
@@ -1061,7 +1061,7 @@ namespace Client.Main.Controls.UI.Game
             {
                 if (!_isZenInputActive)
                 {
-                    OrnateItemUi.ZenField(spriteBatch, zenRect, _vaultZen, Alpha, "Vault");
+                    OrnateItemUi.ZenField(spriteBatch, zenRect, _vaultZen, Alpha, "Kho đồ");
                     return;
                 }
 
@@ -1071,7 +1071,7 @@ namespace Client.Main.Controls.UI.Game
                 OrnateItemUi.Glyph(spriteBatch, "zen", new Rectangle(zenRect.X + 4, zenRect.Center.Y - coin / 2, coin, coin), Color.White, Alpha);
                 var area = new Rectangle(zenRect.X + coin + 10, zenRect.Y, zenRect.Width - coin - 20, zenRect.Height);
                 bool deposit = _zenMoveDirection == VaultMoveMoneyRequest.VaultMoneyMoveDirection.InventoryToVault;
-                OrnateDraw.TextLeft(spriteBatch, deposit ? "Deposit" : "Withdraw", area, 12f, OrnateStyle.TextMuted, Alpha);
+                OrnateDraw.TextLeft(spriteBatch, deposit ? "Gửi" : "Rút", area, 12f, OrnateStyle.TextMuted, Alpha);
                 string amount = (_zenInputText.Length == 0 ? "0" : _zenInputText) + (_zenInputShowCursor ? "|" : " ");
                 OrnateDraw.TextRight(spriteBatch, amount, area, 14f, OrnateStyle.Gold, Alpha, bold: true);
                 return;
@@ -1106,10 +1106,10 @@ namespace Client.Main.Controls.UI.Game
             {
                 bool depositOn = _isZenInputActive && _zenMoveDirection == VaultMoveMoneyRequest.VaultMoneyMoveDirection.InventoryToVault;
                 bool withdrawOn = _isZenInputActive && _zenMoveDirection == VaultMoveMoneyRequest.VaultMoneyMoveDirection.VaultToInventory;
-                OrnateItemUi.ActionButton(spriteBatch, Translate(_depositButtonRect), "zen", "Deposit",
-                    new WidgetState(Hover: _depositHovered, Selected: depositOn), Alpha, fitLabel: "Withdraw");
-                OrnateItemUi.ActionButton(spriteBatch, Translate(_withdrawButtonRect), "zen", "Withdraw",
-                    new WidgetState(Hover: _withdrawHovered, Selected: withdrawOn), Alpha, fitLabel: "Withdraw");
+                OrnateItemUi.ActionButton(spriteBatch, Translate(_depositButtonRect), "zen", "Gửi",
+                    new WidgetState(Hover: _depositHovered, Selected: depositOn), Alpha, fitLabel: "Rút");
+                OrnateItemUi.ActionButton(spriteBatch, Translate(_withdrawButtonRect), "zen", "Rút",
+                    new WidgetState(Hover: _withdrawHovered, Selected: withdrawOn), Alpha, fitLabel: "Rút");
                 return;
             }
 
@@ -2074,7 +2074,7 @@ namespace Client.Main.Controls.UI.Game
             {
                 if (amount > inventoryZen)
                 {
-                    RequestDialog.ShowInfo("Not enough Zen in inventory.");
+                    RequestDialog.ShowInfo("Trong túi không đủ Zen.");
                     return;
                 }
             }
@@ -2082,13 +2082,13 @@ namespace Client.Main.Controls.UI.Game
             {
                 if (amount > vaultZen)
                 {
-                    RequestDialog.ShowInfo("Not enough Zen in vault.");
+                    RequestDialog.ShowInfo("Trong kho không đủ Zen.");
                     return;
                 }
 
                 if (inventoryZen >= MaxZen || (ulong)inventoryZen + amount > MaxZen)
                 {
-                    RequestDialog.ShowInfo("Inventory Zen limit reached.");
+                    RequestDialog.ShowInfo("Zen trong túi đã tới giới hạn.");
                     return;
                 }
             }

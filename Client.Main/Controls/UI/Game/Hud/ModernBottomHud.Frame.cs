@@ -32,7 +32,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private static readonly Vector3 OrbRingHole = new(0.621f, 0.463f, 0.625f);
 
         private static readonly string[] MenuIcons = { "settings", "character", "inventory", "party", "guild", "friends" };
-        private static readonly string[] MenuHints = { "Menu (Esc)", "Character (C)", "Inventory (I)", "Party", "Guild (G)", "Friends (F)" };
+        private static readonly string[] MenuHints = { "Menu (Esc)", "Nhân vật (C)", "Túi đồ (I)", "Nhóm", "Bang (G)", "Bạn bè (F)" };
 
         private static readonly Color SdFill = new(236, 204, 96), SdFillDark = new(120, 92, 30);
         private static readonly Color AgFill = new(176, 120, 236), AgFillDark = new(70, 36, 112);
@@ -306,7 +306,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 sb.Draw(pixel, new Rectangle(x, track.Y, 1, track.Height), Color.Black * (0.45f * alpha));
             }
 
-            string text = $"Lv. {_state.Level}   {percent:F1}%";
+            string text = $"Cấp {_state.Level}   {percent:F1}%";
             OrnateDraw.TextCentered(sb, text, new Rectangle(rect.X, rect.Y, rect.Width, rect.Height + 1), 10f, new Color(255, 236, 190), alpha);
         }
 
@@ -401,15 +401,15 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
 
             if (_sdBarRect.Contains(mouse) && _state.MaximumShield > 0)
-                OrnateItemUi.Hint(sb, _sdBarRect, $"Shield (SD)  {_state.CurrentShield} / {_state.MaximumShield}", alpha, SdFill);
+                OrnateItemUi.Hint(sb, _sdBarRect, $"Khiên (SD)  {_state.CurrentShield} / {_state.MaximumShield}", alpha, SdFill);
             else if (_agBarRect.Contains(mouse) && _state.MaximumAbility > 0)
                 OrnateItemUi.Hint(sb, _agBarRect, $"Ability (AG)  {_state.CurrentAbility} / {_state.MaximumAbility}", alpha, AgFill);
             else if (InCircle(_hpOrbRect, mouse))
-                OrnateItemUi.Hint(sb, _hpOrbRect, $"Health  {_state.CurrentHealth} / {_state.MaximumHealth}", alpha, new Color(255, 150, 130));
+                OrnateItemUi.Hint(sb, _hpOrbRect, $"Máu  {_state.CurrentHealth} / {_state.MaximumHealth}", alpha, new Color(255, 150, 130));
             else if (InCircle(_mpOrbRect, mouse))
                 OrnateItemUi.Hint(sb, _mpOrbRect, $"Mana  {_state.CurrentMana} / {_state.MaximumMana}", alpha, new Color(150, 190, 255));
             else if (_expBarRect.Contains(mouse))
-                OrnateItemUi.Hint(sb, _expBarRect, $"Experience  {ExperiencePercent():F2}%  (Level {_state.Level})", alpha, OrnateStyle.Gold);
+                OrnateItemUi.Hint(sb, _expBarRect, $"Kinh nghiệm  {ExperiencePercent():F2}%  (Cấp {_state.Level})", alpha, OrnateStyle.Gold);
         }
     }
 }

@@ -58,12 +58,12 @@ namespace Client.Main.Controls.UI.Game.Friends
             _session.ClientChanged += OnClientChanged;
             _session.Disconnected += OnDisconnected;
             if (Friends is { } friends) friends.ChatInvitationResult += OnInvitationResult;
-            AddLine(string.Empty, $"Connecting to the chat with {session.FriendName}...", ModernHudTheme.TextGray);
+            AddLine(string.Empty, $"Đang mở trò chuyện với {session.FriendName}...", ModernHudTheme.TextGray);
         }
 
         public ushort RoomId => _session.RoomId;
 
-        protected override string Title => "CHAT";
+        protected override string Title => "TRÒ CHUYỆN";
         protected override string? Subtitle
         {
             get
@@ -110,7 +110,7 @@ namespace Client.Main.Controls.UI.Game.Friends
         private async System.Threading.Tasks.Task SendAsync(string text)
         {
             if (!await _session.SendMessageAsync(text))
-                MuGame.ScheduleOnMainThread(() => AddLine(string.Empty, "The message could not be sent.", ModernHudTheme.Danger));
+                MuGame.ScheduleOnMainThread(() => AddLine(string.Empty, "Không gửi được tin.", ModernHudTheme.Danger));
         }
 
         private void OnMessage(string sender, string text)
@@ -126,7 +126,7 @@ namespace Client.Main.Controls.UI.Game.Friends
         private void OnInvitationResult(bool success, uint requestId)
         {
             if (!_pendingInvites.Remove(requestId, out var name)) return;
-            AddLine(string.Empty, success ? $"{name} has been invited." : $"{name} could not be invited.",
+            AddLine(string.Empty, success ? $"Đã mời {name}." : $"Không mời được {name}.",
                 success ? ModernHudTheme.TextGray : ModernHudTheme.Danger);
         }
 
@@ -146,7 +146,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             uint requestId = (uint)InviteIds.Next(1, int.MaxValue);
             _pendingInvites[requestId] = name;
             _ = service.SendChatRoomInvitationAsync(name, _session.RoomId, requestId);
-            AddLine(string.Empty, $"Inviting {name}...", ModernHudTheme.TextGray);
+            AddLine(string.Empty, $"Đang mời {name}...", ModernHudTheme.TextGray);
         }
 
         private Rectangle PickerRowLocal(int index)
@@ -155,11 +155,11 @@ namespace Client.Main.Controls.UI.Game.Friends
         private void OnClientChanged(string name, bool joined)
         {
             if (string.IsNullOrEmpty(name) || name == _ownName) return;
-            MuGame.ScheduleOnMainThread(() => AddLine(string.Empty, joined ? $"{name} joined the chat." : $"{name} left the chat.", ModernHudTheme.TextGray));
+            MuGame.ScheduleOnMainThread(() => AddLine(string.Empty, joined ? $"{name} đã vào." : $"{name} đã rời đi.", ModernHudTheme.TextGray));
         }
 
         private void OnDisconnected()
-            => MuGame.ScheduleOnMainThread(() => AddLine(string.Empty, "The chat connection was closed.", ModernHudTheme.Danger));
+            => MuGame.ScheduleOnMainThread(() => AddLine(string.Empty, "Đã đóng trò chuyện.", ModernHudTheme.Danger));
 
         private void AddLine(string sender, string text, Color color)
         {
@@ -221,9 +221,9 @@ namespace Client.Main.Controls.UI.Game.Friends
                 PlayerShopUi.DrawText(sb, _lines[i].Text, new Vector2(log.X + 10, log.Y + 8 + (i - start) * LineHeight), _lines[i].Color, TextSize, Alpha);
             DrawScrollBar(sb, new Rectangle(log.X, log.Y + 4, log.Width - 2, log.Height - 8), Math.Max(0, _lines.Count - visible - _scrollFromBottom), visible, _lines.Count);
 
-            PlayerShopUi.DrawButton(sb, Translate(SendLocal), "SEND", _sendHovered, _session.IsConnected && _input.Value.Trim().Length > 0,
+            PlayerShopUi.DrawButton(sb, Translate(SendLocal), "GỬI", _sendHovered, _session.IsConnected && _input.Value.Trim().Length > 0,
                 ModernHudTheme.Success, Alpha, 12f);
-            PlayerShopUi.DrawButton(sb, Translate(InviteLocal), "INVITE", _inviteHovered || _pickerOpen, _session.IsConnected,
+            PlayerShopUi.DrawButton(sb, Translate(InviteLocal), "MỜI", _inviteHovered || _pickerOpen, _session.IsConnected,
                 ModernHudTheme.Accent, Alpha, 10f);
 
             if (!_pickerOpen) return;
@@ -234,7 +234,7 @@ namespace Client.Main.Controls.UI.Game.Friends
             PlayerShopUi.DrawPanel(sb, panel, ModernHudTheme.BgMid, Alpha);
             if (_pickable.Count == 0)
             {
-                PlayerShopUi.DrawTextCentered(sb, "No other friend online", first, ModernHudTheme.TextGray, 11f, Alpha);
+                PlayerShopUi.DrawTextCentered(sb, "Không có bạn nào trực tuyến", first, ModernHudTheme.TextGray, 11f, Alpha);
                 return;
             }
             for (int i = 0; i < _pickable.Count; i++)
@@ -246,6 +246,6 @@ namespace Client.Main.Controls.UI.Game.Friends
         }
 
         protected override void DrawOverlay(SpriteBatch sb, GameTime gameTime)
-            => DrawPlaceholder(sb, _input, "Type a message and press Enter");
+            => DrawPlaceholder(sb, _input, "Nhập tin nhắn rồi gửi");
     }
 }

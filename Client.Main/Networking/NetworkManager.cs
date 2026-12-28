@@ -169,7 +169,7 @@ namespace Client.Main.Networking
             if (characterName == "???" || characterName == "Unknown")
             {
                 _logger.LogWarning("Cannot send public chat message, character name not available yet.");
-                OnErrorOccurred("Cannot send chat message: Character data not loaded.");
+                OnErrorOccurred("Chưa tải xong nhân vật, chưa gửi được tin.");
                 return;
             }
 
@@ -245,7 +245,7 @@ namespace Client.Main.Networking
             if (!IsConnected || _currentState < ClientConnectionState.InGame)
             {
                 _logger.LogWarning("Cannot send warp request, not connected or not in game. State: {State}", _currentState);
-                OnErrorOccurred("Cannot warp: Not in game.");
+                OnErrorOccurred("Chưa vào game nên chưa chuyển map được.");
                 return;
             }
 
@@ -278,7 +278,7 @@ namespace Client.Main.Networking
             }
             else
             {
-                OnErrorOccurred($"Connection to Connect Server {_settings.ConnectServerHost}:{_settings.ConnectServerPort} failed.");
+                OnErrorOccurred($"Không kết nối được máy chủ {_settings.ConnectServerHost}:{_settings.ConnectServerPort}. Kiểm tra máy tính đã bật và MO SERVER đang chạy.");
                 UpdateState(ClientConnectionState.Disconnected);
             }
         }
@@ -673,7 +673,7 @@ namespace Client.Main.Networking
             }
             else
             {
-                OnErrorOccurred($"Connection to Game Server {host}:{port} failed.");
+                OnErrorOccurred($"Không vào được máy chủ game {host}:{port}.");
                 UpdateState(ClientConnectionState.Disconnected);
             }
         }
@@ -718,7 +718,7 @@ namespace Client.Main.Networking
 
                 string reasonString = result.ToString();
                 _logger.LogError("Login failed: {ReasonString}", reasonString);
-                OnErrorOccurred($"Login failed: {reasonString}");
+                OnErrorOccurred($"Đăng nhập không được: {reasonString}");
                 MuGame.ScheduleOnMainThread(() =>
                 {
                     _logger.LogDebug("NetworkManager: Invoking LoginFailed event with reason: {ResultEnum} (Value: {ResultByte})", result, (byte)result);

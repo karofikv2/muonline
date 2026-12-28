@@ -164,7 +164,7 @@ namespace Client.Main.Controls.UI.Login
                 ModernHudTheme.BorderHighlight, withGlow: true,
                 glowColor: ModernHudTheme.AccentGlow * 0.35f);
 
-            string title = IsEventList ? "EVENT SERVERS" : "SERVERS";
+            string title = IsEventList ? "MÁY CHỦ EVENT" : "MÁY CHỦ";
             SpriteFont font = GraphicsManager.GetUiFont(12f, out float scale) ?? GraphicsManager.Instance.Font;
             if (font != null)
             {

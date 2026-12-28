@@ -145,7 +145,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                         world.Objects.Add(bubble);
                     }
 
-                    scene.ChatLog?.AddMessage("System", text, Client.Main.Models.MessageType.System);
+                    scene.ChatLog?.AddMessage("Hệ thống", text, Client.Main.Models.MessageType.System);
                 });
             }
             catch (Exception ex)
@@ -183,7 +183,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
 
                 string prefix = type switch
                 {
-                    ChatMessage.ChatMessageType.Whisper => $"Whisper [{sender}]: ",
+                    ChatMessage.ChatMessageType.Whisper => $"Thì thầm [{sender}]: ",
                     ChatMessage.ChatMessageType.Normal => $"[{sender}]: ",
                     _ => $"[{sender} ({type})]: "
                 };

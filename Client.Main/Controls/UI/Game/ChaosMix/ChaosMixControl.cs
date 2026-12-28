@@ -104,17 +104,17 @@ namespace Client.Main.Controls.UI.Game
 
         public sealed record MixWindow(string Title, ItemStorageKind StorageKind, params MixInventoryType[] Groups);
 
-        private static readonly MixWindow Goblin = new("CHAOS MIX", ItemStorageKind.ChaosMachine,
+        private static readonly MixWindow Goblin = new("MÁY CHAOS", ItemStorageKind.ChaosMachine,
             MixInventoryType.GoblinNormal, MixInventoryType.GoblinChaosItem, MixInventoryType.GoblinAdd380);
 
         public static readonly IReadOnlyDictionary<NpcWindowResponse.NpcWindow, MixWindow> MixWindows =
             new Dictionary<NpcWindowResponse.NpcWindow, MixWindow>
             {
                 [NpcWindowResponse.NpcWindow.ChaosMachine] = Goblin,
-                [NpcWindowResponse.NpcWindow.PetTrainer] = new("PET TRAINER", ItemStorageKind.PetTrainer, MixInventoryType.Trainer),
-                [NpcWindowResponse.NpcWindow.ElphisRefinery] = new("HARMONY REFINERY", ItemStorageKind.Refinery, MixInventoryType.Elpis),
-                [NpcWindowResponse.NpcWindow.RefineStoneMaking] = new("REFINE STONE", ItemStorageKind.Smelting, MixInventoryType.Osbourne),
-                [NpcWindowResponse.NpcWindow.RemoveJohOption] = new("RESTORE ITEM", ItemStorageKind.ItemRestore, MixInventoryType.Jerridon),
+                [NpcWindowResponse.NpcWindow.PetTrainer] = new("LUYỆN THÚ", ItemStorageKind.PetTrainer, MixInventoryType.Trainer),
+                [NpcWindowResponse.NpcWindow.ElphisRefinery] = new("TINH LUYỆN HARMONY", ItemStorageKind.Refinery, MixInventoryType.Elpis),
+                [NpcWindowResponse.NpcWindow.RefineStoneMaking] = new("TINH LUYỆN ĐÁ", ItemStorageKind.Smelting, MixInventoryType.Osbourne),
+                [NpcWindowResponse.NpcWindow.RemoveJohOption] = new("HOÀN NGUYÊN ĐỒ", ItemStorageKind.ItemRestore, MixInventoryType.Jerridon),
                 [NpcWindowResponse.NpcWindow.ChaosCardCombination] = new("CHAOS CARD", ItemStorageKind.ChaosCardMaster, MixInventoryType.ChaosCard),
                 [NpcWindowResponse.NpcWindow.CherryBlossomBranchesAssembly] = new("CHERRY BLOSSOM", ItemStorageKind.CherryBlossomSpirit, MixInventoryType.CherryBlossom),
                 [NpcWindowResponse.NpcWindow.SeedMaster] = new("SEED MASTER", ItemStorageKind.SeedCrafting, MixInventoryType.ExtractSeed, MixInventoryType.SeedSphere),
@@ -170,7 +170,7 @@ namespace Client.Main.Controls.UI.Game
 
         private ChaosMixEvaluation _evaluation;
         private readonly List<string> _infoLines = new();
-        private string _warningLine = "Failure may destroy items.";
+        private string _warningLine = "Xịt thì có thể mất đồ.";
 
         private static readonly Dictionary<int, string> s_mixTypeNames = new();
 
@@ -526,7 +526,7 @@ namespace Client.Main.Controls.UI.Game
             if (pixel == null) return;
 
             DrawPanel(sb, _gridFrameRect, Theme.BgMid);
-            DrawSectionHeader(sb, "MIX BOX", _gridFrameRect.X, _gridFrameRect.Y + 2, _gridFrameRect.Width);
+            DrawSectionHeader(sb, "Ô ÉP", _gridFrameRect.X, _gridFrameRect.Y + 2, _gridFrameRect.Width);
 
             sb.Draw(pixel, _gridRect, Theme.SlotBg);
 
@@ -626,7 +626,7 @@ namespace Client.Main.Controls.UI.Game
 
             if (_font == null) return;
 
-            string text = _mixInProgress ? "MIXING..." : "MIX";
+            string text = _mixInProgress ? "ĐANG ÉP..." : "ÉP";
             float scale = 0.45f;
             Vector2 size = _font.MeasureString(text) * scale;
             Vector2 pos = new(rect.X + (rect.Width - size.X) / 2, rect.Y + (rect.Height - size.Y) / 2);
@@ -854,14 +854,14 @@ namespace Client.Main.Controls.UI.Game
 
             if (_evaluation?.CurrentRecipe == null)
             {
-                RequestDialog.ShowInfo("Incorrect mix items.");
+                RequestDialog.ShowInfo("Sai nguyên liệu.");
                 return;
             }
 
             int mixId = _evaluation.CurrentRecipe.MixId;
             if ((mixId is MountSeed or RemoveSeed) && _socketChoices.Count == 0)
             {
-                RequestDialog.ShowInfo(mixId == MountSeed ? "The item has no free socket." : "No seed sphere is mounted on the item.");
+                RequestDialog.ShowInfo(mixId == MountSeed ? "Món đồ không còn lỗ socket trống." : "Món đồ chưa gắn Seed Sphere nào.");
                 return;
             }
 
@@ -871,7 +871,7 @@ namespace Client.Main.Controls.UI.Game
             var window = _window;
 
             string socket = mixId is MountSeed or RemoveSeed ? $"\nSocket: {socketSlot + 1}" : string.Empty;
-            string message = $"Proceed with mix?\nChance: {chance}%\nCost: {FormatZen(cost)} Zen{socket}\n\nFailure may destroy items.";
+            string message = $"Ép nhé?\nTỉ lệ: {chance}%\nPhí: {FormatZen(cost)} Zen{socket}\n\nXịt thì có thể mất đồ.";
 
             RequestDialog.Show(
                 message,
@@ -882,8 +882,8 @@ namespace Client.Main.Controls.UI.Game
                         SendMixRequest(mixId, socketSlot);
                 },
                 onReject: null,
-                acceptText: "Mix",
-                rejectText: "Cancel");
+                acceptText: "Ép",
+                rejectText: "Hủy");
         }
 
         private void SendMixRequest(int mixId, byte socketSlot)
@@ -915,16 +915,16 @@ namespace Client.Main.Controls.UI.Game
             _mixInProgress = false;
             string message = result switch
             {
-                ItemCraftingResult.CraftingResult.Success => "Mix succeeded.",
-                ItemCraftingResult.CraftingResult.Failed => "Mix failed.",
-                ItemCraftingResult.CraftingResult.NotEnoughMoney => "Not enough Zen.",
-                ItemCraftingResult.CraftingResult.TooManyItems => "Too many items in mix box.",
-                ItemCraftingResult.CraftingResult.CharacterLevelTooLow => "Character level too low.",
-                ItemCraftingResult.CraftingResult.LackingMixItems => "Missing required items.",
-                ItemCraftingResult.CraftingResult.IncorrectMixItems => "Incorrect mix items.",
-                ItemCraftingResult.CraftingResult.InvalidItemLevel => "Invalid item level.",
-                ItemCraftingResult.CraftingResult.CharacterClassTooLow => "Character class too low.",
-                _ => $"Mix result: {result}"
+                ItemCraftingResult.CraftingResult.Success => "Ép thành công!",
+                ItemCraftingResult.CraftingResult.Failed => "Ép xịt rồi.",
+                ItemCraftingResult.CraftingResult.NotEnoughMoney => "Không đủ Zen.",
+                ItemCraftingResult.CraftingResult.TooManyItems => "Quá nhiều đồ trong ô ép.",
+                ItemCraftingResult.CraftingResult.CharacterLevelTooLow => "Cấp nhân vật chưa đủ.",
+                ItemCraftingResult.CraftingResult.LackingMixItems => "Thiếu nguyên liệu.",
+                ItemCraftingResult.CraftingResult.IncorrectMixItems => "Sai nguyên liệu.",
+                ItemCraftingResult.CraftingResult.InvalidItemLevel => "Sai cấp cộng của đồ.",
+                ItemCraftingResult.CraftingResult.CharacterClassTooLow => "Class nhân vật chưa đủ.",
+                _ => $"Kết quả ép: {result}"
             };
 
             _warningLine = message;
@@ -1013,22 +1013,22 @@ namespace Client.Main.Controls.UI.Game
 
             if (recipe != null)
             {
-                _infoLines.Add($"Mix: {FormatMixType(recipe.MixId)}");
-                _infoLines.Add($"Chance: {_evaluation.SuccessRate}%");
-                _infoLines.Add($"Cost: {FormatZen(_evaluation.RequiredZen)} Zen");
+                _infoLines.Add($"Công thức: {FormatMixType(recipe.MixId)}");
+                _infoLines.Add($"Tỉ lệ: {_evaluation.SuccessRate}%");
+                _infoLines.Add($"Phí: {FormatZen(_evaluation.RequiredZen)} Zen");
                 if (recipe.MixId is MountSeed or RemoveSeed)
                 {
-                    _infoLines.Add(_socketChoices.Count == 0 ? "No eligible socket"
-                        : $"Socket: {_socketSlot + 1}" + (_socketChoices.Count > 1 ? " (click to change)" : string.Empty));
+                    _infoLines.Add(_socketChoices.Count == 0 ? "Không có lỗ socket phù hợp"
+                        : $"Socket: {_socketSlot + 1}" + (_socketChoices.Count > 1 ? " (chạm để đổi)" : string.Empty));
                 }
                 _infoLines.Add(string.Empty);
             }
             else
             {
-                _infoLines.Add("Put items into the mix box.");
+                _infoLines.Add("Bỏ đồ vào ô ép.");
                 if (similar != null)
                 {
-                    _infoLines.Add($"Closest mix: {FormatMixType(similar.MixId)}");
+                    _infoLines.Add($"Gần đúng nhất: {FormatMixType(similar.MixId)}");
                 }
                 _infoLines.Add(string.Empty);
             }
@@ -1036,7 +1036,7 @@ namespace Client.Main.Controls.UI.Game
             var showRecipe = recipe ?? similar;
             if (showRecipe != null)
             {
-                _infoLines.Add("Requirements:");
+                _infoLines.Add("Cần có:");
                 int count = Math.Clamp(showRecipe.NumSources, 0, showRecipe.Sources.Length);
                 for (int i = 0; i < count; i++)
                 {
@@ -1050,7 +1050,7 @@ namespace Client.Main.Controls.UI.Game
                 }
             }
 
-            _warningLine = "Failure may destroy items.";
+            _warningLine = "Xịt thì có thể mất đồ.";
         }
 
         private void UpdateSocketChoices(int mixId)
@@ -1187,7 +1187,7 @@ namespace Client.Main.Controls.UI.Game
 
             if (src.SpecialItem.HasFlag(MixSpecialItem.Add380Item))
             {
-                baseName = "380+ Item";
+                baseName = "Đồ cấp 380+";
             }
             else if (src.TypeMin == 0 && (src.TypeMax == ItemType(11, 511) || src.TypeMax == ItemType(13, 511)))
             {
@@ -1195,19 +1195,19 @@ namespace Client.Main.Controls.UI.Game
             }
             else if (src.TypeMin == 0 && src.TypeMax == ItemType(5, 511))
             {
-                baseName = "Weapon";
+                baseName = "Vũ khí";
             }
             else if (src.TypeMin == ItemType(6, 0) && src.TypeMax == ItemType(11, 511))
             {
-                baseName = "Armor";
+                baseName = "Giáp";
             }
             else if (src.TypeMin == ItemType(12, 0) && src.TypeMax == ItemType(12, 2))
             {
-                baseName = "Wings (1st)";
+                baseName = "Cánh cấp 1";
             }
             else if (src.TypeMin == ItemType(12, 3) && src.TypeMax == ItemType(12, 6))
             {
-                baseName = "Wings (2nd)";
+                baseName = "Cánh cấp 2";
             }
             else if (src.TypeMin == ItemType(12, 60) && src.TypeMax == ItemType(12, 65))
             {
@@ -1264,11 +1264,11 @@ namespace Client.Main.Controls.UI.Game
                 }
                 else if (src.LevelMin == 0)
                 {
-                    baseName = $"{baseName} +{src.LevelMax} or less";
+                    baseName = $"{baseName} +{src.LevelMax} trở xuống";
                 }
                 else if (src.LevelMax == 255)
                 {
-                    baseName = $"{baseName} +{src.LevelMin} or more";
+                    baseName = $"{baseName} +{src.LevelMin} trở lên";
                 }
                 else
                 {
@@ -1284,11 +1284,11 @@ namespace Client.Main.Controls.UI.Game
                 }
                 else if (src.OptionMin == 0)
                 {
-                    baseName = $"{baseName} opt +{src.OptionMax} or less";
+                    baseName = $"{baseName} opt +{src.OptionMax} trở xuống";
                 }
                 else if (src.OptionMax == 255)
                 {
-                    baseName = $"{baseName} opt +{src.OptionMin} or more";
+                    baseName = $"{baseName} opt +{src.OptionMin} trở lên";
                 }
                 else
                 {
@@ -1297,7 +1297,7 @@ namespace Client.Main.Controls.UI.Game
             }
 
             string countPart = src.CountMin == 0 && src.CountMax == 255
-                ? "(Optional)"
+                ? "(không bắt buộc)"
                 : src.CountMin == src.CountMax
                     ? $"x{src.CountMin}"
                     : src.CountMin == 0
@@ -1642,26 +1642,26 @@ namespace Client.Main.Controls.UI.Game
         {
             if (_mixInProgress)
             {
-                blockReason = "Mix is in progress. Please wait for the result.";
+                blockReason = "Đang ép, chờ kết quả nhé.";
                 return false;
             }
 
             if (_draggedItem != null)
             {
-                blockReason = "Place the picked item back before closing.";
+                blockReason = "Đặt món đang cầm xuống rồi mới đóng.";
                 return false;
             }
 
             var externalDragged = InventoryControl.Instance?.GetDraggedItem();
             if (externalDragged != null)
             {
-                blockReason = "Finish moving the item before closing.";
+                blockReason = "Chờ chuyển đồ xong rồi mới đóng.";
                 return false;
             }
 
             if (_items.Count > 0)
             {
-                blockReason = "Remove all items from the Chaos Mix box before closing.";
+                blockReason = "Lấy hết đồ ra khỏi ô ép rồi mới đóng.";
                 return false;
             }
 
