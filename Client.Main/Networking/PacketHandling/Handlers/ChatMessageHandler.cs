@@ -42,6 +42,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             var serverMsg = new ServerMessage(packet);
             string original = serverMsg.Message;
             string cleaned = _leadingZerosRegex.Replace(original, "");
+            if (Client.Main.Controls.UI.Game.Map.BossNotice.TryHandle(cleaned))
+                return Task.CompletedTask;
 
             var scene = MuGame.Instance?.ActiveScene as GameScene;
             if (scene == null)

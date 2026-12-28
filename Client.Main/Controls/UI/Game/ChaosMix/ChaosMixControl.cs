@@ -994,12 +994,17 @@ namespace Client.Main.Controls.UI.Game
         private void UpdateRecipeInfo()
         {
             _evaluation = MixRecipeDatabase.Evaluate(_items, _recipes ??= MixRecipeDatabase.GetChaosMachineRecipes());
-            if (_characterState?.CraftingPreview is { } preview && _evaluation?.CurrentRecipe?.MixId == preview.MixType)
+            if (_characterState?.CraftingPreview is { } preview)
             {
+                // The server decides what can be mixed. The client's own recipe file is from another season and may
+                // not recognise a valid combination.
+                MixRecipe known = _evaluation?.CurrentRecipe?.MixId == preview.MixType
+                    ? _evaluation.CurrentRecipe
+                    : _recipes.FirstOrDefault(r => r.MixId == preview.MixType) ?? new MixRecipe { MixId = preview.MixType };
                 _evaluation = new ChaosMixEvaluation
                 {
-                    CurrentRecipe = _evaluation.CurrentRecipe,
-                    MostSimilarRecipe = _evaluation.MostSimilarRecipe,
+                    CurrentRecipe = known,
+                    MostSimilarRecipe = known,
                     SuccessRate = preview.SuccessRate,
                     RequiredZen = preview.Price
                 };
@@ -1034,7 +1039,11 @@ namespace Client.Main.Controls.UI.Game
             }
 
             var showRecipe = recipe ?? similar;
-            if (showRecipe != null)
+            if (recipe == null && TryAddThirdWingChecklist())
+            {
+                // The checklist replaces the generic list of ingredients.
+            }
+            else if (showRecipe != null)
             {
                 _infoLines.Add("Cần có:");
                 int count = Math.Clamp(showRecipe.NumSources, 0, showRecipe.Sources.Length);
@@ -1051,6 +1060,41 @@ namespace Client.Main.Controls.UI.Game
             }
 
             _warningLine = "Xịt thì có thể mất đồ.";
+        }
+
+        /// <summary>
+        /// Lists what the server wants for third wings and what is still missing, as soon as a condor item is in the
+        /// box. The level and the additional option of the excellent item are easy to miss otherwise.
+        /// </summary>
+        private bool TryAddThirdWingChecklist()
+        {
+            bool Has(int group, int id) => _items.Any(i => i.Definition.Group == group && i.Definition.Id == id && i.Details.Level == 0);
+
+            bool flame = Has(13, 52);
+            bool feather = Has(13, 53);
+            if (!flame && !feather)
+                return false;
+
+            var excellent = _items.Where(i => i.Details.IsExcellent).ToList();
+            var parts = new (string Name, bool Ok)[]
+            {
+                ("Flame of Condor", flame),
+                ("Feather of Condor", feather),
+                ("1 Jewel of Chaos", Has(12, 15)),
+                ("1 Jewel of Creation", Has(14, 22)),
+                ("1 gói 10 Jewel of Bless", Has(12, 30)),
+                ("1 gói 10 Jewel of Soul", Has(12, 31)),
+                ("1 món hoàn hảo từ +9 trở lên", excellent.Any(i => i.Details.Level >= 9)),
+                ("Món đó có dòng cộng thêm", excellent.Any(i => i.Details.OptionLevel > 0)),
+            };
+
+            _infoLines.Clear();
+            const int partCount = 7;
+            _infoLines.Add(_items.Count > partCount ? "Thừa đồ, chỉ để đúng 7 món:" : "Ghép cánh cấp 3:");
+            foreach (var (name, ok) in parts)
+                _infoLines.Add($"{(ok ? "Đủ" : "THIẾU")} - {name}");
+
+            return true;
         }
 
         private void UpdateSocketChoices(int mixId)

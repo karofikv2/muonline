@@ -470,6 +470,7 @@ namespace Client.Main.Scenes
 
             _currentLocationControl = new CurrentLocationControl(characterState) { Tapped = _miniMap.Toggle };
             Controls.Add(_currentLocationControl);
+            Controls.Add(new BossNoticeControl(_currentLocationControl));
             _activeBuffsPanel = new ActiveBuffsPanel(characterState, _currentLocationControl);
             Controls.Add(_activeBuffsPanel);
 
