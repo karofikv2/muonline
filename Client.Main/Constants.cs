@@ -13,8 +13,8 @@ namespace Client.Main
         public const float TERRAIN_SCALE = 100f;
 
         // Camera control
-        public const float MIN_CAMERA_DISTANCE = 800f;
-        public const float MAX_CAMERA_DISTANCE = 1800f;
+        public const float MIN_CAMERA_DISTANCE = 500f;
+        public const float MAX_CAMERA_DISTANCE = 2200f;
         public const float ZOOM_SPEED = 4f;
 
         // Camera rotation

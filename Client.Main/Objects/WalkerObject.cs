@@ -45,6 +45,9 @@ namespace Client.Main.Objects
         set => _mainPlayerCameraController.Showcase = value;
     }
 
+    /// <summary>Multiplies the camera distance (below 1 moves the camera closer), e.g. for a pinch gesture.</summary>
+    public void ZoomCamera(float factor) => _mainPlayerCameraController.Zoom(factor);
+
     public bool MouseScrollToZoom
     {
         get => _mainPlayerCameraController.MouseScrollToZoom;

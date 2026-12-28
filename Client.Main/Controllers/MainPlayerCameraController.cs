@@ -54,7 +54,25 @@ internal sealed class MainPlayerCameraController
     {
         _previousScrollValue = MuGame.Instance.Mouse.ScrollWheelValue;
         ResetToDefault(immediateDistance: true);
+        if (s_pinchedDistance is { } distance)
+            _currentCameraDistance = _targetCameraDistance = distance; // keep the zoom across map changes
         _middleMouseTravel = 0;
+    }
+
+    private static float? s_pinchedDistance;
+
+    /// <summary>Multiplies the camera distance; the view follows the fingers at once, without easing.</summary>
+    public void Zoom(float factor)
+    {
+        if (_showcase > 0f || !float.IsFinite(factor) || factor <= 0f)
+            return;
+
+        float distance = MathHelper.Clamp(
+            _currentCameraDistance * factor,
+            Constants.MIN_CAMERA_DISTANCE,
+            Constants.MAX_CAMERA_DISTANCE);
+        _currentCameraDistance = _targetCameraDistance = distance;
+        s_pinchedDistance = distance;
     }
 
     public void Update(GameTime gameTime)

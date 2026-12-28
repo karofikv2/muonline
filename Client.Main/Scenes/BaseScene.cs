@@ -58,6 +58,12 @@ namespace Client.Main.Scenes
         private ILogger _logger = MuGame.AppLoggerFactory?.CreateLogger<BaseScene>();
         private bool _progressiveInitializationReserved;
         private bool _leftMouseCapturedByUi;
+
+        // Two-finger pinch on the world (camera zoom). Stays latched until all fingers are lifted, so that the
+        // finger which remains on the screen does not send the hero walking.
+        private bool _pinching;
+        private bool _pinchLatched;
+        private float _pinchSpan;
         private bool _rightMouseCapturedByUi;
 
         public BaseScene()
@@ -306,6 +312,9 @@ namespace Client.Main.Scenes
             if (rightJustReleased)
                 _rightMouseCapturedByUi = false;
 
+            if (UpdatePinchZoom(touchState))
+                IsMouseInputConsumedThisFrame = true;
+
             // Consume scroll for UI before the world processes input
             int preScrollChange = MuGame.Instance.UiMouseState.ScrollWheelValue - MuGame.Instance.PrevUiMouseState.ScrollWheelValue;
             if (preScrollChange != 0 && MouseControl != null && MouseControl.Interactive && MouseControl != World)
@@ -446,6 +455,60 @@ namespace Client.Main.Scenes
         public void ConsumeKeyboardEscape()
         {
             IsKeyboardEscapeConsumedThisFrame = true;
+        }
+
+        /// <summary>Handles the pinch gesture; returns true while the touches belong to it.</summary>
+        private bool UpdatePinchZoom(TouchCollection touches)
+        {
+            if (touches.Count == 0)
+            {
+                // The release of the last finger is still part of the gesture.
+                bool wasLatched = _pinchLatched;
+                _pinching = false;
+                if (MuGame.Instance.PrevTouchState.Count == 0)
+                    _pinchLatched = false;
+                return wasLatched;
+            }
+
+            if (touches.Count != 2 || !IsTouchHeld(touches[0]) || !IsTouchHeld(touches[1])
+                || World is not WalkableWorldControl { Walker: not null } world)
+            {
+                _pinching = false;
+                return _pinchLatched;
+            }
+
+            float span = Vector2.Distance(touches[0].Position, touches[1].Position);
+            if (!_pinching)
+            {
+                // Both fingers have to be on the world: one on the joystick and one on a skill is no pinch.
+                if (span < 1f || _leftMouseCapturedByUi || IsUiAtTouch(touches[0]) || IsUiAtTouch(touches[1]))
+                    return _pinchLatched;
+
+                _pinching = true;
+                _pinchLatched = true;
+                _pinchSpan = span;
+                return true;
+            }
+
+            if (span >= 1f)
+            {
+                world.Walker.ZoomCamera(_pinchSpan / span);
+                _pinchSpan = span;
+            }
+
+            return true;
+        }
+
+        private static bool IsTouchHeld(TouchLocation touch)
+            => touch.State is TouchLocationState.Pressed or TouchLocationState.Moved;
+
+        private bool IsUiAtTouch(TouchLocation touch)
+        {
+            FindTopmostUiControlsAtPoint(
+                UiScaler.ToVirtual(new Point((int)touch.Position.X, (int)touch.Position.Y)),
+                out GameControl control,
+                out _);
+            return control != null;
         }
 
         private void FindTopmostUiControlsAtPoint(
