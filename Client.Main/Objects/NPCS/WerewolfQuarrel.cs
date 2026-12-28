@@ -26,7 +26,7 @@ namespace Client.Main.Objects.NPCS
 
             if (state == null)
             {
-                RequestDialog.ShowInfo("Character state is not available.");
+                RequestDialog.ShowInfo("Chưa có thông tin nhân vật, thử lại sau.");
                 return;
             }
 
@@ -34,22 +34,22 @@ namespace Client.Main.Objects.NPCS
             if (state.GetLegacyQuestState(5) != LegacyQuestState.Active &&
                 state.GetLegacyQuestState(6) != LegacyQuestState.Active)
             {
-                RequestDialog.ShowInfo("Devin's third-class quest part 2 or 3 must be active.");
+                RequestDialog.ShowInfo("Cần nhận nhiệm vụ thứ hai hoặc thứ ba của Devin trước.");
                 return;
             }
 
             if (state.InventoryZen < EntranceFee)
             {
-                RequestDialog.ShowInfo("3,000,000 Zen is required.");
+                RequestDialog.ShowInfo("Cần 3,000,000 Zen.");
                 return;
             }
 
             RequestDialog.Show(
-                "Enter Barracks of Balgass for 3,000,000 Zen?",
+                "Vào Barracks of Balgass, phí 3,000,000 Zen?",
                 onAccept: () => _ = svc.SendEnterOnWerewolfRequestAsync(NetworkId),
                 onReject: () => { },
-                acceptText: "Enter",
-                rejectText: "Cancel");
+                acceptText: "Vào",
+                rejectText: "Thôi");
         }
     }
 }

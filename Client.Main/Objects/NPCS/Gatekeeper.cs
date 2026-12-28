@@ -26,7 +26,7 @@ namespace Client.Main.Objects.NPCS
 
             if (state == null)
             {
-                RequestDialog.ShowInfo("Character state is not available.");
+                RequestDialog.ShowInfo("Chưa có thông tin nhân vật, thử lại sau.");
                 return;
             }
 
@@ -35,30 +35,30 @@ namespace Client.Main.Objects.NPCS
             if (questState != LegacyQuestState.Active)
             {
                 string msg = questState == LegacyQuestState.Complete
-                    ? "You have already completed this step."
-                    : "You are not on the Refuge of Balgass quest step.";
+                    ? "Bước này đã làm xong."
+                    : "Cần nhận nhiệm vụ thứ ba của Devin (Into The Darkness) trước.";
                 RequestDialog.ShowInfo(msg);
                 return;
             }
 
             if (state.Level < 400)
             {
-                RequestDialog.ShowInfo("Level 400+ is required.");
+                RequestDialog.ShowInfo("Cần cấp 400.");
                 return;
             }
 
             if (state.InventoryZen < 10_000_000)
             {
-                RequestDialog.ShowInfo("10,000,000 Zen is required.");
+                RequestDialog.ShowInfo("Trong túi cần có ít nhất 10,000,000 Zen.");
                 return;
             }
 
             RequestDialog.Show(
-                "Enter Refuge of Balgass?\n(Requires Devin's 3rd class quest - Part 3 active)",
+                "Vào Refuge of Balgass?",
                 onAccept: () => _ = svc.SendEnterOnGatekeeperRequestAsync(),
                 onReject: () => { },
-                acceptText: "Enter",
-                rejectText: "Cancel");
+                acceptText: "Vào",
+                rejectText: "Thôi");
         }
     }
 }

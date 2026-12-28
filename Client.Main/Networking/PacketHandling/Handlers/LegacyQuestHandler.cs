@@ -160,7 +160,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                             QuestIndex = res.QuestIndex,
                             Title = GetQuestTitle(res.QuestIndex),
                             NpcName = GetNpcName(res.QuestIndex),
-                            Description = $"Quest action failed (code {res.Result}).\\nPlease check requirements (Zen/items/level).",
+                            Description = $"Chưa làm được nhiệm vụ (mã {res.Result}).\\nKiểm tra lại Zen, đồ và cấp.",
                             StateText = "Failed",
                             State = LegacyQuestState.Undefined,
                             CanProceed = false
@@ -407,8 +407,9 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 case 2: // Marlon - Ring of Glory
                     items.Add(CreateQuestItem(
                         requiredCount: 1,
-                        fallbackGroup: 13,
-                        fallbackId: 20,
+                        // OpenMU: Scroll of Emperor +1, which the original client calls Ring of Glory.
+                        fallbackGroup: questItemGroup,
+                        fallbackId: 23,
                         "Ring of Glory",
                         "Ring of Honor"));
                     break;
@@ -417,7 +418,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     items.Add(CreateQuestItem(
                         requiredCount: 1,
                         fallbackGroup: questItemGroup,
-                        fallbackId: 31,
+                        // OpenMU: Broken Sword +1.
+                        fallbackId: 24,
                         "Dark Stone"));
                     break;
 
