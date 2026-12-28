@@ -2,6 +2,7 @@
 using System;
 using Client.Main.Controllers;
 using Client.Main.Controls.UI.Game.Common;
+using Client.Main.Controls.UI.Game.Hud;
 using Client.Main.Models;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,30 +10,47 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Client.Main.Controls.UI.Game.Map
 {
     /// <summary>
-    /// The list of living bosses which the private server's add-on sends every few seconds as messages of the form
-    /// <c>#BOSS#index/count#text</c>. It runs dry (and the panel disappears) when the last boss is gone.
+    /// A list which the private server's add-on sends as messages of the form <c>#NAME#index/count#text</c>.
+    /// It disappears when the server sends a count of 0 or stops reporting.
     /// </summary>
-    public static class BossNotice
+    public sealed class ServerNoticeList
     {
-        private const string Prefix = "#BOSS#";
-        private static readonly TimeSpan s_lifetime = TimeSpan.FromSeconds(15);
-        private static string[] s_pending = Array.Empty<string>();
-        private static string[] s_lines = Array.Empty<string>();
-        private static DateTime s_received;
+        /// <summary>The living bosses, repeated every few seconds until the last one is gone.</summary>
+        public static readonly ServerNoticeList Bosses = new("#BOSS#", TimeSpan.FromSeconds(15));
 
-        /// <summary>The current lines; empty when there is no boss or the server stopped reporting.</summary>
-        public static string[] Lines => DateTime.UtcNow - s_received < s_lifetime ? s_lines : Array.Empty<string>();
+        /// <summary>
+        /// The quest progress. The first character of a line tells its kind:
+        /// * quest name, + finished requirement, - open requirement, &gt; where to go next.
+        /// </summary>
+        public static readonly ServerNoticeList Quests = new("#QUEST#", TimeSpan.FromSeconds(25));
 
-        /// <summary>Takes the message if it belongs to the boss list.</summary>
-        public static bool TryHandle(string message)
+        private readonly string _prefix;
+        private readonly TimeSpan _lifetime;
+        private string[] _pending = Array.Empty<string>();
+        private string[] _lines = Array.Empty<string>();
+        private DateTime _received;
+
+        private ServerNoticeList(string prefix, TimeSpan lifetime)
         {
-            if (message == null || !message.StartsWith(Prefix, StringComparison.Ordinal))
+            _prefix = prefix;
+            _lifetime = lifetime;
+        }
+
+        /// <summary>The current lines; empty when there is nothing to show.</summary>
+        public string[] Lines => DateTime.UtcNow - _received < _lifetime ? _lines : Array.Empty<string>();
+
+        /// <summary>Takes the message if it belongs to one of the lists.</summary>
+        public static bool TryHandle(string message) => Bosses.TryTake(message) || Quests.TryTake(message);
+
+        private bool TryTake(string message)
+        {
+            if (message == null || !message.StartsWith(_prefix, StringComparison.Ordinal))
                 return false;
 
-            int slash = message.IndexOf('/', Prefix.Length);
+            int slash = message.IndexOf('/', _prefix.Length);
             int end = slash < 0 ? -1 : message.IndexOf('#', slash);
             if (end < 0
-                || !int.TryParse(message.AsSpan(Prefix.Length, slash - Prefix.Length), out int index)
+                || !int.TryParse(message.AsSpan(_prefix.Length, slash - _prefix.Length), out int index)
                 || !int.TryParse(message.AsSpan(slash + 1, end - slash - 1), out int count)
                 || count is < 0 or > 20)
             {
@@ -41,34 +59,38 @@ namespace Client.Main.Controls.UI.Game.Map
 
             if (count == 0)
             {
-                s_lines = Array.Empty<string>();
+                _lines = Array.Empty<string>();
                 return true;
             }
 
             if (index == 0)
-                s_pending = new string[count];
-            if (index < 0 || index >= s_pending.Length || s_pending.Length != count)
+                _pending = new string[count];
+            if (index < 0 || index >= _pending.Length || _pending.Length != count)
                 return true;
 
-            s_pending[index] = message[(end + 1)..];
-            if (index == count - 1 && Array.TrueForAll(s_pending, line => line != null))
+            _pending[index] = message[(end + 1)..];
+            if (index == count - 1 && Array.TrueForAll(_pending, line => line != null))
             {
-                s_lines = s_pending;
-                s_received = DateTime.UtcNow;
-                s_pending = Array.Empty<string>();
+                _lines = _pending;
+                _received = DateTime.UtcNow;
+                _pending = Array.Empty<string>();
             }
 
             return true;
         }
     }
 
-    /// <summary>Shows the living bosses with their coordinates below the location bar.</summary>
+    /// <summary>Shows the living bosses and the quest progress below the location bar.</summary>
     public sealed class BossNoticeControl : UIControl
     {
         private const float FontSize = 13f;
         private const int Gap = 6;
         private const int PadX = 8;
         private const int PadY = 5;
+
+        private static readonly Color s_questDone = new(126, 208, 120);
+        private static readonly Color s_questOpen = new(236, 232, 220);
+        private static readonly Color s_questHint = new(127, 200, 230);
 
         private readonly CurrentLocationControl _location;
 
@@ -83,27 +105,33 @@ namespace Client.Main.Controls.UI.Game.Map
 
         public override void Draw(GameTime gameTime)
         {
-            if (Status != GameControlStatus.Ready || !Visible)
+            // Shops, the vault and the chaos machine open on the same side of the screen.
+            if (Status != GameControlStatus.Ready || !Visible || VirtualJoystickControl.IsCoveredByWindow)
                 return;
 
-            string[] lines = BossNotice.Lines;
             var sb = GraphicsManager.Instance?.Sprite;
             var pixel = GraphicsManager.Instance?.Pixel;
             SpriteFont? font = GraphicsManager.GetUiFont(FontSize, out float scale);
-            if (lines.Length == 0 || sb == null || pixel == null || font == null)
+            if (sb == null || pixel == null || font == null)
                 return;
+
+            Rectangle bar = _location.DisplayRectangle;
+            int y = bar.Bottom + Gap;
+            y = DrawPanel(sb, pixel, font, scale, bar.X, y, ServerNoticeList.Bosses.Lines, false);
+            DrawPanel(sb, pixel, font, scale, bar.X, y, ServerNoticeList.Quests.Lines, true);
+        }
+
+        private static int DrawPanel(SpriteBatch sb, Texture2D pixel, SpriteFont font, float scale, int x, int top, string[] lines, bool quest)
+        {
+            if (lines.Length == 0)
+                return top;
 
             float width = 0f;
             foreach (string line in lines)
-                width = MathF.Max(width, font.MeasureString(line).X * scale);
+                width = MathF.Max(width, font.MeasureString(Style(line, quest).Text).X * scale);
 
             float lineHeight = MathF.Ceiling(font.LineSpacing * scale) + 1f;
-            Rectangle bar = _location.DisplayRectangle;
-            var panel = new Rectangle(
-                bar.X,
-                bar.Bottom + Gap,
-                (int)MathF.Ceiling(width) + PadX * 2,
-                (int)(lineHeight * lines.Length) + PadY * 2);
+            var panel = new Rectangle(x, top, (int)MathF.Ceiling(width) + PadX * 2, (int)(lineHeight * lines.Length) + PadY * 2);
 
             sb.Draw(pixel, panel, Color.Black * 0.55f);
             sb.Draw(pixel, new Rectangle(panel.X, panel.Y, 2, panel.Height), ModernHudTheme.Accent);
@@ -111,11 +139,29 @@ namespace Client.Main.Controls.UI.Game.Map
             float y = panel.Y + PadY;
             foreach (string line in lines)
             {
+                var (text, color) = Style(line, quest);
                 var position = new Vector2(panel.X + PadX, y);
-                sb.DrawString(font, line, position + Vector2.One, Color.Black * 0.8f, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
-                sb.DrawString(font, line, position, ModernHudTheme.TextGold, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                sb.DrawString(font, text, position + Vector2.One, Color.Black * 0.8f, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                sb.DrawString(font, text, position, color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
                 y += lineHeight;
             }
+
+            return panel.Bottom + Gap;
+        }
+
+        private static (string Text, Color Color) Style(string line, bool quest)
+        {
+            if (!quest || line.Length == 0)
+                return (line, ModernHudTheme.TextGold);
+
+            return line[0] switch
+            {
+                '*' => (line[1..], ModernHudTheme.TextGold),
+                '+' => (line[1..], s_questDone),
+                '-' => (line[1..], s_questOpen),
+                '>' => (line[1..], s_questHint),
+                _ => (line, s_questOpen),
+            };
         }
     }
 }
