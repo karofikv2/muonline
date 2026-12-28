@@ -66,7 +66,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             new(DisplayRectangle.X + DisplayRectangle.Width / 2f,
                 DisplayRectangle.Y + DisplayRectangle.Height / 2f);
 
-        private static bool IsCoveredByWindow
+        internal static bool IsCoveredByWindow
             => ChaosMixControl.Instance?.Visible == true
                || NpcShopControl.Instance?.Visible == true
                || VaultControl.Instance?.Visible == true

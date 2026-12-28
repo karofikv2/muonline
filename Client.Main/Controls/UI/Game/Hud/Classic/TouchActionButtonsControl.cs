@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Client.Data.ATT;
 using Client.Main.Content;
 using Client.Main.Controllers;
 using Client.Main.Controls.UI;
+using Client.Main.Controls.UI.Game.Inventory;
 using Client.Main.Core.Client;
 using Client.Main.Objects;
 using Client.Main.Objects.Player;
@@ -98,6 +100,22 @@ namespace Client.Main.Controls.UI.Game.Hud
         /// </summary>
         public float MasterAlpha { get; set; } = 1f;
 
+        // Fades the cluster out in towns and under open windows, where a touch must not cast a skill.
+        private const float FadePerSecond = 6f;
+        private float _shown = 1f;
+        private float Alpha => MasterAlpha * _shown;
+
+        private static bool HasNoUse(GameScene scene)
+        {
+            if (InventoryControl.Instance?.Visible == true || VirtualJoystickControl.IsCoveredByWindow)
+                return true;
+
+            var hero = scene.Hero;
+            return hero != null
+                && scene.World is WalkableWorldControl { Terrain: not null } world
+                && world.Terrain.RequestTerrainFlag((int)hero.Location.X, (int)hero.Location.Y).HasFlag(TWFlags.SafeZone);
+        }
+
         public TouchActionButtonsControl()
         {
             Interactive = true;
@@ -162,10 +180,15 @@ namespace Client.Main.Controls.UI.Game.Hud
             if (!Visible || Scene is not GameScene gs)
                 return;
 
+            bool hidden = HasNoUse(gs);
+            float step = FadePerSecond * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            _shown = hidden ? MathF.Max(0f, _shown - step) : MathF.Min(1f, _shown + step);
+            Interactive = !hidden; // touches go to the world and the windows meanwhile
+
             LayoutButtons();
 
             // Em fade (menu/painel abertos) o cluster não captura toques.
-            if (MasterAlpha < 0.95f)
+            if (Alpha < 0.95f)
             {
                 _attackPressed = false;
                 _pressedSkill = -1;
@@ -262,7 +285,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             // Botões de skill: disco escuro translúcido (fundo do slot, como na referência)
             // + o aro mi_skill_frame por cima. Ícone só quando há skill no slot da hotbar.
-            if (MasterAlpha <= 0.01f)
+            if (Alpha <= 0.01f)
             {
                 base.Draw(gameTime);
                 return;
@@ -278,7 +301,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             for (int i = 0; i < _skillRects.Length && i < visibleDraw; i++)
             {
                 var skill = (i < skills.Count) ? skills[i] : null;
-                float a = ((_pressedSkill == i) ? 0.7f : 1f) * MasterAlpha;
+                float a = ((_pressedSkill == i) ? 0.7f : 1f) * Alpha;
                 var rect = (_pressedSkill == i) ? Shrink(_skillRects[i], 3) : _skillRects[i];
                 // Pilha de soquete da tela Skill Settings (efeito aprovado): aro prateado
                 // embaixo, disco escuro (vazio) OU ícone (cheio) cobrindo a borda interna
@@ -313,7 +336,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             // Dedicated circular reset target for touch users. It clears the active set,
             // not learned skills or server-side character data.
             {
-                float a = MasterAlpha;
+                float a = Alpha;
                 var rect = _resetRect;
                 if (Tex(_texSocketRing))
                     sb.Draw(_texSocketRing, ScaledRect(rect, 88f / 75f), Color.White * a);
@@ -339,7 +362,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             // Botão de ataque (o maior): disco escuro + aro Attack.png do mobile (o mesmo
             // da tela Skill Settings) emoldurando o emblema.
             {
-                float a = (_attackPressed ? 0.7f : 1f) * MasterAlpha;
+                float a = (_attackPressed ? 0.7f : 1f) * Alpha;
                 var rect = _attackPressed ? Shrink(_attackRect, 4) : _attackRect;
                 // SEM DrawDisc embaixo: o scanline tem borda dura (escada) e vaza além do
                 // aro — o interior escuro já vem ASSADO no Attack.png, como no settings.
