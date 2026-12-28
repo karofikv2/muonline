@@ -95,6 +95,9 @@ namespace Client.Main.Controls.UI.Game.Inventory
         // Classes which can equip this item
         public List<string> AllowedClasses { get; set; } = new();
 
+        /// <summary>Pieces per bundle level of a jewel bundle, otherwise 0.</summary>
+        public int PackSize { get; init; }
+
         public ItemDefinition(int id, string name, int width, int height, string texturePath = null)
         {
             Id = id;

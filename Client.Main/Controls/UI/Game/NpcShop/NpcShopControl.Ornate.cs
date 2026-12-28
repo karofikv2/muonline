@@ -114,8 +114,8 @@ namespace Client.Main.Controls.UI.Game
                     ItemGridRenderHelper.DrawItemPlaceholder(sb, pixel, font, rect, item, Theme.BgLight, Theme.TextGray * 0.8f);
                 }
 
-                if (font != null && item.Definition.BaseDurability == 0 && item.Definition.MagicDurability == 0 && item.Durability > 1)
-                    ItemGridRenderHelper.DrawItemStackCount(sb, font, rect, item.Durability, Theme.TextGold, alpha);
+                if (font != null && ItemGridRenderHelper.StackCount(item) > 1)
+                    ItemGridRenderHelper.DrawItemStackCount(sb, font, rect, ItemGridRenderHelper.StackCount(item), Theme.TextGold, alpha);
 
                 ItemGridRenderHelper.DrawItemLevelBadge(sb, pixel, font, rect, item.Details.Level,
                     lvl => lvl >= 9 ? Theme.AccentBright : lvl >= 7 ? Theme.Accent : lvl >= 4 ? Theme.AccentDim : Theme.TextGray,

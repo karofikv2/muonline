@@ -74,6 +74,15 @@ namespace Client.Main.Controls.UI.Game.Common
             }
         }
 
+        /// <summary>Pieces shown on the icon: jewel bundles hold 10 per level, stackable items count their durability.</summary>
+        public static int StackCount(InventoryItem item)
+        {
+            var definition = item?.Definition;
+            if (definition == null) return 0;
+            if (definition.PackSize > 0) return definition.PackSize * (item.Details.Level + 1);
+            return definition.BaseDurability == 0 && definition.MagicDurability == 0 ? item.Durability : 0;
+        }
+
         public static void DrawItemStackCount(SpriteBatch spriteBatch, SpriteFont font, Rectangle rect, int quantity, Color textColor, float alpha)
         {
             if (font == null) return;

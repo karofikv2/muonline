@@ -34,7 +34,7 @@ namespace Client.Main.Controls.UI.Game
 
         public override IReadOnlyList<string> BodyLines =>
         [
-            "Chọn đúng đền theo Scroll of Blood của bạn.",
+            "Chọn đền đúng cấp vé: Covenant hoặc Scroll of Blood.",
             "Hai đội tranh nhau thánh vật.",
         ];
 

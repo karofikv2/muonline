@@ -128,6 +128,8 @@ namespace Client.Main.Core.Utilities
 
                     data.Add(key, definition);
                 }
+
+                AddJewelBundles(data);
             }
             catch (Exception ex)
             {
@@ -135,6 +137,34 @@ namespace Client.Main.Core.Utilities
             }
 
             return data;
+        }
+
+        /// <summary>
+        /// The item table of the client data has no jewel bundles (group 12), so bundles from shops and mixes stayed
+        /// invisible. They use the model of the single jewel.
+        /// </summary>
+        private static void AddJewelBundles(Dictionary<(byte, short), ItemDefinition> data)
+        {
+            (short Bundle, byte Group, short Jewel)[] bundles =
+            [
+                (30, 14, 13), (31, 14, 14), (136, 14, 16), (137, 14, 22), (138, 14, 31),
+                (139, 14, 41), (140, 14, 42), (141, 12, 15), (142, 14, 43), (143, 14, 44),
+            ];
+
+            foreach (var (bundle, group, jewel) in bundles)
+            {
+                if (data.ContainsKey((12, bundle)) || !data.TryGetValue((group, jewel), out var single))
+                    continue;
+
+                data.Add((12, bundle), new ItemDefinition(bundle, $"Gói 10 {single.Name}", 1, 1, single.TexturePath)
+                {
+                    Group = 12,
+                    PackSize = 10,
+                    AllowedClasses = single.AllowedClasses,
+                    RequireClass = single.RequireClass,
+                    Resistance = single.Resistance,
+                });
+            }
         }
 
         #region Public API ------------------------------------------------------

@@ -260,8 +260,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 ItemGridRenderHelper.DrawItemPlaceholder(sb, pixel, GraphicsManager.Instance.Font, rect, item,
                     ModernHudTheme.BgLight * alpha, ModernHudTheme.TextGray * 0.8f * alpha);
 
-            if (item.Definition.BaseDurability == 0 && item.Definition.MagicDurability == 0 && item.Durability > 1)
-                ItemGridRenderHelper.DrawItemStackCount(sb, GraphicsManager.Instance.Font, rect, item.Durability, ModernHudTheme.TextGold, alpha);
+            if (ItemGridRenderHelper.StackCount(item) > 1)
+                ItemGridRenderHelper.DrawItemStackCount(sb, GraphicsManager.Instance.Font, rect, ItemGridRenderHelper.StackCount(item), ModernHudTheme.TextGold, alpha);
 
             if (item.Details.Level > 0)
                 ItemGridRenderHelper.DrawItemLevelBadge(sb, pixel, GraphicsManager.Instance.Font, rect, item.Details.Level,

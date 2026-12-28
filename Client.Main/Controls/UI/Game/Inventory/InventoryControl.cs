@@ -2463,9 +2463,9 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 }
 
                 // Stack count
-                if (item.Definition.BaseDurability == 0 && item.Definition.MagicDurability == 0 && item.Durability > 1)
+                if (ItemGridRenderHelper.StackCount(item) > 1)
                 {
-                    ItemGridRenderHelper.DrawItemStackCount(spriteBatch, font, itemRect, item.Durability, Theme.TextGold, 1f);
+                    ItemGridRenderHelper.DrawItemStackCount(spriteBatch, font, itemRect, ItemGridRenderHelper.StackCount(item), Theme.TextGold, 1f);
                 }
 
                 // Level indicator

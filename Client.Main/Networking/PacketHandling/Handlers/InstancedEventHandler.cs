@@ -104,10 +104,10 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         public static string DescribeIllusionTempleEnter(byte result) => result switch
         {
             0 or 1 => null,
-            3 => "The admission and scroll levels do not match.",
+            3 => "Vé không đúng cấp của đền này.",
             4 => "Illusion Temple đã đầy.",
-            7 => "Player killers cannot enter the Illusion Temple.",
-            _ => $"You cannot enter the Illusion Temple ({result}).",
+            7 => "Đang bị truy nã, không vào được Illusion Temple.",
+            _ => $"Không vào được Illusion Temple ({result}).",
         };
 
         [PacketHandler(0xBF, 0x00)] // IllusionTempleEnterResult (S2C); on success the server warps the player
@@ -132,8 +132,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (source != _characterState.Id) return Task.CompletedTask;
             ushort target = (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(span[10..]) & 0x7FFF);
             EventZoneHandler.ShowSystemMessage(success
-                ? $"{IllusionTempleSkillName(skill)} activated."
-                : $"{IllusionTempleSkillName(skill)} could not be used.");
+                ? $"Đã dùng {IllusionTempleSkillName(skill)}."
+                : $"Chưa dùng được {IllusionTempleSkillName(skill)}.");
             if (success) MuGame.ScheduleOnMainThread(() => SpawnIllusionTempleSkillVisual(skill, source, target));
             return Task.CompletedTask;
         }
@@ -174,7 +174,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             ushort target = (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(packet.Span[6..]) & 0x7FFF);
             MuGame.ScheduleOnMainThread(() => Objects.Effects.IllusionTempleOrderEffect.End(target, skill));
             if (target == _characterState.Id)
-                EventZoneHandler.ShowSystemMessage($"{IllusionTempleSkillName(skill)} has worn off.");
+                EventZoneHandler.ShowSystemMessage($"{IllusionTempleSkillName(skill)} đã hết tác dụng.");
             return Task.CompletedTask;
         }
 
