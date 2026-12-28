@@ -65,7 +65,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 _characterState.RaiseMiniGameOpeningState(type, minutes, users);
                 if (minutes == 0xFFFF || (type != 4 && minutes == 0xFF))
                 {
-                    RequestDialog.ShowInfo($"{name} is not scheduled on this server.");
+                    RequestDialog.ShowInfo($"{name} không có lịch trên máy chủ này.");
                     return;
                 }
 
@@ -76,9 +76,9 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 {
                     string prompt = minutes > 0
                         ? (minutes >= 60
-                            ? $"{name} opens in {minutes / 60} hour(s) {minutes % 60} minute(s)."
-                            : $"{name} opens in {minutes} minute(s).") + " Try to enter anyway?"
-                        : $"Chaos Castle is open ({users}/100 participants). Do you want to enter?";
+                            ? $"{name} mở sau {minutes / 60} giờ {minutes % 60} phút."
+                            : $"{name} mở sau {minutes} phút.") + " Vẫn thử vào?"
+                        : $"Chaos Castle đang mở ({users}/100 người). Vào không?";
                     RequestDialog.Show(
                         prompt,
                         onAccept: () => _ = _characterService.SendChaosCastleEnterRequestAsync(cc.Level, cc.Slot));
@@ -88,12 +88,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 if (minutes > 0)
                 {
                     RequestDialog.ShowInfo(minutes >= 60
-                        ? $"{name} opens in {minutes / 60} hour(s) {minutes % 60} minute(s)."
-                        : $"{name} opens in {minutes} minute(s).");
+                        ? $"{name} mở sau {minutes / 60} giờ {minutes % 60} phút."
+                        : $"{name} mở sau {minutes} phút.");
                     return;
                 }
 
-                RequestDialog.ShowInfo($"{name} is open now.");
+                RequestDialog.ShowInfo($"{name} đang mở.");
             });
             return Task.CompletedTask;
         }
@@ -107,12 +107,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (result == 0) return Task.CompletedTask; // the server warps the player
             string text = result switch
             {
-                1 => "You can't enter Chaos Castle: check the ticket and your level.",
-                2 => "Chaos Castle is not open.",
-                5 => "Chaos Castle is full.",
-                7 => "You don't have enough Zen for the entrance fee.",
-                8 => "Player killers can't enter Chaos Castle.",
-                _ => $"Entering Chaos Castle failed ({result}).",
+                1 => "Không vào được Chaos Castle: kiểm tra vé và cấp nhân vật.",
+                2 => "Chaos Castle chưa mở.",
+                5 => "Chaos Castle đã đủ người.",
+                7 => "Không đủ Zen để vào.",
+                8 => "Đang bị phạt PK nên không vào được Chaos Castle.",
+                _ => $"Không vào được Chaos Castle ({result}).",
             };
             MuGame.ScheduleOnMainThread(() => RequestDialog.ShowInfo(text));
             return Task.CompletedTask;

@@ -240,6 +240,9 @@ namespace Client.Main.Controls.UI.Game.Inventory
         private Point _pickedItemOriginalGrid = new(-1, -1);
         private Point _pickedAtMousePos;
         private bool _itemDragMoved;
+        private const double HoldToUseMs = 550;
+        private const float HoldToUseMoveTolerance = 14f;
+        private double _pickedHoldMs;
 
         private bool _isDragging;
         private Point _dragOffset;
@@ -662,6 +665,9 @@ namespace Client.Main.Controls.UI.Game.Inventory
                     HandleDropOutsideInventory();
                 }
             }
+
+            if (TryUseHeldItem(gameTime, leftPressed))
+                return;
 
             if (_pickedItemRenderer.Item != null && !_itemDragMoved)
             {
@@ -1640,6 +1646,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                         _pickedItemOriginalGrid = _hoveredItem.GridPosition;
                         _pickedAtMousePos = mousePos;
                         _itemDragMoved = false;
+                        _pickedHoldMs = 0;
                         RemoveItemFromGrid(_hoveredItem);
                         _items.Remove(_hoveredItem);
                         _hoveredItem = null;
@@ -1661,50 +1668,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                         return;
                     }
 
-                    if (TryUseEventTicket(_hoveredItem))
-                    {
-                        Scene?.SetMouseInputConsumed();
-                        return;
-                    }
-
-                    if (TryUseFruit(_hoveredItem))
-                    {
-                        Scene?.SetMouseInputConsumed();
-                        return;
-                    }
-
-                    if (_hoveredItem.Definition?.IsConsumable() == true)
-                    {
-                        if (_hoveredItem.Definition.IsUpgradeJewel())
-                        {
-                            return;
-                        }
-
-                        string itemName = _hoveredItem.Definition?.Name?.ToLowerInvariant() ?? string.Empty;
-                        if (itemName.Contains("apple"))
-                        {
-                            SoundController.Instance.PlayBuffer("Sound/pEatApple.wav");
-                        }
-                        else
-                        {
-                            SoundController.Instance.PlayBuffer("Sound/pDrink.wav");
-                        }
-
-                        byte itemSlot = (byte)(InventorySlotOffsetConstant + (_hoveredItem.GridPosition.Y * Columns) + _hoveredItem.GridPosition.X);
-
-                        if (_networkManager != null)
-                        {
-                            var svc = _networkManager.GetCharacterService();
-                            _ = Task.Run(async () =>
-                            {
-                                await svc.SendConsumeItemRequestAsync(itemSlot);
-                                await Task.Delay(300);
-
-                                var state = _networkManager.GetCharacterState();
-                                MuGame.ScheduleOnMainThread(() => state.RaiseInventoryChanged());
-                            });
-                        }
-                    }
+                    UseBagItem(_hoveredItem);
                 }
             }
             else if (_hoveredEquipSlot >= 0)
@@ -1767,6 +1731,83 @@ namespace Client.Main.Controls.UI.Game.Inventory
                             _hoveredItem = eqItem;
                         }
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Touch has no right button: holding a finger still on a bag item puts it back and uses it.
+        /// </summary>
+        private bool TryUseHeldItem(GameTime gameTime, bool leftPressed)
+        {
+            if (!OperatingSystem.IsAndroid() || !leftPressed || _pickedItemOriginalGrid.X < 0 ||
+                _pickedItemRenderer.Item is not { } held)
+            {
+                _pickedHoldMs = 0;
+                return false;
+            }
+
+            var finger = ToLayout(MuGame.Instance.UiMouseState.Position);
+            if (Vector2.Distance(finger.ToVector2(), _pickedAtMousePos.ToVector2()) > HoldToUseMoveTolerance)
+            {
+                _pickedHoldMs = double.NegativeInfinity; // It's a drag now, until the finger is lifted.
+                return false;
+            }
+
+            _pickedHoldMs += gameTime.ElapsedGameTime.TotalMilliseconds;
+            if (_pickedHoldMs < HoldToUseMs)
+                return false;
+
+            _pickedHoldMs = 0;
+            RestorePickedItemToOriginalLocation();
+            UseBagItem(held);
+            return true;
+        }
+
+        private void UseBagItem(InventoryItem item)
+        {
+            if (TryUseEventTicket(item))
+            {
+                Scene?.SetMouseInputConsumed();
+                return;
+            }
+
+            if (TryUseFruit(item))
+            {
+                Scene?.SetMouseInputConsumed();
+                return;
+            }
+
+            if (item.Definition?.IsConsumable() == true)
+            {
+                if (item.Definition.IsUpgradeJewel())
+                {
+                    return;
+                }
+
+                string itemName = item.Definition?.Name?.ToLowerInvariant() ?? string.Empty;
+                if (itemName.Contains("apple"))
+                {
+                    SoundController.Instance.PlayBuffer("Sound/pEatApple.wav");
+                }
+                else
+                {
+                    SoundController.Instance.PlayBuffer("Sound/pDrink.wav");
+                }
+
+                byte itemSlot = (byte)(InventorySlotOffsetConstant + (item.GridPosition.Y * Columns) + item.GridPosition.X);
+
+                if (_networkManager != null)
+                {
+                    var svc = _networkManager.GetCharacterService();
+                    _ = Task.Run(async () =>
+                    {
+                        await svc.SendConsumeItemRequestAsync(itemSlot);
+                        await Task.Delay(300);
+
+                        var state = _networkManager.GetCharacterState();
+                        MuGame.ScheduleOnMainThread(() => state.RaiseInventoryChanged());
+                    });
                 }
             }
         }
@@ -2873,7 +2914,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
             if (type == 4 && !IsHeroInSafeZone(state))
             {
-                RequestDialog.ShowInfo("You can only use this item in a safe zone.");
+                RequestDialog.ShowInfo("Chỉ dùng được vật phẩm này trong thành.");
                 return true;
             }
 

@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Client.Main.Content;
 using Client.Main.Controllers;
 using Client.Main.Controls.UI;
+using Client.Main.Core.Client;
+using Client.Main.Core.Models;
 using Client.Main.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -112,7 +116,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 new MenuEntry("Forge", "Interface/DH/mi_menu_forge.OZP", OpenMoveWindow),
                 new MenuEntry("Guide", "Interface/DH/mi_menu_guide.OZP", OpenMuHelper),
                 new MenuEntry("Allocate", "Interface/DH/mi_menu_allocate.OZP", OpenMastery),
-                new MenuEntry("Friend", "Interface/DH/mi_menu_friend.OZP", OpenFriends),
+                new MenuEntry("Nhóm", "Interface/DH/mi_menu_friend.OZP", InviteNearbyPlayers),
                 // The Skill book opens the Skill Imprint screen.
                 new MenuEntry("Skill", "Interface/DH/mi_menu_skill.OZP", OpenImprint),
                 new MenuEntry("Mail", "Interface/DH/mi_menu_mail.OZP", OpenLetters),
@@ -174,12 +178,43 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
         }
 
-        // "Skill" toggles the Skill Imprint screen.
-        private void OpenFriends()
+        private const int MaxPartySize = 5;
+        private const int InviteIntervalMs = 1500;
+
+        // Invites the players standing nearby, which otherwise needs ALT + right click on each of them.
+        // The invites are spaced out, so that the first one can create the party the next ones join.
+        private void InviteNearbyPlayers()
         {
-            _open = false;
-            UpdateBounds();
-            (Scene as GameScene)?.FriendList?.Toggle();
+            Close();
+            var network = MuGame.Network;
+            var state = network?.GetCharacterState();
+            var service = network?.GetCharacterService();
+            var scope = network?.GetScopeManager();
+            if (Scene is not GameScene scene || state == null || service == null || scope == null)
+                return;
+
+            var members = network.GetPartyManager()?.GetPartyMembers().Select(m => m.Name).ToList() ?? new List<string>();
+            int free = MaxPartySize - Math.Max(1, members.Count);
+            var targets = scope.GetScopeItems(ScopeObjectType.Player)
+                .OfType<PlayerScopeObject>()
+                .Where(p => !string.IsNullOrEmpty(p.Name) && p.Name != state.Name && !members.Contains(p.Name))
+                .OrderBy(p => Math.Max(Math.Abs(p.PositionX - state.PositionX), Math.Abs(p.PositionY - state.PositionY)))
+                .Take(Math.Max(0, free))
+                .ToList();
+
+            string message = free <= 0 ? "Nhóm đã đủ người."
+                : targets.Count == 0 ? "Không có ai đứng gần để mời."
+                : "Đang mời: " + string.Join(", ", targets.Select(p => p.Name));
+            scene.ShowNotificationMessage(MUnique.OpenMU.Network.Packets.ServerToClient.ServerMessage.MessageType.BlueNormal, message);
+
+            _ = Task.Run(async () =>
+            {
+                foreach (var target in targets)
+                {
+                    await service.SendPartyInviteAsync(target.Id);
+                    await Task.Delay(InviteIntervalMs);
+                }
+            });
         }
 
         private void OpenLetters()
