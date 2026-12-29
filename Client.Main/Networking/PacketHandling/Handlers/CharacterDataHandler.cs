@@ -1257,6 +1257,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                 }
 
                 byte characterClass = (byte)_characterState.Class;
+                _characterState.ClearMasterSkills();
                 int applied = 0;
                 for (int i = 0; i < count; i++)
                 {
@@ -1343,7 +1344,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             {
                 SkillAnimation skillAnim = packet;
                 ushort playerId = skillAnim.PlayerId;
-                ushort skillId = skillAnim.SkillId;
+                ushort skillId = MasterSkillTexts.GetVisualSkill(skillAnim.SkillId);
                 ushort targetId = skillAnim.TargetId;
 
                 _logger.LogDebug("SkillAnimation: Player={PlayerId}, Skill={SkillId}, Target={TargetId}",
@@ -1510,7 +1511,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             {
                 var areaSkill = new AreaSkillAnimation(packet);
                 ushort playerId = areaSkill.PlayerId;
-                ushort skillId = areaSkill.SkillId;
+                ushort skillId = MasterSkillTexts.GetVisualSkill(areaSkill.SkillId);
                 byte targetX = areaSkill.PointX;
                 byte targetY = areaSkill.PointY;
                 byte rotation = areaSkill.Rotation;

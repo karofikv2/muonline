@@ -1,4 +1,5 @@
 using Client.Data.BMD;
+using Client.Main.Core.Utilities;
 using Client.Main.Data;
 using Client.Main.Graphics;
 using Microsoft.Extensions.Logging;
@@ -578,12 +579,74 @@ namespace Client.Main.Content
 
                 await Task.WhenAll(tasks);
 
+                if (Level4Wings.IsNewWingModel(path))
+                    MarkGlowMeshes(asset, texturePathMap);
+
                 return asset;
             }
             catch (Exception e)
             {
                 Console.WriteLine($"Failed to load asset {path}: {e.Message}");
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// The wings of later seasons draw their light with effect rules this client does not have, so those meshes came
+        /// out as black sheets. They are recognised by what they show: a picture without alpha channel whose used area is
+        /// to a good part pure black and still has bright spots.
+        /// </summary>
+        private static void MarkGlowMeshes(BMD asset, Dictionary<string, string> texturePaths)
+        {
+            const int BlackLevel = 14, BrightLevel = 110;
+            const float MinBlackShare = 0.2f;
+
+            foreach (var mesh in asset.Meshes)
+            {
+                if (mesh.BlendingMode != null || mesh.Triangles.Length == 0 || mesh.TexCoords.Length == 0 ||
+                    !texturePaths.TryGetValue(mesh.TexturePath.ToLowerInvariant(), out string texturePath))
+                    continue;
+
+                var data = TextureLoader.Instance.Get(texturePath);
+                if (data?.Data == null || data.IsCompressed || data.Components != 3 || data.Width <= 0 || data.Height <= 0 ||
+                    data.Data.Length < data.Width * data.Height * 3)
+                    continue;
+
+                int samples = 0, black = 0, brightest = 0;
+                void Sample(float u, float v)
+                {
+                    int x = Math.Clamp((int)((u - MathF.Floor(u)) * data.Width), 0, data.Width - 1);
+                    int y = Math.Clamp((int)((v - MathF.Floor(v)) * data.Height), 0, data.Height - 1);
+                    int offset = (y * data.Width + x) * 3;
+                    int level = Math.Max(data.Data[offset], Math.Max(data.Data[offset + 1], data.Data[offset + 2]));
+                    samples++;
+                    if (level <= BlackLevel) black++;
+                    brightest = Math.Max(brightest, level);
+                }
+
+                foreach (var triangle in mesh.Triangles)
+                {
+                    int a = triangle.TexCoordIndex[0], b = triangle.TexCoordIndex[1], c = triangle.TexCoordIndex[2];
+                    if ((uint)a >= (uint)mesh.TexCoords.Length || (uint)b >= (uint)mesh.TexCoords.Length || (uint)c >= (uint)mesh.TexCoords.Length)
+                        continue;
+
+                    var ta = mesh.TexCoords[a];
+                    var tb = mesh.TexCoords[b];
+                    var tc = mesh.TexCoords[c];
+                    const int Steps = 6; // points spread over the triangle, so large sheets of few triangles count too
+                    for (int i = 0; i < Steps; i++)
+                        for (int j = 0; j < Steps - i; j++)
+                        {
+                            float wa = (i + 0.33f) / Steps, wb = (j + 0.33f) / Steps, wc = 1f - wa - wb;
+                            Sample(ta.U * wa + tb.U * wb + tc.U * wc, ta.V * wa + tb.V * wb + tc.V * wc);
+                        }
+                }
+
+                if (samples > 0 && brightest >= BrightLevel && black >= samples * MinBlackShare)
+                {
+                    mesh.GlowOnBlack = true;
+                    mesh.BlendingMode = "Additive";
+                }
             }
         }
 

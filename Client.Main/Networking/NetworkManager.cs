@@ -792,6 +792,7 @@ namespace Client.Main.Networking
             _characterService.ResetNpcDialog();
             _characterState.Resets = null;
             _characterState.ClearItemExpirations();
+            _characterState.ClearMasterSkills();
             MuGame.ScheduleOnMainThread(() =>
             {
                 _packetRouter.QuestLog.Reset();

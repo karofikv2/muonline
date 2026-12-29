@@ -653,7 +653,8 @@ namespace Client.Main.Objects
             var data = TextureLoader.Instance.GetByKey(ms.TextureKey);
             bool isRgba = data?.Components == 4;
             bool hiddenByScript = script?.HiddenMesh ?? false;
-            bool blendByScript = script?.Bright ?? false;
+            bool blendByScript = (script?.Bright ?? false) ||
+                                 (Model?.Meshes != null && (uint)meshIndex < (uint)Model.Meshes.Length && Model.Meshes[meshIndex].GlowOnBlack);
             bool renderPlanChanged = !ReferenceEquals(ms.Script, script) ||
                                      !ReferenceEquals(ms.Data, data) ||
                                      ms.IsRgba != isRgba ||

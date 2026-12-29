@@ -19,7 +19,7 @@ namespace Client.Main.Controls.UI.Game.Hud
     /// circular nodes, and prerequisite connections.
     ///
     /// ServerMasterSkills defines the tree; learned levels come from CharacterState
-    /// (MasterSkillList/Update). Clicking a node sends AddMasterSkillPoint; the server
+    /// (MasterSkillList/Update). A second tap on a node sends AddMasterSkillPoint; the server
     /// validates points, rank, and the level-10 prerequisite before replying.
     ///
     /// The window opens with the A key or the Allocate tree icon in the menu fold-out.
@@ -55,6 +55,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private readonly List<Node> _nodes = new();
         private byte _builtClass = 0xFF;
         private ushort _hoverSkill;
+        private ushort _selectedSkill; // first tap shows what a node does, the second one spends the point
         private Rectangle _closeRect;
         private bool _closeHover;
 
@@ -252,8 +253,31 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             Scene?.SetMouseInputConsumed();
 
-            if (_hoverSkill != 0)
+            if (_hoverSkill == 0)
+                _selectedSkill = 0;
+            else if (_hoverSkill == _selectedSkill)
                 TryLearn(_hoverSkill);
+            else
+                _selectedSkill = _hoverSkill;
+        }
+
+        /// <summary>Why the server would refuse a point for this node, or null when it can be learned.</summary>
+        private string GetBlockReason(ServerMasterSkills.Entry entry)
+        {
+            if (GetLevel(entry.Number) >= entry.MaxLevel)
+                return "Đã tối đa";
+            if (GetLevel(entry.Number) > 0)
+                return null;
+
+            if (entry.Rank > 1 && !_nodes.Any(n => n.Entry.Root == entry.Root && n.Entry.Rank == entry.Rank - 1 && GetLevel(n.Entry.Number) >= 10))
+                return "Cần một ô ở hàng trên đạt cấp 10";
+            if (entry.Required == 0)
+                return null;
+            if (MasterSkillTexts.IsMasterSkill(entry.Required))
+                return GetLevel(entry.Required) >= 10 ? null : $"Cần {MasterSkillTexts.GetName(entry.Required)} cấp 10";
+            return _state.GetSkills()?.Any(s => s.SkillId == entry.Required) == true
+                ? null
+                : $"Cần học chiêu {MasterSkillTexts.GetName(entry.Required)}";
         }
 
         private void TryLearn(ushort skillId)
@@ -267,29 +291,14 @@ namespace Client.Main.Controls.UI.Game.Hud
             var node = _nodes.FirstOrDefault(n => n.Entry.Number == skillId);
             if (node == null) return;
 
-            int level = GetLevel(skillId);
-            if (level >= node.Entry.MaxLevel)
+            // The server performs authoritative validation; this local gate only explains a refusal.
+            if (GetBlockReason(node.Entry) is { } reason)
             {
-                AddChat("Chiêu này đã tối đa.");
-                return;
-            }
-            if (node.Entry.Required != 0 && GetLevel(node.Entry.Required) < 10)
-            {
-                AddChat($"Requires {ServerMasterSkills.All.First(e => e.Number == node.Entry.Required).Name} at level 10.");
+                AddChat(reason + ".");
                 return;
             }
 
-            // The server performs authoritative validation; this local gate is UX only.
-            var svc = MuGame.Network?.GetCharacterService();
-            if (svc == null) return;
-            // Older protocol branches in this client do not expose the master-skill request
-            // yet. Use a late-bound call so the Classic window remains compatible with heads
-            // that add the request without inventing a normal-skill packet here.
-            var method = svc.GetType().GetMethod("SendAddMasterSkillPointRequestAsync");
-            if (method?.Invoke(svc, new object[] { skillId }) is Task request)
-                _ = request;
-            else
-                AddChat("Master skill allocation is not available on this protocol.");
+            _ = MuGame.Network?.GetCharacterService()?.SendAddMasterSkillPointRequestAsync(skillId);
         }
 
         private static void AddChat(string msg)
@@ -299,7 +308,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         }
 
         private int GetLevel(ushort skillId) =>
-            _state.GetSkills()?.FirstOrDefault(s => s.SkillId == skillId)?.SkillLevel ?? 0;
+            _state.GetMasterSkill(skillId)?.SkillLevel ?? 0;
 
         // Draw.
         public override void Draw(GameTime gameTime)
@@ -437,17 +446,14 @@ namespace Client.Main.Controls.UI.Game.Hud
 
                 int level = GetLevel(n.Entry.Number);
                 bool learned = level > 0;
-                bool unlocked = n.Entry.Required == 0 || GetLevel(n.Entry.Required) >= 10;
+                bool available = learned || GetBlockReason(n.Entry) == null;
 
-                // Ícone circular HD (mesma pilha do Imprint): pré-cortado; bloqueada = atlas apagado.
+                // Skills use the icon of the normal skill; passive ones have none in the client data, so they get a code.
                 var iconRect = ShrinkToSquare(r, 0.98f);
-                var cut = SkillIconRenderer.GetCircleIconTexture(n.Entry.Number, disabled: !learned);
-                var tint = learned ? Color.White : (unlocked ? Color.White : ModernHudTheme.TextDark);
+                ushort baseSkill = MasterSkillTexts.GetBaseSkill(n.Entry.Number);
+                var cut = baseSkill != 0 ? SkillIconRenderer.GetCircleIconTexture(baseSkill) : null;
                 if (cut != null)
-                    sb.Draw(cut, iconRect, tint);
-                else
-                    SkillIconRenderer.DrawSkillCircle(sb, n.Entry.Number, iconRect,
-                        learned ? ModernHudTheme.TextWhite : ModernHudTheme.TextGray, 2f);
+                    sb.Draw(cut, iconRect, learned ? Color.White : available ? new Color(170, 170, 170) : new Color(80, 80, 80));
 
                 if (_texGlow != null && !_texGlow.IsDisposed)
                     sb.Draw(_texGlow, ShrinkToSquare(r, 0.90f), Color.White);
@@ -455,6 +461,17 @@ namespace Client.Main.Controls.UI.Game.Hud
                 // Destaque de hover: aro fino dourado.
                 if (n.Entry.Number == _hoverSkill)
                     DrawBorder(sb, GraphicsManager.Instance.Pixel, r, gold);
+
+                if (cut == null)
+                {
+                    var c = NodeCenterArt(n);
+                    string code = MasterSkillTexts.GetCode(n.Entry.Number);
+                    DrawCentered(sb, font, code, c.X, c.Y, code.Length > 4 ? 10f : code.Length > 3 ? 12f : 14f,
+                        learned ? gold : available ? ModernHudTheme.TextWhite : grey);
+                }
+
+                if (n.Entry.Number == _selectedSkill)
+                    DrawBorder(sb, GraphicsManager.Instance.Pixel, r, ModernHudTheme.TextWhite);
 
                 // Contagem "N" no canto inf-dir do nó (como a referência).
                 string cnt = level.ToString();
@@ -475,24 +492,31 @@ namespace Client.Main.Controls.UI.Game.Hud
 
         private void DrawTooltip(SpriteBatch sb, SpriteFont font, Texture2D pixel)
         {
-            if (_hoverSkill == 0) return;
-            var node = _nodes.FirstOrDefault(n => n.Entry.Number == _hoverSkill);
+            ushort shown = _selectedSkill != 0 ? _selectedSkill : _hoverSkill;
+            if (shown == 0) return;
+            var node = _nodes.FirstOrDefault(n => n.Entry.Number == shown);
             if (node == null) return;
 
-            int level = GetLevel(node.Entry.Number);
+            var learnedEntry = _state.GetMasterSkill(shown);
+            int level = learnedEntry?.SkillLevel ?? 0;
             var lines = new List<(string Text, Color Color)>
             {
-                (node.Entry.Name, ModernHudTheme.TextGold),
+                (MasterSkillTexts.GetName(shown), ModernHudTheme.TextGold),
                 ($"Cấp: {level} / {node.Entry.MaxLevel}", ModernHudTheme.TextWhite),
             };
-            if (node.Entry.Required != 0)
+            if (level > 0 && learnedEntry.DisplayValue is > 0f and var value)
             {
-                string reqName = ServerMasterSkills.All.First(e => e.Number == node.Entry.Required).Name;
-                bool ok = GetLevel(node.Entry.Required) >= 10;
-                lines.Add(($"Cần: {reqName} cấp 10", ok ? ModernHudTheme.Success : ModernHudTheme.Danger));
+                lines.Add(($"Hiện tại: {value:0.##}", ModernHudTheme.TextWhite));
+                if (level < node.Entry.MaxLevel && learnedEntry.NextDisplayValue is > 0f and var next)
+                    lines.Add(($"Cấp sau: {next:0.##}", ModernHudTheme.TextGray));
             }
-            if (_state.MasterLevelUpPoints > 0 && level < node.Entry.MaxLevel)
-                lines.Add(("Chạm để học (+1)", ModernHudTheme.TextGray));
+
+            if (GetBlockReason(node.Entry) is { } reason)
+                lines.Add((reason, level >= node.Entry.MaxLevel ? ModernHudTheme.Success : ModernHudTheme.Danger));
+            else if (_state.MasterLevelUpPoints > 0)
+                lines.Add((_selectedSkill == shown ? "Chạm lần nữa để cộng 1 điểm" : "Chạm để chọn", ModernHudTheme.Success));
+            else
+                lines.Add(("Hết điểm master", ModernHudTheme.TextGray));
 
             // Fonte maior pro TÍTULO; corpo na fonte do layout. Tudo medido antes.
             float scBody = MasteryLayout.TooltipFont / 25f * _scale;

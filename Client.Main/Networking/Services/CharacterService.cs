@@ -659,6 +659,14 @@ namespace Client.Main.Networking.Services
                 return CancelGuildCreation.Length;
             });
 
+        /// <summary>Spends a master point on a master skill (0xF3 0x52); answered by MasterSkillLevelUpdate when it is accepted.</summary>
+        public Task<bool> SendAddMasterSkillPointRequestAsync(ushort skillId)
+            => SendSimplePacketAsync($"master skill point (skill={skillId})", () =>
+            {
+                new AddMasterSkillPoint(GetClearedPacketMemory(AddMasterSkillPoint.Length)).SkillId = skillId;
+                return AddMasterSkillPoint.Length;
+            });
+
         /// <summary>Starts (<paramref name="pause"/> false) or stops the MU Helper (0xBF 0x51); answered by MuHelperStatusUpdate.</summary>
         public Task<bool> SendMuHelperStatusChangeAsync(bool pause)
             => SendSimplePacketAsync($"MU Helper status change (pause={pause})", () =>
@@ -1252,6 +1260,7 @@ namespace Client.Main.Networking.Services
                 "Sending skill request: SkillID={SkillId}, TargetID={TargetId}...",
                 skillId, targetId);
             MuGame.Network?.GetCharacterState()?.NoteLocalSkillCast(skillId);
+            skillId = MuGame.Network?.GetCharacterState()?.ResolveCastSkill(skillId) ?? skillId;
 
             try
             {
@@ -1336,6 +1345,7 @@ namespace Client.Main.Networking.Services
                 "Sending area skill request: SkillID={SkillId}, Position=({X},{Y}), Rotation={Rotation}...",
                 skillId, targetX, targetY, rotation);
 
+            skillId = MuGame.Network?.GetCharacterState()?.ResolveCastSkill(skillId) ?? skillId;
             try
             {
                 await _connectionManager.Connection.SendAreaSkillAsync(skillId, targetX, targetY, rotation, extraTargetId, animationCounter);
@@ -1366,6 +1376,7 @@ namespace Client.Main.Networking.Services
                 "Sending area skill hit: SkillID={SkillId}, Position=({X},{Y}), Targets={Count}, HitCounter={HitCounter}, AnimCounter={AnimCounter}...",
                 skillId, targetX, targetY, targetIds.Count, hitCounter, animationCounter);
 
+            skillId = MuGame.Network?.GetCharacterState()?.ResolveCastSkill(skillId) ?? skillId;
             try
             {
                 await _connectionManager.Connection.SendAsync(() =>

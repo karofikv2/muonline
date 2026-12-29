@@ -2695,6 +2695,14 @@ namespace Client.Main.Objects.Player
                 return false;
 
             vehicleIndex = MapPetToVehicleIndex(itemDef.Name ?? string.Empty);
+            if (vehicleIndex == 14 && ItemDataParser.TryParseExtendedItemData(petData, out var pet))
+            {
+                // The colour of a Horn of Fenrir is an option bit, not part of its name.
+                if ((pet.ExcellentFlags & 0x01) != 0) vehicleIndex = 11;      // black
+                else if ((pet.ExcellentFlags & 0x02) != 0) vehicleIndex = 12; // blue
+                else if ((pet.ExcellentFlags & 0x04) != 0) vehicleIndex = 13; // gold
+            }
+
             return vehicleIndex >= 0;
         }
 

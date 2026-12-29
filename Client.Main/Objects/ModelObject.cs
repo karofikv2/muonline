@@ -687,7 +687,7 @@ namespace Client.Main.Objects
                 _meshes[meshIndex].Data = TextureLoader.Instance.Get(texturePath);
                 _meshes[meshIndex].IsRgba = _meshes[meshIndex].Data?.Components == 4;
                 _meshes[meshIndex].HiddenByScript = _meshes[meshIndex].Script?.HiddenMesh ?? false;
-                _meshes[meshIndex].BlendByScript = _meshes[meshIndex].Script?.Bright ?? false;
+                _meshes[meshIndex].BlendByScript = (_meshes[meshIndex].Script?.Bright ?? false) || Model.Meshes[meshIndex].GlowOnBlack;
                 InsetCutoutTexCoords(Model.Meshes[meshIndex], _meshes[meshIndex]);
             }
 

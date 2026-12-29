@@ -13,5 +13,8 @@ namespace Client.Data.BMD
 
         //for custom blending from json
         public string? BlendingMode { get; set; }
+
+        /// <summary>The mesh is light painted on black: it is added to the picture, the black must not be seen.</summary>
+        public bool GlowOnBlack { get; set; }
     }
 }

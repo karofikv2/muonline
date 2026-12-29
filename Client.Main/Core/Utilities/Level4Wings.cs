@@ -15,15 +15,12 @@ namespace Client.Main.Core.Utilities
         // Angel, Devil, Genius, Destruction, Control, Eternal, Judgment
         private static readonly short[] ThirdWings = { 37, 36, 38, 39, 40, 43, 50 };
 
-        /// <summary>
-        /// Looks for the level 4 wings, all from the client data. A null file means the wing of the class: Magic Gladiator
-        /// gets Wings of Punishment, the wing later seasons give this class, the others keep their own.
-        /// </summary>
+        /// <summary>Looks for the level 4 wings, all from the client data. A null file means the wing of the class.</summary>
         private static readonly (string Label, string File)[] Looks =
         {
             ("Theo class", null),
             ("Punishment (đỏ pha lê)", "Wing504.bmd"),
-            ("Annihilation (gốc MG)", "Wing404.bmd"),
+            ("Annihilation (hồng, MG)", "Wing404.bmd"),
             ("Destruction (đỏ)", "Wing502.bmd"),
             ("Virtue (vàng)", "Wing501.bmd"),
             ("Fantasy (tím hồng)", "Wing503.bmd"),
@@ -48,9 +45,6 @@ namespace Client.Main.Core.Utilities
             ("Eternity", "Wing513.bmd"),
         };
 
-        private const short MagicGladiatorWing = 417;
-        private const string MagicGladiatorFile = "Wing504.bmd";
-
         public static System.Collections.Generic.IReadOnlyList<string> LookNames { get; } = System.Array.ConvertAll(Looks, l => l.Label);
 
         public static int Look { get; private set; }
@@ -58,8 +52,17 @@ namespace Client.Main.Core.Utilities
         /// <summary>Model of the wing with the chosen look; <paramref name="own"/> is the model of the item table.</summary>
         public static string GetModelPath(int number, string own)
         {
-            string file = Looks[Look].File ?? (number == MagicGladiatorWing ? MagicGladiatorFile : null);
+            string file = Looks[Look].File;
             return file == null ? own : "Item/" + file;
+        }
+
+        /// <summary>Whether a model file is one of the wings of later seasons (own looks of the classes included).</summary>
+        public static bool IsNewWingModel(string path)
+        {
+            string file = System.IO.Path.GetFileName(path.Replace('\\', '/'));
+            if (System.Text.RegularExpressions.Regex.IsMatch(file, @"^wing40\d\.bmd$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                return true;
+            return System.Array.Exists(Looks, l => string.Equals(l.File, file, System.StringComparison.OrdinalIgnoreCase));
         }
 
         public static void SetLook(int index)

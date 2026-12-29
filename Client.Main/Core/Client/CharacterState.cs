@@ -371,6 +371,9 @@ namespace Client.Main.Core.Client
 
         // Skills
         private readonly ConcurrentDictionary<ushort, SkillEntryState> _skillList = new();
+        // Levels of the master skill tree. A strengthened skill stays in _skillList under its normal number, so hotkeys,
+        // helper settings, icons and animations keep working; ResolveCastSkill gives the number the server expects.
+        private readonly ConcurrentDictionary<ushort, SkillEntryState> _masterSkills = new();
         private volatile bool _darkRavenEquipped;
 
         // Active Buffs/Effects
@@ -1843,10 +1846,31 @@ namespace Client.Main.Core.Client
         }
 
         /// <summary>
+        /// Forgets the master skill tree. Not part of <see cref="ClearSkillList"/>: at login the server sends the tree
+        /// before the skill list.
+        /// </summary>
+        public void ClearMasterSkills() => _masterSkills.Clear();
+
+        /// <summary>
         /// Adds or updates a skill in the character's skill list.
         /// </summary>
         public void AddOrUpdateSkill(SkillEntryState skill)
         {
+            if (MasterSkillTexts.IsMasterSkill(skill.SkillId))
+            {
+                if (_masterSkills.TryGetValue(skill.SkillId, out var known))
+                {
+                    skill.DisplayValue ??= known.DisplayValue;
+                    skill.NextDisplayValue ??= known.NextDisplayValue;
+                }
+
+                _masterSkills[skill.SkillId] = skill;
+                ushort baseSkill = MasterSkillTexts.GetBaseSkill(skill.SkillId);
+                if (baseSkill != 0)
+                    _skillList.TryAdd(baseSkill, new SkillEntryState { SkillId = baseSkill });
+                return;
+            }
+
             _skillList[skill.SkillId] = skill;
             _logger.LogDebug("Skill added/updated. Skill ID: {SkillId}, Level: {SkillLevel}", skill.SkillId, skill.SkillLevel);
         }
@@ -1856,6 +1880,10 @@ namespace Client.Main.Core.Client
         /// </summary>
         public void RemoveSkill(ushort skillId)
         {
+            // The server removes a skill when a master skill replaces it; the number stays usable, see ResolveCastSkill.
+            if (MasterSkillTexts.IsMasterSkill(skillId) || ResolveCastSkill(skillId) != skillId)
+                return;
+
             bool removed = _skillList.TryRemove(skillId, out _);
             if (removed)
             {
@@ -1865,6 +1893,31 @@ namespace Client.Main.Core.Client
             {
                 _logger.LogWarning("Attempted to remove skill with ID {SkillId}, but skill not found.", skillId);
             }
+        }
+
+        public SkillEntryState GetMasterSkill(ushort skillId)
+            => _masterSkills.TryGetValue(skillId, out var skill) ? skill : null;
+
+        /// <summary>The learned master skill which replaces a normal skill, or the skill itself.</summary>
+        public ushort ResolveCastSkill(ushort skillId)
+        {
+            ushort result = skillId;
+            bool found;
+            do
+            {
+                found = false;
+                foreach (var entry in ServerMasterSkills.All)
+                {
+                    if (entry.Replaced != result || entry.Number == result || !_masterSkills.ContainsKey(entry.Number))
+                        continue;
+                    result = entry.Number;
+                    found = true;
+                    break;
+                }
+            }
+            while (found);
+
+            return result;
         }
 
         /// <summary>
