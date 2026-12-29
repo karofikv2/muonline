@@ -391,7 +391,7 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 Set = v => Constants.SUN_SHADOW_STRENGTH = MathHelper.Clamp(v, 0f, 100f) / 100f,
                 Step = 5f
             },
-            new SettingHeader { Label = "Lights & Materials" },
+            new SettingHeader { Label = "Ánh sáng và chất liệu" },
             new SettingToggle
             {
                 Label = "Dynamic Lights",
@@ -424,11 +424,11 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             },
             new SettingToggle
             {
-                Label = "Item Material Shader",
-                DesktopOnly = true,
-                Description = "Metallic shine and glow on excellent and upgraded items.",
+                Label = "Ánh sáng đồ cường hóa",
+                Persist = false, // ItemShaderGuard keeps the choice, restoring it here would undo its protection
+                Description = "Đồ +3 trở lên, đồ hoàn hảo và đồ thần phát sáng. Tắt đi nếu máy giật.",
                 Get = () => Constants.ENABLE_ITEM_MATERIAL_SHADER,
-                Set = v => Constants.ENABLE_ITEM_MATERIAL_SHADER = v
+                Set = ItemShaderGuard.SetEnabled
             },
             new SettingToggle
             {

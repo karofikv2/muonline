@@ -1175,6 +1175,7 @@ namespace Client.Main.Objects
             if (bindings == null)
                 return;
 
+            ItemShaderGuard.BeforeUse();
             GraphicsManager graphics = GraphicsManager.Instance;
             Texture2D fallback = graphics.BlackPixel ?? graphics.Pixel;
 

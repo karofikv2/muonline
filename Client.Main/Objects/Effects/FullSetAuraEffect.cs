@@ -268,8 +268,10 @@ namespace Client.Main.Objects.Effects
             UpdateTrails(player);
 
             // Distant/throttled players, and every player on the Low preset, retain their six skeletal
-            // lights but do not emit the expensive transient layers.
-            if (player.LowQuality || GraphicsQualityManager.ActivePreset == GraphicsQualityPreset.Low)
+            // lights but do not emit the expensive transient layers. Phones only have that preset, so there
+            // the player's own character still gets them.
+            if (player.LowQuality || (GraphicsQualityManager.ActivePreset == GraphicsQualityPreset.Low &&
+                                      !(GraphicsQualityManager.IsPhone && player is PlayerObject { IsMainWalker: true })))
                 return;
 
             _primeAuraPending = false;

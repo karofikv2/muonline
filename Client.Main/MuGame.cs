@@ -963,6 +963,7 @@ namespace Client.Main
                     GraphicsManager.Instance.CommitSceneFrame();
 
                 _currentDrawPhase = "Frame.Complete";
+                ItemShaderGuard.FrameDone();
             }
             catch (Exception exception)
             {

@@ -38,6 +38,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         // X centers: menu in the right column, notification to its left.
         private static int MenuBtnCX => UiScaler.VirtualSize.X - MarginRight - GearSize / 2;
         private static int NotifBtnCX => MenuBtnCX - GearSize - BtnGap;
+        private static int ClockBtnCX => NotifBtnCX - GearSize - BtnGap;
         private const int Row1CY = MarginTop + GearSize / 2;                           // ~44
         private const int Row2CY = Row1CY + GearSize + BtnGap;                         // ~117
         // Menu and notification occupy row 1; bag occupies row 2 below the menu.
@@ -81,6 +82,9 @@ namespace Client.Main.Controls.UI.Game.Hud
             (1, 5), // Exit
         };
 
+        /// <summary>The clock button toggles the window with the event times.</summary>
+        public Map.EventScheduleControl EventPanel { get; set; }
+
         /// <summary>The Skill entry toggles the Skill Imprint screen.</summary>
         public SkillImprintControl ImprintPanel { get; set; }
 
@@ -98,6 +102,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private Texture2D _texSqBag;
         private Rectangle _bagRect;
         private Rectangle _notifRect;
+        private Rectangle _clockRect;
         private readonly MenuEntry[] _entries;
         private readonly Texture2D[] _entryTex;
         private readonly Rectangle[] _entryRects;
@@ -328,6 +333,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             LayoutRects();
             var bounds = Rectangle.Union(_gearRect, _bagRect);
             bounds = Rectangle.Union(bounds, _notifRect);
+            bounds = Rectangle.Union(bounds, _clockRect);
             if (_open)
             {
                 for (int i = 0; i < _entryRects.Length; i++)
@@ -349,6 +355,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         {
             // Upper-right corner: notification and menu on row 1, bag on row 2.
             _notifRect = new Rectangle(NotifBtnCX - GearSize / 2, Row1CY - GearSize / 2, GearSize, GearSize);
+            _clockRect = new Rectangle(ClockBtnCX - GearSize / 2, Row1CY - GearSize / 2, GearSize, GearSize);
             _gearRect = new Rectangle(MenuBtnCX - GearSize / 2, MenuBtnCY - GearSize / 2, GearSize, GearSize);
             _bagRect = new Rectangle(SideBtnX - GearSize / 2, BagBtnCY - GearSize / 2, GearSize, GearSize);
 
@@ -407,6 +414,15 @@ namespace Client.Main.Controls.UI.Game.Hud
                 Scene?.SetMouseInputConsumed();
                 Close();
                 ToggleCharacterInfo();
+                return;
+            }
+
+            if (_clockRect.Contains(p))
+            {
+                Scene?.SetMouseInputConsumed();
+                Close();
+                if (EventPanel is { } panel)
+                    MuGame.ScheduleOnMainThread(panel.Toggle);
                 return;
             }
 
@@ -486,6 +502,8 @@ namespace Client.Main.Controls.UI.Game.Hud
             else
                 DrawDisc(sb, pixel, new Vector2(_notifRect.X + GearSize / 2f, _notifRect.Y + GearSize / 2f), GearSize / 2f - 2, new Color(30, 26, 20));
 
+            DrawClock(sb, pixel, _clockRect);
+
             // Menu (grade 2x2): ícone bronze cru; gira um tico ao abrir o fold-out.
             if (_texGear != null && !_texGear.IsDisposed)
             {
@@ -535,6 +553,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 }
 
                 // The fixed buttons get their captions while the menu is open.
+                DrawCaption(sb, "Sự kiện", _clockRect, 0, fa);
                 DrawCaption(sb, "Nhân vật", _notifRect, 0, fa);
                 DrawCaption(sb, "Túi đồ", _bagRect, 0, fa);
             }
@@ -560,6 +579,30 @@ namespace Client.Main.Controls.UI.Game.Hud
             float x = icon.X + (icon.Width - width) / 2f;
             x = MathF.Min(x, UiScaler.VirtualSize.X - width - 2f);
             DrawOutlined(sb, font, text, new Vector2(x, icon.Bottom + offsetY + 1), scale, new Color(235, 215, 165) * alpha, 1);
+        }
+
+        // The event button has no artwork of its own: a bronze clock that shows the real time.
+        private static void DrawClock(SpriteBatch sb, Texture2D pixel, Rectangle rect)
+        {
+            var bronze = new Color(196, 164, 106);
+            var center = new Vector2(rect.X + rect.Width / 2f, rect.Y + rect.Height / 2f);
+            float radius = rect.Width * 0.42f;
+            DrawDisc(sb, pixel, center, radius, bronze);
+            DrawDisc(sb, pixel, center, radius - 3f, new Color(26, 22, 17));
+            for (int i = 0; i < 12; i += 3)
+                DrawHand(sb, pixel, center, i / 12f, radius - 8f, radius - 4f, 2f, bronze);
+
+            DateTime now = DateTime.Now;
+            DrawHand(sb, pixel, center, (now.Hour % 12 + now.Minute / 60f) / 12f, 0f, radius * 0.48f, 3f, bronze);
+            DrawHand(sb, pixel, center, now.Minute / 60f, 0f, radius * 0.72f, 2f, bronze);
+        }
+
+        private static void DrawHand(SpriteBatch sb, Texture2D pixel, Vector2 center, float turn, float from, float to, float width, Color color)
+        {
+            float angle = turn * MathHelper.TwoPi - MathHelper.PiOver2;
+            var direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+            sb.Draw(pixel, center + direction * from, null, color, angle, new Vector2(0f, pixel.Height / 2f),
+                new Vector2((to - from) / pixel.Width, width / pixel.Height), SpriteEffects.None, 0f);
         }
 
         private static void DrawDisc(SpriteBatch sb, Texture2D pixel, Vector2 c, float r, Color color)

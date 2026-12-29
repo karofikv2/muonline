@@ -25,6 +25,9 @@ namespace Client.Main.Networking.PacketHandling.Handlers
         private static readonly Regex _leadingZerosRegex = new Regex(
             @"^0+(?=\S)",  // Remove leading zeros followed by any non-whitespace character
             RegexOptions.Compiled);
+        private static readonly Regex _levelUpRegex = new Regex(
+            @"^Congratulations, you are (Master )?Level (\d+) now\.?$",
+            RegexOptions.Compiled);
         private static readonly object _lastMsgLock = new();
         private static (DateTime Time, string Text) _lastBlueSystemMessage;
 
@@ -44,6 +47,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             string cleaned = _leadingZerosRegex.Replace(original, "");
             if (Client.Main.Controls.UI.Game.Map.ServerNoticeList.TryHandle(cleaned))
                 return Task.CompletedTask;
+            cleaned = _levelUpRegex.Replace(cleaned, m => $"Chúc mừng, bạn đã lên cấp {(m.Groups[1].Success ? "Master " : "")}{m.Groups[2].Value}.");
 
             var scene = MuGame.Instance?.ActiveScene as GameScene;
             if (scene == null)

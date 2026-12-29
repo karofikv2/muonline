@@ -153,8 +153,9 @@ namespace Client.Main.Objects.Effects
                 Light = light;
                 BlendMesh = -2;
                 BlendMeshLight = blendMeshLight;
-                BlendState = BlendState.NonPremultiplied;
-                BlendMeshState = BlendState.NonPremultiplied;
+                // Light on a black background: any other blending shows the background as a black square on the ground.
+                BlendState = BlendState.Additive;
+                BlendMeshState = BlendState.Additive;
                 DepthState = DepthStencilState.DepthRead;
                 IsTransparent = true;
                 ContinuousAnimation = true;

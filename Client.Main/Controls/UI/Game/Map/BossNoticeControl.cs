@@ -24,6 +24,9 @@ namespace Client.Main.Controls.UI.Game.Map
         /// </summary>
         public static readonly ServerNoticeList Quests = new("#QUEST#", TimeSpan.FromSeconds(25));
 
+        /// <summary>The events and their next start, sent when the event window asks for them.</summary>
+        public static readonly ServerNoticeList Events = new("#EVENT#", TimeSpan.FromMinutes(10));
+
         private readonly string _prefix;
         private readonly TimeSpan _lifetime;
         private string[] _pending = Array.Empty<string>();
@@ -36,11 +39,14 @@ namespace Client.Main.Controls.UI.Game.Map
             _lifetime = lifetime;
         }
 
+        /// <summary>When the current lines arrived.</summary>
+        public DateTime Received => _received;
+
         /// <summary>The current lines; empty when there is nothing to show.</summary>
         public string[] Lines => DateTime.UtcNow - _received < _lifetime ? _lines : Array.Empty<string>();
 
         /// <summary>Takes the message if it belongs to one of the lists.</summary>
-        public static bool TryHandle(string message) => Bosses.TryTake(message) || Quests.TryTake(message);
+        public static bool TryHandle(string message) => Bosses.TryTake(message) || Quests.TryTake(message) || Events.TryTake(message);
 
         private bool TryTake(string message)
         {

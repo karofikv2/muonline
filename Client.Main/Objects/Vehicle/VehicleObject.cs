@@ -48,6 +48,7 @@ public class VehicleObject : ModelObject
 
     // Icarus-specific Dark Horse gallop emitter (shock-wave rings + smoke) — see DarkHorseIcarusGallopEffect.
     private readonly DarkHorseIcarusGallopEffect _icarGallop;
+    private readonly VehicleAuraEffect _aura;
     private bool _isMoving;
 
     /// <summary>The run animation index used by this vehicle.</summary>
@@ -90,6 +91,9 @@ public class VehicleObject : ModelObject
 
         _icarGallop = new DarkHorseIcarusGallopEffect(this);
         Children.Add(_icarGallop);
+
+        _aura = new VehicleAuraEffect(this);
+        Children.Add(_aura);
     }
 
     private bool IsCurrentChangeVersion(int changeVersion)
@@ -332,6 +336,8 @@ public class VehicleObject : ModelObject
 
         if (_hoofDust != null)
             _hoofDust.Emitting = isVehicleRunning && !onIcarus;
+        if (_aura != null)
+            _aura.Running = isVehicleRunning;
         if (_icarGallop != null)
             _icarGallop.Emitting = isDarkHorseRunning && onIcarus;
     }

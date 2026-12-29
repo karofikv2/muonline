@@ -1247,6 +1247,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 bool useItemMaterial = props.ShouldUseItemMaterial &&
                                        Constants.ENABLE_ITEM_MATERIAL_SHADER &&
                                        GraphicsManager.Instance.ItemMaterialEffect != null;
+                if (useItemMaterial)
+                    ItemShaderGuard.BeforeUse();
 
                 if (!useItemMaterial)
                 {

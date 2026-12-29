@@ -150,7 +150,8 @@ namespace Client.Main.Graphics
                     Constants.OPTIMIZE_FOR_INTEGRATED_GPU = true;
                     Constants.HIGH_QUALITY_TEXTURES = false;
                     Constants.DRAW_GRASS = false;
-                    Constants.ENABLE_ITEM_MATERIAL_SHADER = false;
+                    // Phones only have this preset. They get the shine of upgraded items, which has its own light shader there.
+                    Constants.ENABLE_ITEM_MATERIAL_SHADER = IsPhone && ItemShaderGuard.Allowed;
                     Constants.ENABLE_MONSTER_MATERIAL_SHADER = false;
                     Constants.ENABLE_WEAPON_TRAIL = false;
                     Constants.ENABLE_WORLD_BLOOM = false;
