@@ -26,7 +26,7 @@ namespace Client.Main.Core.Utilities
                 case GroupBow when index == 7 || index == 15: // bolts, arrows
                     return level >= 1 ? level * 2 + 1 : 0;
                 case GroupWing:
-                    if (index <= 6 || (index >= 36 && index <= 43) || index == 49 || index == 50 ||
+                    if (index <= 6 || (index >= 36 && index <= 43) || index == 49 || index == 50 || Level4Wings.Contains(group, index) ||
                         index == 11 || (index >= 60 && index <= 129) || (index >= 139 && index <= 143 && index != 141))
                         return 0;
                     if (index == 15 || index == 30 || index == 31 || index == 136 || index == 137 || index == 138 || index == 141)
@@ -77,7 +77,7 @@ namespace Client.Main.Core.Utilities
         {
             if (group == GroupHelper && index == 30) return false; // Cape of Lord
             if (group != GroupWing) return true;
-            return !(index <= 6 || (index >= 36 && index <= 43) || (index >= 130 && index <= 135) || index == 49 || index == 50);
+            return !(index <= 6 || (index >= 36 && index <= 43) || (index >= 130 && index <= 135) || index == 49 || index == 50 || Level4Wings.Contains(group, index));
         }
 
         /// <summary>PartObjectColor: tint of the RENDER_CHROME and RENDER_METAL passes.</summary>

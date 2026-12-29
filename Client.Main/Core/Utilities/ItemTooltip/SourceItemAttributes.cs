@@ -13,6 +13,8 @@ namespace Client.Main.Core.Utilities.ItemTooltip
         public const int MAX_ITEM_SPECIAL = 8;
 
         public int Type = -1;
+        /// <summary>4 for the level 4 wings of the own server, which borrow the type of the third wing of the class.</summary>
+        public int WingGrade;
         public int Level;
         public int Durability;
         public int OptionLevel;

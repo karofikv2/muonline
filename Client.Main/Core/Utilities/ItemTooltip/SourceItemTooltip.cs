@@ -87,6 +87,12 @@ public sealed partial class SourceItemTooltip
         var def = item?.Definition;
         if (def == null) return null;
         var ip = new SourceItem { Type = def.Group * MAX_ITEM_INDEX + def.Id };
+        if (Level4Wings.TryGetThirdWing(def.Group, def.Id, out short thirdWing))
+        {
+            // Options, level bonuses and texts are those of the third wing; only the base values differ.
+            ip.Type = def.Group * MAX_ITEM_INDEX + thirdWing;
+            ip.WingGrade = 4;
+        }
         var d = item.Details;
         ip.Level = d.Level;
         ip.Durability = item.Durability;
@@ -2520,9 +2526,14 @@ public sealed partial class SourceItemTooltip
     else if ((ip.Type >= ITEM_WING_OF_STORM && ip.Type <= ITEM_CAPE_OF_EMPEROR) || ip.Type == ITEM_WING_OF_DIMENSION
         || ip.Type == ITEM_CAPE_OF_OVERRULE)
     {
-        swprintf(TextNum, GlobalText[577], 39 + Level * 2);
+        bool level4 = ip.WingGrade == 4;
+        swprintf(TextNum, GlobalText[577], (level4 ? Level4Wings.DamagePercent : 39) + Level * 2);
         TextListColor[TextNum] = TEXT_COLOR_WHITE; TextBold[TextNum] = false; TextNum++;
-        if (ip.Type == ITEM_CAPE_OF_EMPEROR || ip.Type == ITEM_CAPE_OF_OVERRULE)
+        if (level4)
+        {
+            swprintf(TextNum, GlobalText[578], (ip.Type == ITEM_CAPE_OF_EMPEROR ? Level4Wings.EmperorAbsorbPercent : Level4Wings.AbsorbPercent) + Level * 2);
+        }
+        else if (ip.Type == ITEM_CAPE_OF_EMPEROR || ip.Type == ITEM_CAPE_OF_OVERRULE)
         {
             swprintf(TextNum, GlobalText[578], 24 + Level * 2);
         }

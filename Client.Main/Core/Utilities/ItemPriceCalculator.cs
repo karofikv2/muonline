@@ -603,6 +603,9 @@ namespace Client.Main.Core.Utilities
                 if (id == 30)
                     return true;
 
+                if (Level4Wings.Contains(group, id))
+                    return true;
+
                 // Wings of Storm..Dimension (36-43)
                 if (id >= 36 && id <= 43)
                     return true;

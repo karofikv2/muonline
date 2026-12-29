@@ -1039,7 +1039,7 @@ namespace Client.Main.Controls.UI.Game
             }
 
             var showRecipe = recipe ?? similar;
-            if (recipe == null && TryAddThirdWingChecklist())
+            if (recipe == null && (TryAddLevel4WingChecklist() || TryAddFenrirChecklist() || TryAddThirdWingChecklist()))
             {
                 // The checklist replaces the generic list of ingredients.
             }
@@ -1059,7 +1059,63 @@ namespace Client.Main.Controls.UI.Game
                 }
             }
 
-            _warningLine = "Xịt thì có thể mất đồ.";
+            _warningLine = recipe?.MixId is Level4WingMix or FenrirMix
+                ? "Xịt chỉ mất nguyên liệu."
+                : "Xịt thì có thể mất đồ.";
+        }
+
+        // Mix numbers of the own server.
+        private const int FenrirMix = 28, Level4WingMix = 200;
+
+        private int CountItems(int group, int id) => _items.Count(i => i.Definition.Group == group && i.Definition.Id == id && i.Details.Level == 0);
+
+        private void ShowChecklist(string title, int partCount, params (string Name, bool Ok)[] parts)
+        {
+            _infoLines.Clear();
+            _infoLines.Add(_items.Count > partCount ? $"Thừa đồ, chỉ để đúng {partCount} món:" : title);
+            foreach (var (name, ok) in parts)
+                _infoLines.Add($"{(ok ? "Đủ" : "THIẾU")} - {name}");
+        }
+
+        /// <summary>Lists what is missing for a level 4 wing, as soon as a third wing is in the box.</summary>
+        private bool TryAddLevel4WingChecklist()
+        {
+            var wing = _items.FirstOrDefault(i => Level4Wings.IsThirdWing(i.Definition.Group, i.Definition.Id));
+            if (wing == null)
+                return false;
+
+            ShowChecklist("Ghép cánh cấp 4:", 7,
+                ("Cánh cấp 3 từ +9 trở lên", wing.Details.Level >= 9),
+                ("Cánh có dòng cộng thêm", wing.Details.OptionLevel > 0),
+                ("Ngọn lửa Condor", CountItems(13, 52) > 0),
+                ("Lông vũ Condor", CountItems(13, 53) > 0),
+                ("1 Jewel of Chaos", CountItems(12, 15) > 0),
+                ("1 Jewel of Creation", CountItems(14, 22) > 0),
+                ("1 gói 10 Jewel of Bless", CountItems(12, 30) > 0),
+                ("1 gói 10 Jewel of Soul", CountItems(12, 31) > 0));
+            return true;
+        }
+
+        /// <summary>Lists what is missing to upgrade a Fenrir, as soon as one is in the box.</summary>
+        private bool TryAddFenrirChecklist()
+        {
+            if (!_items.Any(i => i.Definition.Group == 13 && i.Definition.Id == 37))
+                return false;
+
+            var gear = _items.Where(i => i.Definition.Group <= 11).ToList();
+            _infoLines.Clear();
+            _infoLines.Add("Nâng sói Fenrir:");
+            foreach (var (name, ok) in new (string, bool)[]
+            {
+                ($"5 Jewel of Life (có {CountItems(14, 16)})", CountItems(14, 16) == 5),
+                ("1 Jewel of Chaos", CountItems(12, 15) == 1),
+                ("Đồ từ +4 có dòng cộng thêm", gear.Count > 0 && gear.All(i => i.Details.Level >= 4 && i.Details.OptionLevel > 0)),
+            })
+                _infoLines.Add($"{(ok ? "Đủ" : "THIẾU")} - {name}");
+            _infoLines.Add("Vũ khí: sói đen");
+            _infoLines.Add("Quần áo: sói xanh");
+            _infoLines.Add("Đồ hoàn hảo từ +11: sói vàng");
+            return true;
         }
 
         /// <summary>
@@ -1131,6 +1187,11 @@ namespace Client.Main.Controls.UI.Game
             if (s_mixTypeNames.TryGetValue(mixId, out var cached))
             {
                 return cached;
+            }
+
+            if (mixId is FenrirMix or Level4WingMix)
+            {
+                return mixId == FenrirMix ? "Nâng sói Fenrir" : "Cánh cấp 4";
             }
 
             string name = System.Enum.GetName(typeof(ChaosMachineMixRequest.ChaosMachineMixType), mixId);

@@ -127,6 +127,12 @@ namespace Client.Main.Core.Utilities
                         Resistance = new[] { item.Resist_0, item.Resist_1, item.Resist_2, item.Resist_3, item.Resist_4, item.Resist_5, item.Resist_6 }
                     };
 
+                    if (Level4Wings.Contains(key.Item1, key.Item2))
+                    {
+                        definition.RequiredLevel = Level4Wings.RequiredLevel;
+                        definition.RequireClass = Array.ConvertAll(definition.RequireClass, c => c == 0 ? (byte)0 : (byte)Level4Wings.ThirdClass);
+                    }
+
                     data.Add(key, definition);
                 }
 
