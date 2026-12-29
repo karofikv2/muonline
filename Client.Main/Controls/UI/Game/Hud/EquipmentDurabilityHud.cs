@@ -405,7 +405,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 return;
             }
 
-            string name = _hoveredEntry.Definition.Name ?? $"Item {_hoveredEntry.Definition.Group}/{_hoveredEntry.Definition.Id}";
+            string name = _hoveredEntry.Definition.DisplayName ?? $"Item {_hoveredEntry.Definition.Group}/{_hoveredEntry.Definition.Id}";
             string durabilityLine = $"Độ bền: {_hoveredEntry.Durability}/{_hoveredEntry.MaxDurability}";
             string stateLine = _hoveredEntry.Severity switch
             {

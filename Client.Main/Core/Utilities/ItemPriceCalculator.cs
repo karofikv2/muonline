@@ -17,6 +17,16 @@ namespace Client.Main.Core.Utilities
             Repair = 2
         }
 
+        /// <summary>
+        /// The merchants of the own server sell at 30 % of the original price (server plug-in GiaShopPlugIn); rounded
+        /// like the server does, so the shown price is the paid one.
+        /// </summary>
+        public static long ShopPrice(long price)
+        {
+            long reduced = price * 30 / 100;
+            return reduced >= 1000 ? reduced / 100 * 100 : reduced >= 100 ? reduced / 10 * 10 : Math.Max(1, reduced);
+        }
+
         /// <summary>ItemValue(ip, 0): NPC purchase price (SourceMain5.2 ZzzInfomation.cpp:1592).</summary>
         public static int CalculateBuyPrice(InventoryItem item)
         {

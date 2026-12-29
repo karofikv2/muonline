@@ -733,13 +733,14 @@ _modelObj = model;
         {
             var sb = new StringBuilder();
 
-            if (details.IsExcellent) sb.Append("Excellent ");
             sb.Append(baseName);
+            if (details.IsExcellent) sb.Append(" hoàn hảo");
+            if (details.IsAncient) sb.Append(" (đồ thần)");
 
             if (details.Level > 0) sb.Append($" +{details.Level}");
-            if (details.OptionLevel > 0) sb.Append($" +Options{details.OptionLevel * 4}");
-            if (details.HasLuck) sb.Append(" +Luck");
-            if (details.HasSkill) sb.Append(" +Skill");
+            if (details.OptionLevel > 0) sb.Append($" +Cộng thêm {details.OptionLevel * 4}");
+            if (details.HasLuck) sb.Append(" +May mắn");
+            if (details.HasSkill) sb.Append(" +Chiêu");
 
             return sb.ToString();
         }

@@ -29,7 +29,6 @@ namespace Client.Main.Scenes
         private const double BuffConfirmMs = 3000;
         private const double IgnoreMs = 10000; // unreachable drops / targets and drops already requested
         private const float PickupDistance = 2f; // OpenMU accepts pick-ups up to 3 tiles away
-        private const float AtOrigin = 1.5f;
         private const ushort HealSkillId = 26;
         private static readonly ushort[] DrainLifeSkillIds = { 214, 458 };
         private static readonly short[] HealingPotionIds = { 3, 2, 1, 0 }; // large, medium, small healing potion, apple
@@ -52,7 +51,8 @@ namespace Client.Main.Scenes
         private bool _active;
         private WorldControl _world;
         private Vector2 _origin;
-        private double _nextTickMs, _nextPotionMs, _awaySinceMs;
+        private double _nextTickMs, _nextPotionMs;
+        private bool _playerWalk;
         private ushort _targetId;
         private int _comboStep;
         private double _castFailingSinceMs = -1;
@@ -124,14 +124,22 @@ namespace Client.Main.Scenes
             int range = Math.Max(1, config.HuntingRange);
 
             DrinkPotion(config, state, now);
+            if (_playerWalk)
+            {
+                // The player's own walk goes first; the hunt goes on where it ends.
+                _origin = hero.Location;
+                if (hero.IsMoving || hero.MovementIntent)
+                    return;
+                _playerWalk = false;
+            }
             if (hero.IsAttackOrSkillAnimationPlaying())
                 return;
             if (CastBuffs(config, hero, world, state, range, now) || Recover(config, hero, world, state, range, now) || PickUp(config, hero, now))
                 return;
             if (hero.IsMoving || hero.MovementIntent)
                 return;
-            if (Regroup(config, hero, range, now))
-                return;
+            if (Vector2.Distance(hero.Location, _origin) > range)
+                _origin = hero.Location; // moved by something else: hunt here, never walk back
             Attack(config, hero, world, state, range, now);
         }
 
@@ -142,7 +150,8 @@ namespace Client.Main.Scenes
             _origin = hero.Location;
             _targetId = 0;
             _comboStep = 0;
-            _awaySinceMs = _castFailingSinceMs = -1;
+            _castFailingSinceMs = -1;
+            _playerWalk = false;
             _nextTickMs = _nextPotionMs = 0;
             Array.Fill(_slotLastUse, double.MinValue);
             _ignoredIds.Clear();
@@ -151,6 +160,17 @@ namespace Client.Main.Scenes
             _buffCasts.Clear();
             _hud.Visible = true;
             Chat("Đã bật tự đánh.");
+        }
+
+        /// <summary>The player sent the hero somewhere: let it arrive and hunt around that place from then on.</summary>
+        public void OnPlayerWalk()
+        {
+            if (!_active)
+                return;
+            _playerWalk = true;
+            _targetId = 0;
+            _targetApproach.Reset();
+            _dropApproach.Reset();
         }
 
         private void Stop(string message)
@@ -375,36 +395,17 @@ namespace Client.Main.Scenes
             if (!c.PickExtraItems)
                 return false;
 
-            string name = ItemDatabase.GetItemName(data) ?? string.Empty;
+            var definition = ItemDatabase.GetItemDefinition(data);
+            string name = definition?.Name ?? string.Empty;
+            string displayName = definition?.DisplayName ?? string.Empty;
             foreach (string filter in c.ExtraItemNames)
-                if (filter.Length > 0 && name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                if (filter.Length > 0 && (name.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                                          displayName.Contains(filter, StringComparison.OrdinalIgnoreCase)))
                     return true;
             return false;
         }
 
         // ─────────────────────────────── Hunting ───────────────────────────────
-
-        /// <summary>Walks back to the start position when out of range, or after the max. time away.</summary>
-        private bool Regroup(MuHelperConfig c, HeroObject hero, int range, double now)
-        {
-            float distance = Vector2.Distance(hero.Location, _origin);
-            if (distance <= AtOrigin)
-            {
-                _awaySinceMs = -1;
-                return false;
-            }
-
-            if (_awaySinceMs < 0)
-                _awaySinceMs = now;
-            bool awayTooLong = c.ReturnToOriginalPosition && c.MaxSecondsAway > 0 && now - _awaySinceMs >= c.MaxSecondsAway * 1000.0;
-            if (!awayTooLong && distance <= range)
-                return false;
-
-            _targetId = 0;
-            _awaySinceMs = now;
-            hero.MoveTo(_origin);
-            return true;
-        }
 
         private void Attack(MuHelperConfig c, HeroObject hero, WalkableWorldControl world, CharacterState state, int range, double now)
         {
@@ -413,11 +414,7 @@ namespace Client.Main.Scenes
                 reach = hero.GetAttackRangeTiles();
             var target = FindTarget(world, hero, range, now, reach);
             if (target == null)
-            {
-                if (Vector2.Distance(hero.Location, _origin) > AtOrigin)
-                    hero.MoveTo(_origin);
                 return;
-            }
 
             int slot = -1, skillId = 0;
             for (int i = 0; i < _slotLastUse.Length && skillId == 0; i++)
@@ -476,14 +473,10 @@ namespace Client.Main.Scenes
         }
 
         /// <summary>
-        /// Where to stand to reach the target: the start position when it is close enough, which keeps the hero in the
-        /// middle of the monsters, else the nearest tile in range on the way to the target.
+        /// Where to stand to reach the target: the nearest tile in range on the way to it.
         /// </summary>
         private Vector2 GetCastPosition(WorldControl world, HeroObject hero, MonsterObject target, float skillRange)
         {
-            if (Vector2.Distance(hero.Location, _origin) > AtOrigin && Vector2.Distance(_origin, target.Location) <= skillRange - 1f)
-                return _origin;
-
             Vector2 offset = hero.Location - target.Location;
             float distance = offset.Length();
             for (float stay = skillRange - 1f; stay >= 1f && distance > 0f; stay -= 1f)

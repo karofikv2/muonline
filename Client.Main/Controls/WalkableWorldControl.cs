@@ -110,13 +110,23 @@ namespace Client.Main.Controls
 
             CalculateMouseTilePos();
 
+            // The cooldown paces a held button; a new press always counts.
+            if (MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
+                MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released)
+            {
+                _cursorNextMoveTime = 0f;
+            }
+
+            // While the MU Helper fights, a tap says where to go, also when a monster stands there.
+            bool helperRunning = Core.Client.MuHelperState.IsRunning;
+
             // Handle click‐to‐move with a simple cooldown
             if (!Scene.IsMouseInputConsumedThisFrame && // check if UI already handled the click
                 (Scene.MouseControl == this || Scene.MouseControl == World) && // ensure this world or its base is the target
                 MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
                 _cursorNextMoveTime <= 0f)
             {
-                MonsterObject hoveredMonster = Walker is PlayerObject && !WorldHoverSystem.IsAltPressed()
+                MonsterObject hoveredMonster = Walker is PlayerObject && !WorldHoverSystem.IsAltPressed() && !helperRunning
                     ? WorldHoverSystem.FindBestLiveMonster(
                         VisibleObjects,
                         MuGame.Instance.MouseRay,
@@ -131,7 +141,7 @@ namespace Client.Main.Controls
                     _cursorNextMoveTime = 250f;
                     return;
                 }
-                if (Walker is PlayerObject player)
+                if (Walker is PlayerObject player && !helperRunning)
                 {
                     MonsterObject monster = hoveredMonster ?? FindMonsterAtTile(MouseTileX, MouseTileY);
                     if (monster != null)
@@ -158,7 +168,11 @@ namespace Client.Main.Controls
                     return;
 
                 if (!IsWalkable(newTile))
-                    return;
+                {
+                    if (FindWalkableTileNear(newTile) is not { } nearTile)
+                        return;
+                    newTile = nearTile;
+                }
 
                 // Don't allow movement if player is dead
                 if (!Walker.IsAlive())
@@ -169,6 +183,7 @@ namespace Client.Main.Controls
                 float height = Terrain.RequestTerrainHeight(worldX, worldY) + ExtraHeight;
                 _cursor.Position = new Vector3(worldX, worldY, height) + new Vector3(50f, 40f, 0);
                 Walker.MoveTo(newTile);
+                (Scene as Client.Main.Scenes.GameScene)?.MuHelper?.OnPlayerWalk();
                 _lastMoveTargetX = targetX;
                 _lastMoveTargetY = targetY;
 
@@ -238,6 +253,30 @@ namespace Client.Main.Controls
         }
 
         // --- Helper Methods ---
+
+        /// <summary>The walkable tile closest to a blocked one (a tap on a fence or a tree), at most 3 tiles away.</summary>
+        private Vector2? FindWalkableTileNear(Vector2 tile)
+        {
+            const int maxOffset = 3;
+            Vector2? best = null;
+            float bestScore = float.MaxValue;
+            for (int dy = -maxOffset; dy <= maxOffset; dy++)
+            {
+                for (int dx = -maxOffset; dx <= maxOffset; dx++)
+                {
+                    var candidate = new Vector2(tile.X + dx, tile.Y + dy);
+                    // Among equally close tiles take the one on the walker's side.
+                    float score = dx * dx + dy * dy + Vector2.Distance(candidate, Walker.Location) * 0.01f;
+                    if (score >= bestScore || candidate.X < 0 || candidate.Y < 0 ||
+                        candidate.X >= Constants.TERRAIN_SIZE || candidate.Y >= Constants.TERRAIN_SIZE || !IsWalkable(candidate))
+                        continue;
+                    best = candidate;
+                    bestScore = score;
+                }
+            }
+
+            return best;
+        }
 
         /// <summary>
         /// Calculates which terrain tile is under the mouse cursor by raycasting.

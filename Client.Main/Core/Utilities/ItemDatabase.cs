@@ -96,6 +96,7 @@ namespace Client.Main.Core.Utilities
                         height: height,
                         texturePath: texturePath)
                     {
+                        DisplayName = VietnameseTexts.ItemName(key.Item1, key.Item2),
                         DamageMin = item.DamageMin,
                         DamageMax = item.DamageMax,
                         MagicPower = item.MagicPower,
@@ -158,6 +159,7 @@ namespace Client.Main.Core.Utilities
 
                 data.Add((12, bundle), new ItemDefinition(bundle, $"Gói 10 {single.Name}", 1, 1, single.TexturePath)
                 {
+                    DisplayName = $"Gói 10 {single.DisplayName}",
                     Group = 12,
                     PackSize = 10,
                     AllowedClasses = single.AllowedClasses,
@@ -346,10 +348,10 @@ namespace Client.Main.Core.Utilities
         }
 
         public static string GetItemName(byte group, short id) =>
-            GetItemDefinition(group, id)?.Name;
+            GetItemDefinition(group, id)?.DisplayName;
 
         public static string GetItemName(ReadOnlySpan<byte> itemData) =>
-            GetItemDefinition(itemData)?.Name;
+            GetItemDefinition(itemData)?.DisplayName;
 
         public struct ItemDetails
         {

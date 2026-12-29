@@ -2260,7 +2260,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 return "item";
             }
 
-            string name = item.Definition?.Name ?? ItemDatabase.GetItemName(item.RawData) ?? "item";
+            string name = item.Definition?.DisplayName ?? ItemDatabase.GetItemName(item.RawData) ?? "item";
             if (item.Details.Level > 0)
             {
                 name += $" +{item.Details.Level}";

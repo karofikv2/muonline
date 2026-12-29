@@ -54,7 +54,11 @@ namespace Client.Main.Controls.UI.Game.Inventory
             44, 45, 46, 47, 48,
         };
         public int Id { get; set; } // Unique ID of the item type (e.g., from Item.bmd)
+        /// <summary>English name of the client data; code looks items up by it.</summary>
         public string Name { get; set; }
+        /// <summary>Name shown to the player.</summary>
+        public string DisplayName { get => _displayName ?? Name; set => _displayName = value; }
+        private string _displayName;
         public int Width { get; set; }  // Width in slots
         public int Height { get; set; } // Height in slots
         public string TexturePath { get; set; } // Path to the item's texture/model

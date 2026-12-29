@@ -252,7 +252,7 @@ namespace Client.Main.Core.Utilities.ItemTooltip
                 var entry = m_OptionData[i / MAXHARMONYJEWELOPTIONINDEX, i % MAXHARMONYJEWELOPTIONINDEX];
                 int b = i * ENTRY_SIZE;
                 entry.OptionType = BitConverter.ToInt32(data, b);
-                entry.Name = SourceBmd.Utf8Z(data, b + 4, NAME_SIZE);
+                entry.Name = VietnameseTexts.Option(SourceBmd.Utf8Z(data, b + 4, NAME_SIZE));
                 entry.Minlevel = BitConverter.ToInt32(data, b + 4 + NAME_SIZE);
                 for (int l = 0; l < LEVEL_COUNT; l++)
                 {

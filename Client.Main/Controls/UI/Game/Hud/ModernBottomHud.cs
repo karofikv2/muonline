@@ -893,7 +893,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             int currentLife = ItemDatabase.GetItemDurability(helperData);
             const int maxLife = 255;
             info = new CompanionLifeInfo(
-                GetCompanionName(definition.Id, definition.Name),
+                GetCompanionName(definition.Id, definition.DisplayName),
                 currentLife,
                 maxLife,
                 ResolveCompanionFillColor(currentLife, maxLife));
@@ -926,7 +926,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 int currentLife = ItemDatabase.GetItemDurability(itemData);
                 const int maxLife = 255;
                 info = new CompanionLifeInfo(
-                    GetCompanionName(definition.Id, definition.Name),
+                    GetCompanionName(definition.Id, definition.DisplayName),
                     currentLife,
                     maxLife,
                     ResolveCompanionFillColor(currentLife, maxLife));
@@ -940,8 +940,8 @@ namespace Client.Main.Controls.UI.Game.Hud
         {
             return itemId switch
             {
-                0 => "Guardian Angel",
-                1 => "Imp",
+                0 => "Thiên thần hộ mệnh",
+                1 => "Quỷ Imp",
                 2 => "Uniria",
                 3 => "Dinorant",
                 4 => "Dark Horse",
@@ -1174,7 +1174,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 }
                 else
                 {
-                    grouped[key] = (def.Name ?? $"Item {def.Group}/{def.Id}", def.TexturePath, stack, kvp.Key);
+                    grouped[key] = (def.DisplayName ?? $"Item {def.Group}/{def.Id}", def.TexturePath, stack, kvp.Key);
                 }
             }
 

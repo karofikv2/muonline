@@ -49,7 +49,7 @@ namespace Client.Main.Core.Utilities.ItemTooltip
                     var t = info[j, i];
                     t.m_iOptionID = BitConverter.ToInt32(data, o);
                     t.m_iOptionCategory = BitConverter.ToInt32(data, o + 4);
-                    t.m_szOptionName = SourceBmd.Utf8Z(data, o + 8, 64);
+                    t.m_szOptionName = VietnameseTexts.Option(SourceBmd.Utf8Z(data, o + 8, 64));
                     t.m_bOptionType = (sbyte)data[o + 72];
                     for (int v = 0; v < 5; v++) t.m_iOptionValue[v] = BitConverter.ToInt32(data, o + 76 + v * 4);
                     for (int v = 0; v < 6; v++) t.m_bySocketCheckInfo[v] = data[o + 96 + v];

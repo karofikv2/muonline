@@ -424,11 +424,11 @@ public sealed partial class SourceItemTooltip
         swprintf(TextNum, "\n"); TextNum++; SkipNum++;
 
         if (ip.Type == ITEM_ORB_OF_SUMMONING)
-            swprintf(TextNum, "%s %s", SkillName(30 + Level), GlobalText[102]);
+            swprintf(TextNum, "%s %s", GlobalText[102], SkillName(30 + Level));
         else if (ip.Type == ITEM_TRANSFORMATION_RING)
         {
             string monsterName = TransformationRingMonsterName(Level);
-            if (monsterName != null) swprintf(TextNum, "%s %s", monsterName, GlobalText[103]);
+            if (monsterName != null) swprintf(TextNum, "%s %s", GlobalText[103], monsterName);
         }
         else if (ip.Type == ITEM_DARK_HORSE_ITEM || ip.Type == ITEM_DARK_RAVEN_ITEM)
             swprintf(TextNum, "%s", p.Name);
@@ -439,8 +439,8 @@ public sealed partial class SourceItemTooltip
         }
         else if (ip.ExcellentFlags > 0)
         {
-            if (Level == 0) swprintf(TextNum, "%s %s", GlobalText[620], p.Name);
-            else swprintf(TextNum, "%s %s +%d", GlobalText[620], p.Name, Level);
+            if (Level == 0) swprintf(TextNum, "%s %s", p.Name, GlobalText[620]);
+            else swprintf(TextNum, "%s %s +%d", p.Name, GlobalText[620], Level);
         }
         else
         {

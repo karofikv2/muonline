@@ -117,7 +117,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
 
         public static string GetItemDisplayName(InventoryItem item)
         {
-            string name = item.Definition?.Name ?? "Unknown item";
+            string name = item.Definition?.DisplayName ?? "Unknown item";
             if (item.Details.IsExcellent) name = "Excellent " + name;
             else if (item.Details.IsAncient) name = "Ancient " + name;
             if (item.Details.Level > 0) name += $" +{item.Details.Level}";

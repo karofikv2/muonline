@@ -64,6 +64,9 @@ namespace Client.Main.Core.Utilities
                 Console.WriteLine($"GlobalText: failed to load text_eng.bmd: {ex.Message}");
             }
 
+            foreach (var (key, text) in VietnameseTexts.Lines)
+                result[key] = text;
+
             return result;
         }
 

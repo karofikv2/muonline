@@ -451,11 +451,11 @@ public sealed partial class SourceItemTooltip
         {
             if (Sell)
             {
-                long dwValue = ItemValue(ip, 0);
+                long dwValue = ItemPriceCalculator.ShopPrice(ItemValue(ip, 0));
                 Text = ConvertGold(dwValue);
                 string Text2 = "";
 
-                Text2 = ConvertTaxGold(ItemValue(ip, 0));
+                Text2 = ConvertTaxGold(dwValue);
                 swprintf(TextNum, GlobalText[1620], Text2, Text);
             }
             else
@@ -594,11 +594,11 @@ public sealed partial class SourceItemTooltip
         Color = TEXT_COLOR_YELLOW;
         switch (Level)
         {
-        case 0:swprintf(TextNum, "%s %s", GlobalText[168], p.Name); break;
-        case 1:swprintf(TextNum, "%s %s", GlobalText[169], p.Name); break;
-        case 2:swprintf(TextNum, "%s %s", GlobalText[167], p.Name); break;
-        case 3:swprintf(TextNum, "%s %s", GlobalText[166], p.Name); break;
-        case 4:swprintf(TextNum, "%s %s", GlobalText[1900], p.Name); break;
+        case 0:swprintf(TextNum, "%s %s", p.Name, GlobalText[168]); break;
+        case 1:swprintf(TextNum, "%s %s", p.Name, GlobalText[169]); break;
+        case 2:swprintf(TextNum, "%s %s", p.Name, GlobalText[167]); break;
+        case 3:swprintf(TextNum, "%s %s", p.Name, GlobalText[166]); break;
+        case 4:swprintf(TextNum, "%s %s", p.Name, GlobalText[1900]); break;
         }
     }
     else if (ip.Type == ITEM_LOCHS_FEATHER)
@@ -681,11 +681,11 @@ public sealed partial class SourceItemTooltip
     }
     else if (ip.Type == ITEM_ORB_OF_SUMMONING)
     {
-        swprintf(TextNum, "%s %s", SkillName(30 + Level), GlobalText[102]);
+        swprintf(TextNum, "%s %s", GlobalText[102], SkillName(30 + Level));
     }
     else if (ip.Type == ITEM_TRANSFORMATION_RING)
     {
-        { string monsterName = TransformationRingMonsterName(Level); if (monsterName != null) swprintf(TextNum, "%s %s", monsterName, GlobalText[103]); }
+        { string monsterName = TransformationRingMonsterName(Level); if (monsterName != null) swprintf(TextNum, "%s %s", GlobalText[103], monsterName); }
 
 
 
@@ -713,8 +713,8 @@ public sealed partial class SourceItemTooltip
     {
         switch (Level)
         {
-        case 0: swprintf(TextNum, "%s of %s", p.Name, GlobalText[1187]); break;
-        case 1: swprintf(TextNum, "%s of %s", p.Name, GlobalText[1214]); break;
+        case 0: swprintf(TextNum, "%s %s", p.Name, GlobalText[1187]); break;
+        case 1: swprintf(TextNum, "%s %s", p.Name, GlobalText[1214]); break;
         }
     }
     else if (ip.Type == ITEM_CAPE_OF_LORD)
@@ -845,7 +845,7 @@ public sealed partial class SourceItemTooltip
         string TextName = "";
         if (g_csItemOption.GetSetItemName(ref TextName, ip.Type, ip.AncientDiscriminator))
         {
-            TextName += p.Name;
+            TextName = p.Name + " " + TextName.Trim();
         }
         else
         {
@@ -855,9 +855,9 @@ public sealed partial class SourceItemTooltip
         if (ip.ExcellentFlags > 0)
         {
             if (Level == 0)
-                swprintf(TextNum, "%s %s", GlobalText[620], TextName);
+                swprintf(TextNum, "%s %s", TextName, GlobalText[620]);
             else
-                swprintf(TextNum, "%s %s +%d", GlobalText[620], TextName, Level);
+                swprintf(TextNum, "%s %s +%d", TextName, GlobalText[620], Level);
         }
         else
         {

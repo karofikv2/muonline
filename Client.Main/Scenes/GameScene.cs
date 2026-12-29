@@ -945,6 +945,7 @@ namespace Client.Main.Scenes
             // Handle attack clicks on monsters with proper validation
             if (!IsMouseInputConsumedThisFrame &&
                 !WorldHoverSystem.IsAltPressed() &&
+                !MuHelperState.IsRunning && // then a tap only says where to go
                 MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
                 MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released) // Fresh press
             {

@@ -213,6 +213,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             // diagonais que passam por cantos bloqueados (BuildDirectPath cortava reto e
             // atravessava). O alvo multi-tile mantém movimento contínuo / corrida.
             hero.MoveTo(target, sendToServer: true, usePathfinding: true);
+            (Scene as Client.Main.Scenes.GameScene)?.MuHelper?.OnPlayerWalk();
         }
 
         public override void Draw(GameTime gameTime)

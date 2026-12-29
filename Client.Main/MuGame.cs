@@ -1640,6 +1640,9 @@ namespace Client.Main
                 _lastValidMouseInBackBuffer = mouseBackBufferPos;
             }
 
+            if (OperatingSystem.IsAndroid())
+                ApplyTouchToMouse(scaleX, scaleY);
+
             // --- VIRTUAL MOUSE (UI) ---
 
             if (Touch.Count > 0)
@@ -1727,6 +1730,28 @@ namespace Client.Main
                 UpdateMouseRay();
                 _lastMouseRayCameraVersion = cameraVersion;
             }
+        }
+
+        /// <summary>
+        /// On Android the platform's mouse reports the button of a new touch one step before its position, so a tap acted
+        /// on the place of the tap before. The mouse is derived from the touch itself instead: both belong together.
+        /// </summary>
+        private void ApplyTouchToMouse(float scaleX, float scaleY)
+        {
+            var position = PrevMouseState.Position;
+            var left = Microsoft.Xna.Framework.Input.ButtonState.Released;
+            if (Touch.Count > 0)
+            {
+                var touch = Touch[0];
+                position = new Microsoft.Xna.Framework.Point((int)touch.Position.X, (int)touch.Position.Y);
+                if (touch.State is TouchLocationState.Pressed or TouchLocationState.Moved)
+                    left = Microsoft.Xna.Framework.Input.ButtonState.Pressed;
+            }
+
+            Mouse = new Microsoft.Xna.Framework.Input.MouseState(
+                position.X, position.Y, Mouse.ScrollWheelValue, left,
+                Mouse.MiddleButton, Mouse.RightButton, Mouse.XButton1, Mouse.XButton2);
+            MouseInBackBuffer = _lastValidMouseInBackBuffer = new Vector2(position.X * scaleX, position.Y * scaleY);
         }
 
         private void UpdateMouseRay()

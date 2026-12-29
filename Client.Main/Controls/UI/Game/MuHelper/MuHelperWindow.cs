@@ -179,8 +179,6 @@ namespace Client.Main.Controls.UI.Game.MuHelper
                 case 0:
                     rows.Add(Header("Săn quái"));
                     rows.Add(Numbers("Phạm vi săn quái", 1, 15, 1, " ô", () => c.HuntingRange, v => c.HuntingRange = v));
-                    rows.Add(Toggle("Quay về chỗ bắt đầu", () => c.ReturnToOriginalPosition, v => c.ReturnToOriginalPosition = v));
-                    rows.Add(Numbers("Rời chỗ tối đa", 0, 300, 5, " s", () => c.MaxSecondsAway, v => c.MaxSecondsAway = v));
                     rows.Add(Toggle("Đánh trả quái bắn xa", () => c.LongRangeCounterAttack, v => c.LongRangeCounterAttack = v));
                     rows.Add(Toggle("Tự vệ khi bị đánh", () => c.UseSelfDefense, v => c.UseSelfDefense = v));
                     rows.Add(Header("Quạ Đen (Dark Raven)"));
@@ -439,7 +437,7 @@ namespace Client.Main.Controls.UI.Game.MuHelper
             {
                 OrnateWidgets.InputFrame(sb, FieldBounds, _nameField.IsFocused, false, a);
                 if (string.IsNullOrEmpty(_nameField.Value) && !_nameField.IsFocused)
-                    OrnateDraw.TextLeft(sb, "Tên đồ, tiếng Anh, gõ một phần", new Rectangle(FieldBounds.X + 12, FieldBounds.Y, FieldBounds.Width - 20, FieldBounds.Height), 12.5f, OrnateStyle.TextDisabled, a);
+                    OrnateDraw.TextLeft(sb, "Tên đồ, gõ một phần", new Rectangle(FieldBounds.X + 12, FieldBounds.Y, FieldBounds.Width - 20, FieldBounds.Height), 12.5f, OrnateStyle.TextDisabled, a);
                 OrnateWidgets.Button(sb, AddBounds, "Thêm", new WidgetState(Clicks.IsHover(HitAdd), Clicks.IsPressed(HitAdd)), a, overhang: 0.3f);
             }
 

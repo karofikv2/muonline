@@ -139,9 +139,9 @@ namespace Client.Main.Controls.UI.Game.Common
 
             if (font != null && item.Definition.Name != null)
             {
-                string shortName = item.Definition.Name.Length > 5
-                    ? item.Definition.Name[..5] + ".."
-                    : item.Definition.Name;
+                string shortName = item.Definition.DisplayName.Length > 5
+                    ? item.Definition.DisplayName[..5] + ".."
+                    : item.Definition.DisplayName;
 
                 SpriteFont renderFont = GraphicsManager.GetUiFont(8f, out float scale) ?? font;
                 Vector2 size = renderFont.MeasureString(shortName) * scale;

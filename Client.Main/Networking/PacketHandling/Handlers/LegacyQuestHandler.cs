@@ -462,7 +462,7 @@ namespace Client.Main.Networking.PacketHandling.Handlers
                     {
                         return new QuestDialogControl.QuestItem
                         {
-                            Name = def.Name,
+                            Name = def.DisplayName,
                             Group = (byte)def.Group,
                             Id = (short)def.Id,
                             RequiredCount = requiredCount
