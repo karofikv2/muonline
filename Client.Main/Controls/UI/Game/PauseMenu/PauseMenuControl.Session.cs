@@ -317,6 +317,15 @@ namespace Client.Main.Controls.UI.Game.PauseMenu
 
         internal void HandleServerLogout(object sender, LogOutType type)
         {
+#if !IOS
+            // Not requested by this menu: the server took the character over (delegated hunting) and closes the session.
+            if (type == LogOutType.CloseGame && _logoutResponseHandler == null)
+            {
+                MuGame.Instance.Exit();
+                return;
+            }
+#endif
+
             if (type != LogOutType.BackToCharacterSelection || sender is not NetworkManager net ||
                 _characterListHandler != null)
                 return;

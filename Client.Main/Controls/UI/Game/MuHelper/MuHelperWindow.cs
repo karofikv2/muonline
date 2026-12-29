@@ -24,10 +24,12 @@ namespace Client.Main.Controls.UI.Game.MuHelper
         private const int InputY = RowsTop + VisibleRows * RowHeight + 8, InputHeight = 30;
         private const int ButtonY = WindowHeight - 62;
 
-        private const int HitSave = FirstHitId, HitStart = FirstHitId + 1, HitAdd = FirstHitId + 2, HitField = FirstHitId + 3;
+        private const int HitSave = FirstHitId, HitStart = FirstHitId + 1, HitAdd = FirstHitId + 2, HitField = FirstHitId + 3, HitDelegate = FirstHitId + 4;
         private const int HitTab = 100, HitRow = 1000;
         private const int PartRow = 0, PartLeft = 1, PartRight = 2, PartCenter = 3;
         private const int PickupTab = 3;
+        private const string DelegateCommand = "/uythac";
+        private const double DelegateWaitSeconds = 5;
 
         private static readonly string[] TabNames = { "Săn quái", "Chiêu", "Hỗ trợ", "Nhặt đồ" };
         private static readonly string[] SubConditions = { "Từ 2 con", "Từ 3 con", "Từ 4 con", "Từ 5 con" };
@@ -46,6 +48,7 @@ namespace Client.Main.Controls.UI.Game.MuHelper
         private int _scroll;
         private bool _dirty;
         private bool _nameFocused;
+        private DateTime _delegateUntilUtc; // the helper has to run before the server accepts the delegation
 
         public MuHelperWindow() : base(new Point(WindowWidth, WindowHeight))
         {
@@ -139,6 +142,29 @@ namespace Client.Main.Controls.UI.Game.MuHelper
             // The hunt loop runs with the configuration stored on the server; it is echoed before the start reply.
             if (_dirty) Save();
             _ = service.SendMuHelperStatusChangeAsync(false);
+        }
+
+        /// <summary>
+        /// Leaves the character hunting on the own server while the player is out of the game: starts the helper when needed,
+        /// then sends the command. The server answers with a message when it refuses, or closes the session.
+        /// </summary>
+        private void Delegate()
+        {
+            if (MuHelperState.IsRunning)
+            {
+                if (_dirty) Save();
+                SendDelegate();
+                return;
+            }
+
+            StartOrStop();
+            _delegateUntilUtc = DateTime.UtcNow.AddSeconds(DelegateWaitSeconds);
+        }
+
+        private void SendDelegate()
+        {
+            _delegateUntilUtc = default;
+            _ = MuGame.Network?.SendPublicChatMessageAsync(DelegateCommand);
         }
 
         private void AddName()
@@ -297,6 +323,7 @@ namespace Client.Main.Controls.UI.Game.MuHelper
         private static Rectangle ControlBounds(Rectangle row) => new(row.Right - ControlWidth - 6, row.Y, ControlWidth, row.Height);
         private Rectangle FieldBounds => At(Pad, InputY, WindowWidth - Pad * 2 - 116, InputHeight);
         private Rectangle AddBounds => At(WindowWidth - Pad - 106, InputY - 2, 106, InputHeight + 4);
+        private Rectangle DelegateBounds => At(Pad, InputY - 4, WindowWidth - Pad * 2, InputHeight + 8);
         private Rectangle SaveBounds => At(WindowWidth - Pad - 250, ButtonY, 120, 40);
         private Rectangle StartBounds => At(WindowWidth - Pad - 120, ButtonY, 120, 40);
 
@@ -308,6 +335,12 @@ namespace Client.Main.Controls.UI.Game.MuHelper
             {
                 if (!_nameField.IsFocused) _nameField.Focus();
                 if (Scene != null && Scene.FocusControl != _nameField) Scene.FocusControl = _nameField;
+            }
+
+            if (_delegateUntilUtc != default)
+            {
+                if (DateTime.UtcNow > _delegateUntilUtc) _delegateUntilUtc = default;
+                else if (MuHelperState.IsRunning) SendDelegate();
             }
 
             base.Update(gameTime);
@@ -336,6 +369,7 @@ namespace Client.Main.Controls.UI.Game.MuHelper
         {
             if (SaveBounds.Contains(p)) return HitSave;
             if (StartBounds.Contains(p)) return HitStart;
+            if (_tab != PickupTab && DelegateBounds.Contains(p)) return HitDelegate;
             if (_tab == PickupTab && AddBounds.Contains(p)) return HitAdd;
             if (_tab == PickupTab && FieldBounds.Contains(p)) return HitField;
 
@@ -376,6 +410,7 @@ namespace Client.Main.Controls.UI.Game.MuHelper
             BlurName();
             if (hit == HitSave) { PlayClickSound(); Save(); return; }
             if (hit == HitStart) { PlayClickSound(); StartOrStop(); return; }
+            if (hit == HitDelegate) { PlayClickSound(); Delegate(); return; }
             if (hit == HitAdd) { PlayClickSound(); AddName(); return; }
             if (hit >= HitTab && hit < HitRow)
             {
@@ -439,6 +474,12 @@ namespace Client.Main.Controls.UI.Game.MuHelper
                 if (string.IsNullOrEmpty(_nameField.Value) && !_nameField.IsFocused)
                     OrnateDraw.TextLeft(sb, "Tên đồ, gõ một phần", new Rectangle(FieldBounds.X + 12, FieldBounds.Y, FieldBounds.Width - 20, FieldBounds.Height), 12.5f, OrnateStyle.TextDisabled, a);
                 OrnateWidgets.Button(sb, AddBounds, "Thêm", new WidgetState(Clicks.IsHover(HitAdd), Clicks.IsPressed(HitAdd)), a, overhang: 0.3f);
+            }
+
+            else
+            {
+                OrnateWidgets.Button(sb, DelegateBounds, "Ủy thác: thoát game, nhân vật ở lại đánh",
+                    new WidgetState(Clicks.IsHover(HitDelegate), Clicks.IsPressed(HitDelegate)), a, overhang: 0.3f);
             }
 
             string status = MuHelperState.IsRunning
