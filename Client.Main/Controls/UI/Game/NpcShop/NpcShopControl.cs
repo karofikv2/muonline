@@ -934,6 +934,10 @@ namespace Client.Main.Controls.UI.Game
 
             // Prevent input when a modal dialog is open (e.g., sell confirmation)
             if (IsModalDialogOpen()) return;
+
+            // One tap shows the goods, the second one buys them. The first tap may be the one that focuses the window.
+            bool secondTap = _hoveredItem != null &&
+                             ItemTap.Press(this, _hoveredItem.GridPosition.Y * SHOP_COLUMNS + _hoveredItem.GridPosition.X, mouse.Position);
             if (Scene?.FocusControl != this) return;
 
             // Ignore shop clicks while dragging an item from inventory/vault (so a sell drop doesn't auto-buy a shop item)
@@ -946,7 +950,7 @@ namespace Client.Main.Controls.UI.Game
                 Scene?.SetMouseInputConsumed();
             }
 
-            if (_hoveredItem == null) return;
+            if (_hoveredItem == null || !secondTap) return;
 
             byte slot = (byte)(_hoveredItem.GridPosition.Y * SHOP_COLUMNS + _hoveredItem.GridPosition.X);
             var svc = MuGame.Network?.GetCharacterService();

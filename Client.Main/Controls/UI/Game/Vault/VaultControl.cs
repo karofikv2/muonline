@@ -1394,9 +1394,16 @@ namespace Client.Main.Controls.UI.Game
             bool leftJustPressed = mouse.LeftButton == ButtonState.Pressed &&
                                    prev.LeftButton == ButtonState.Released;
 
-            if (!leftJustPressed) return;
-
             Point mousePos = mouse.Position;
+
+            if (!leftJustPressed)
+            {
+                if (mouse.LeftButton != ButtonState.Pressed)
+                    ItemTap.Release(this);
+                else if (_draggedItem == null && _hoveredItem != null && ItemTap.Held(this, VaultTapKey(_hoveredItem), mousePos))
+                    BeginDrag(_hoveredItem);
+                return;
+            }
 
             if (IsSeason6 && _draggedItem == null)
             {
@@ -1419,7 +1426,9 @@ namespace Client.Main.Controls.UI.Game
             {
                 if (_hoveredItem != null)
                 {
-                    BeginDrag(_hoveredItem);
+                    // One tap shows the item, the second one sends it to the bag; holding it takes it into the hand.
+                    if (ItemTap.Press(this, VaultTapKey(_hoveredItem), mousePos))
+                        QuickMoveToInventory(_hoveredItem);
                     Scene?.SetMouseInputConsumed();
                 }
                 return;
@@ -1496,6 +1505,67 @@ namespace Client.Main.Controls.UI.Game
         // ═══════════════════════════════════════════════════════════════
         // DRAG & DROP
         // ═══════════════════════════════════════════════════════════════
+
+        private int VaultTapKey(InventoryItem item) => GetServerSlot(item, item.GridPosition);
+
+        private void QuickMoveToInventory(InventoryItem item)
+        {
+            if (InventoryControl.Instance is not { Visible: true } inventory)
+            {
+                BeginDrag(item);
+                return;
+            }
+
+            if (!inventory.TryFindQuickSlot(item, out Point slot))
+            {
+                RequestDialog.ShowInfo("Túi không còn chỗ cho món này.");
+                return;
+            }
+
+            BeginDrag(item);
+            MoveItemToInventory(slot, inventory);
+            _draggedItem = null;
+            _draggedOriginalSlot = new Point(-1, -1);
+        }
+
+        /// <summary>The vault slot number on the server for a square of the page that is shown.</summary>
+        public byte GetServerSlotAt(Point visualSlot) => (byte)GetServerSlotForVisualSlot(visualSlot);
+
+        /// <summary>First free vault slot for an item from the bag: the shown page first, then the other pages.</summary>
+        public bool TryFindQuickSlot(InventoryItem item, out byte serverSlot)
+        {
+            serverSlot = 0;
+            int width = item?.Definition?.Width ?? 1;
+            int height = item?.Definition?.Height ?? 1;
+            int pages = IsSeason6 ? Season6PageCount : 1;
+            for (int i = 0; i < pages; i++)
+            {
+                int page = (_season6Page + i) % pages;
+                int firstRow = IsSeason6 ? page * VisibleRows : 0;
+                Func<Point, bool> canPlace = i == 0
+                    ? p => CanPlaceAt(p, item)
+                    : p => IsFreeOnServer(new Rectangle(p.X, p.Y + firstRow, width, height));
+                if (ItemTap.TryReserve(this, Columns, VisibleRows, width, height, canPlace, out Point slot, firstRow))
+                {
+                    serverSlot = (byte)((firstRow + slot.Y) * Columns + slot.X);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsFreeOnServer(Rectangle area)
+        {
+            foreach (var (item, slot) in _serverSlots)
+            {
+                var used = new Rectangle(slot % Columns, slot / Columns, item.Definition?.Width ?? 1, item.Definition?.Height ?? 1);
+                if (used.Intersects(area))
+                    return false;
+            }
+
+            return true;
+        }
 
         private void BeginDrag(InventoryItem item)
         {

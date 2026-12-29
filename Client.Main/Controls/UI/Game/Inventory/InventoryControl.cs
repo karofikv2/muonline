@@ -240,9 +240,6 @@ namespace Client.Main.Controls.UI.Game.Inventory
         private Point _pickedItemOriginalGrid = new(-1, -1);
         private Point _pickedAtMousePos;
         private bool _itemDragMoved;
-        private const double HoldToUseMs = 550;
-        private const float HoldToUseMoveTolerance = 14f;
-        private double _pickedHoldMs;
 
         private bool _isDragging;
         private Point _dragOffset;
@@ -605,6 +602,8 @@ namespace Client.Main.Controls.UI.Game.Inventory
             bool leftPressed = MuGame.Instance.UiMouseState.LeftButton == ButtonState.Pressed;
             bool leftJustPressed = leftPressed && MuGame.Instance.PrevUiMouseState.LeftButton == ButtonState.Released;
             bool leftJustReleased = !leftPressed && MuGame.Instance.PrevUiMouseState.LeftButton == ButtonState.Pressed;
+            if (leftJustReleased)
+                ItemTap.Release(this);
 
             if (leftJustPressed && HandleChromeClick())
             {
@@ -665,9 +664,6 @@ namespace Client.Main.Controls.UI.Game.Inventory
                     HandleDropOutsideInventory();
                 }
             }
-
-            if (TryUseHeldItem(gameTime, leftPressed))
-                return;
 
             if (_pickedItemRenderer.Item != null && !_itemDragMoved)
             {
@@ -1641,17 +1637,18 @@ namespace Client.Main.Controls.UI.Game.Inventory
                             return;
                         }
 
-                        // Normal mode - pick up item
-                        _pickedItemRenderer.PickUpItem(_hoveredItem);
-                        _pickedItemOriginalGrid = _hoveredItem.GridPosition;
-                        _pickedAtMousePos = mousePos;
-                        _itemDragMoved = false;
-                        _pickedHoldMs = 0;
-                        RemoveItemFromGrid(_hoveredItem);
-                        _items.Remove(_hoveredItem);
-                        _hoveredItem = null;
-                        _pickedFromEquipSlot = -1;
+                        // One tap shows the item, the second one takes or moves it.
+                        if (ItemTap.Press(this, BagTapKey(_hoveredItem), mousePos))
+                            TakeOrMoveBagItem(_hoveredItem, mousePos);
                     }
+                }
+
+                else if (MuGame.Instance.UiMouseState.LeftButton == ButtonState.Pressed &&
+                         _hoveredItem != null && _pickedItemRenderer.Item == null &&
+                         ItemTap.Held(this, BagTapKey(_hoveredItem), mousePos))
+                {
+                    HoldBagItem(_hoveredItem, mousePos);
+                    return;
                 }
 
                 bool rightJustPressed = MuGame.Instance.UiMouseState.RightButton == ButtonState.Pressed &&
@@ -1721,7 +1718,10 @@ namespace Client.Main.Controls.UI.Game.Inventory
                                 return;
                             }
 
-                            // Normal mode - pick up equipped item
+                            // Worn items always go into the hand, on the second tap.
+                            if (!ItemTap.Press(this, _hoveredEquipSlot, mousePos))
+                                return;
+
                             _pickedItemRenderer.PickUpItem(eqItem);
                             _equippedItems.Remove((byte)_hoveredEquipSlot);
                             _pickedFromEquipSlot = _hoveredEquipSlot;
@@ -1735,33 +1735,134 @@ namespace Client.Main.Controls.UI.Game.Inventory
             }
         }
 
-        /// <summary>
-        /// Touch has no right button: holding a finger still on a bag item puts it back and uses it.
-        /// </summary>
-        private bool TryUseHeldItem(GameTime gameTime, bool leftPressed)
+        private static int BagTapKey(InventoryItem item) =>
+            InventorySlotOffsetConstant + (item.GridPosition.Y * Columns) + item.GridPosition.X;
+
+        private void PickUpBagItem(InventoryItem item, Point mousePos)
         {
-            if (!OperatingSystem.IsAndroid() || !leftPressed || _pickedItemOriginalGrid.X < 0 ||
-                _pickedItemRenderer.Item is not { } held)
+            _pickedItemRenderer.PickUpItem(item);
+            _pickedItemOriginalGrid = item.GridPosition;
+            _pickedAtMousePos = mousePos;
+            _itemDragMoved = false;
+            RemoveItemFromGrid(item);
+            _items.Remove(item);
+            _hoveredItem = null;
+            _pickedFromEquipSlot = -1;
+        }
+
+        /// <summary>True while a window is open that a bag item can jump to.</summary>
+        private bool HasQuickMoveTarget() =>
+            Trade.TradeControl.Instance is { Visible: true } ||
+            ChaosMixControl.Instance is { Visible: true } ||
+            VaultControl.Instance is { Visible: true } ||
+            OwnPlayerShopEditor != null ||
+            NpcShopControl.Instance is { Visible: true };
+
+        /// <summary>Second tap on a bag item: it jumps to the open window, or into the hand when there is none.</summary>
+        private void TakeOrMoveBagItem(InventoryItem item, Point mousePos)
+        {
+            if (!HasQuickMoveTarget() || !_network_manager_exists())
             {
-                _pickedHoldMs = 0;
-                return false;
+                PickUpBagItem(item, mousePos);
+                return;
             }
 
-            var finger = ToLayout(MuGame.Instance.UiMouseState.Position);
-            if (Vector2.Distance(finger.ToVector2(), _pickedAtMousePos.ToVector2()) > HoldToUseMoveTolerance)
+            Scene?.SetMouseInputConsumed();
+            byte fromSlot = (byte)BagTapKey(item);
+            int width = item.Definition?.Width ?? 1;
+            int height = item.Definition?.Height ?? 1;
+
+            if (Trade.TradeControl.Instance is { Visible: true } trade)
             {
-                _pickedHoldMs = double.NegativeInfinity; // It's a drag now, until the finger is lifted.
-                return false;
+                if (!trade.TryFindQuickSlot(item, out var tradeSlot))
+                {
+                    RequestDialog.ShowInfo("Ô giao dịch không còn chỗ cho món này.");
+                    return;
+                }
+
+                TakeOutOfBag(item);
+                trade.AcceptItemFromInventory(item, tradeSlot, fromSlot);
             }
+            else if (ChaosMixControl.Instance is { Visible: true } chaos)
+            {
+                if (!ItemTap.TryReserve(chaos, ChaosMixControl.Columns, ChaosMixControl.Rows, width, height,
+                        p => chaos.CanPlaceAt(p, item), out var chaosSlot))
+                {
+                    RequestDialog.ShowInfo("Máy ghép không còn chỗ cho món này.");
+                    return;
+                }
 
-            _pickedHoldMs += gameTime.ElapsedGameTime.TotalMilliseconds;
-            if (_pickedHoldMs < HoldToUseMs)
-                return false;
+                TakeOutOfBag(item);
+                SendBagItemToStorage(item, fromSlot, chaos.StorageKind,
+                    (byte)(chaosSlot.Y * ChaosMixControl.Columns + chaosSlot.X), state => state.RaiseChaosMachineItemsChanged());
+            }
+            else if (VaultControl.Instance is { Visible: true } vault)
+            {
+                if (!vault.TryFindQuickSlot(item, out byte vaultSlot))
+                {
+                    RequestDialog.ShowInfo("Rương không còn chỗ cho món này.");
+                    return;
+                }
 
-            _pickedHoldMs = 0;
-            RestorePickedItemToOriginalLocation();
-            UseBagItem(held);
-            return true;
+                TakeOutOfBag(item);
+                SendBagItemToStorage(item, fromSlot, ItemStorageKind.Vault, vaultSlot, state => state.RaiseVaultItemsChanged());
+            }
+            else if (OwnPlayerShopEditor is { } ownShop)
+            {
+                ownShop.QuickAdd(item, fromSlot);
+            }
+            else
+            {
+                var originalGrid = item.GridPosition;
+                TakeOutOfBag(item);
+                ShowSellConfirmation(item, fromSlot, originalGrid, -1);
+            }
+        }
+
+        private void TakeOutOfBag(InventoryItem item)
+        {
+            RemoveItemFromGrid(item);
+            _items.Remove(item);
+            _hoveredItem = null;
+        }
+
+        private void SendBagItemToStorage(InventoryItem item, byte fromSlot, ItemStorageKind storage, byte toSlot,
+            Action<Core.Client.CharacterState> refreshStorage)
+        {
+            var svc = _networkManager.GetCharacterService();
+            var raw = item.RawData ?? Array.Empty<byte>();
+            var state = _networkManager.GetCharacterState();
+            state.StashPendingInventoryMove(fromSlot, fromSlot);
+
+            _ = Task.Run(async () =>
+            {
+                await svc.SendStorageItemMoveAsync(ItemStorageKind.Inventory, fromSlot, storage, toSlot, _networkManager.TargetVersion, raw);
+                await Task.Delay(1200);
+                if (_networkManager != null && state.IsInventoryMovePending(fromSlot, fromSlot))
+                {
+                    MuGame.ScheduleOnMainThread(() =>
+                    {
+                        state.RaiseInventoryChanged();
+                        refreshStorage(state);
+                    });
+                }
+            });
+        }
+
+        /// <summary>First free bag slot for an item that jumps back from the vault, the chaos machine or a trade.</summary>
+        public bool TryFindQuickSlot(InventoryItem item, out Point slot) =>
+            ItemTap.TryReserve(this, Columns, Rows, item?.Definition?.Width ?? 1, item?.Definition?.Height ?? 1,
+                p => CanPlaceItem(item, p), out slot);
+
+        /// <summary>
+        /// Holding a finger still on a bag item: takes it into the hand while another item window is open, otherwise uses it.
+        /// </summary>
+        private void HoldBagItem(InventoryItem item, Point mousePos)
+        {
+            if (HasQuickMoveTarget())
+                PickUpBagItem(item, mousePos);
+            else if (OperatingSystem.IsAndroid())
+                UseBagItem(item);
         }
 
         private void UseBagItem(InventoryItem item)
@@ -1852,7 +1953,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
                 var drop = vault.GetSlotAtScreenPosition(MuGame.Instance.UiMouseState.Position);
                 if (drop.X >= 0 && vault.CanPlaceAt(drop, item))
                 {
-                    byte toSlot = (byte)(drop.Y * 8 + drop.X);
+                    byte toSlot = vault.GetServerSlotAt(drop);
                     var svc = _networkManager.GetCharacterService();
                     var raw = item.RawData ?? Array.Empty<byte>();
                     var state = _networkManager.GetCharacterState();
@@ -3006,7 +3107,7 @@ namespace Client.Main.Controls.UI.Game.Inventory
             }
             else if (_hoveredEquipSlot < 0 && OwnPlayerShopEditor != null)
             {
-                lines.Add(("Kéo sang để bày bán", Theme.TextGold));
+                lines.Add(("Bấm 2 lần để bày bán", Theme.TextGold));
             }
             byte tooltipSlot = (byte)(_hoveredEquipSlot >= 0
                 ? _hoveredEquipSlot

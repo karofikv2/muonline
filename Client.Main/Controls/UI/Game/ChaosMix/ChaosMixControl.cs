@@ -820,6 +820,10 @@ namespace Client.Main.Controls.UI.Game
         {
             if (!leftJustPressed)
             {
+                if (MuGame.Instance.UiMouseState.LeftButton != ButtonState.Pressed)
+                    ItemTap.Release(this);
+                else if (_draggedItem == null && _hoveredItem != null && ItemTap.Held(this, ChaosTapKey(_hoveredItem), mousePos))
+                    BeginDrag(_hoveredItem);
                 return;
             }
 
@@ -835,7 +839,9 @@ namespace Client.Main.Controls.UI.Game
 
                 if (_hoveredItem != null)
                 {
-                    BeginDrag(_hoveredItem);
+                    // One tap shows the item, the second one sends it to the bag; holding it takes it into the hand.
+                    if (ItemTap.Press(this, ChaosTapKey(_hoveredItem), mousePos))
+                        QuickMoveToInventory(_hoveredItem);
                     Scene?.SetMouseInputConsumed();
                 }
                 return;
@@ -1502,6 +1508,28 @@ namespace Client.Main.Controls.UI.Game
 
             bool valid = CanPlaceAt(_pendingDropSlot, dragged);
             return valid ? Theme.Success * 0.25f : Theme.Danger * 0.25f;
+        }
+
+        private static int ChaosTapKey(InventoryItem item) => item.GridPosition.Y * Columns + item.GridPosition.X;
+
+        private void QuickMoveToInventory(InventoryItem item)
+        {
+            if (InventoryControl.Instance is not { Visible: true } inventory)
+            {
+                BeginDrag(item);
+                return;
+            }
+
+            if (!inventory.TryFindQuickSlot(item, out Point slot))
+            {
+                RequestDialog.ShowInfo("Túi không còn chỗ cho món này.");
+                return;
+            }
+
+            BeginDrag(item);
+            MoveItemToInventory(slot, inventory);
+            _draggedItem = null;
+            _draggedOriginalSlot = new Point(-1, -1);
         }
 
         private void BeginDrag(InventoryItem item)

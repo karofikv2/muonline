@@ -1337,9 +1337,17 @@ namespace Client.Main.Controls.UI.Game.Trade
                 return;
             }
 
-            if (!leftJustPressed) return;
-
             var mousePos = MuGame.Instance.UiMouseState.Position;
+
+            if (!leftJustPressed)
+            {
+                if (MuGame.Instance.UiMouseState.LeftButton != ButtonState.Pressed)
+                    ItemTap.Release(this);
+                else if (_draggedItem == null && _hoveredItem != null && !_hoverIsPartnerGrid &&
+                         ItemTap.Held(this, TradeTapKey(_hoveredItem), mousePos))
+                    BeginDrag(_hoveredItem);
+                return;
+            }
 
             // Money input focus
             if (_moneyInputHovered && _draggedItem == null)
@@ -1361,9 +1369,65 @@ namespace Client.Main.Controls.UI.Game.Trade
             var myGridScreen = Translate(_myGridRect);
             if (myGridScreen.Contains(mousePos) && _hoveredItem != null && !_hoverIsPartnerGrid)
             {
-                BeginDrag(_hoveredItem);
+                // One tap shows the item, the second one sends it to the bag; holding it takes it into the hand.
+                if (ItemTap.Press(this, TradeTapKey(_hoveredItem), mousePos))
+                    QuickMoveToInventory(_hoveredItem);
                 Scene?.SetMouseInputConsumed();
                 return;
+            }
+        }
+
+        private static int TradeTapKey(InventoryItem item) => item.GridPosition.Y * TRADE_COLUMNS + item.GridPosition.X;
+
+        /// <summary>First free square of the player's own trade grid.</summary>
+        public bool TryFindQuickSlot(InventoryItem item, out Point slot) =>
+            ItemTap.TryReserve(this, TRADE_COLUMNS, TRADE_ROWS, item?.Definition?.Width ?? 1, item?.Definition?.Height ?? 1,
+                p => CanPlaceAt(p, item), out slot);
+
+        private void QuickMoveToInventory(InventoryItem item)
+        {
+            if (InventoryControl.Instance is not { Visible: true } inventory)
+            {
+                BeginDrag(item);
+                return;
+            }
+
+            if (!inventory.TryFindQuickSlot(item, out Point slot))
+            {
+                RequestDialog.ShowInfo("Túi không còn chỗ cho món này.");
+                return;
+            }
+
+            BeginDrag(item);
+            MoveDraggedToInventory(slot);
+            _draggedItem = null;
+            _draggedOriginalSlot = new Point(-1, -1);
+        }
+
+        private void MoveDraggedToInventory(Point invSlot)
+        {
+            // Calculate trade slot and target inventory slot
+            byte tradeSlot = (byte)(_draggedOriginalSlot.Y * TRADE_COLUMNS + _draggedOriginalSlot.X);
+            byte targetInventorySlot = (byte)(InventoryControl.InventorySlotOffsetConstant + (invSlot.Y * InventoryControl.Columns) + invSlot.X);
+            var svc = _networkManager?.GetCharacterService();
+            var state = _networkManager?.GetCharacterState();
+            if (svc != null && state != null)
+            {
+                byte[] raw = _draggedItem.RawData ?? Array.Empty<byte>();
+
+                state.RemoveMyTradeItem(tradeSlot);
+                EnqueueTradeSend(async () =>
+                {
+                    await svc.SendStorageItemMoveAsync(
+                        ItemStorageKind.Trade,
+                        tradeSlot,
+                        ItemStorageKind.Inventory,
+                        targetInventorySlot,
+                        _networkManager.TargetVersion,
+                        raw);
+                });
+
+                MuGame.ScheduleOnMainThread(() => state.RaiseInventoryChanged());
             }
         }
 
@@ -1407,30 +1471,7 @@ namespace Client.Main.Controls.UI.Game.Trade
                 Point invSlot = inventory.GetSlotAtScreenPositionPublic(mousePos);
                 if (invSlot.X >= 0 && inventory.CanPlaceAt(invSlot, _draggedItem))
                 {
-                    // Calculate trade slot and target inventory slot
-                    byte tradeSlot = (byte)(_draggedOriginalSlot.Y * TRADE_COLUMNS + _draggedOriginalSlot.X);
-                    byte targetInventorySlot = (byte)(InventoryControl.InventorySlotOffsetConstant + (invSlot.Y * InventoryControl.Columns) + invSlot.X);
-                    var svc = _networkManager?.GetCharacterService();
-                    var state = _networkManager?.GetCharacterState();
-                    if (svc != null && state != null)
-                    {
-                        byte[] raw = _draggedItem.RawData ?? Array.Empty<byte>();
-
-                        state.RemoveMyTradeItem(tradeSlot);
-                        EnqueueTradeSend(async () =>
-                        {
-                            await svc.SendStorageItemMoveAsync(
-                                ItemStorageKind.Trade,
-                                tradeSlot,
-                                ItemStorageKind.Inventory,
-                                targetInventorySlot,
-                                _networkManager.TargetVersion,
-                                raw);
-                        });
-
-                        MuGame.ScheduleOnMainThread(() => state.RaiseInventoryChanged());
-                    }
-
+                    MoveDraggedToInventory(invSlot);
                     dropped = true;
                 }
             }
