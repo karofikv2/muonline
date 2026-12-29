@@ -507,6 +507,15 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
                 GetIndex = () => UiThemeManager.CurrentId == UiThemeId.Classic ? 1 : 0,
                 SetIndex = i => UiThemeManager.SetTheme(i == 1 ? UiThemeId.Classic : UiThemeId.Modern)
             },
+            new SettingHeader { Label = "Nhân vật" },
+            new SettingChoice
+            {
+                Label = "Hình cánh cấp 4",
+                Description = "Đổi kiểu cánh cấp 4, chỉ số giữ nguyên.",
+                Choices = Core.Utilities.Level4Wings.LookNames,
+                GetIndex = () => Core.Utilities.Level4Wings.Look,
+                SetIndex = SettingsActions.ApplyLevel4WingLook
+            },
             new SettingHeader { Label = "Di chuyển và góc nhìn" },
             new SettingToggle
             {

@@ -197,6 +197,13 @@ namespace Client.Main.Controls.UI.Game.PauseMenu.Settings
             }
         }
 
+        public static void ApplyLevel4WingLook(int look)
+        {
+            Core.Utilities.Level4Wings.SetLook(look);
+            if (MuGame.Instance?.ActiveScene is GameScene { Hero: { } hero })
+                hero.EquippedWings?.ReloadItemModel();
+        }
+
         public static void ApplyDebugPanelSetting()
         {
             if (MuGame.Instance?.ActiveScene is BaseScene scene && scene.DebugPanel != null)

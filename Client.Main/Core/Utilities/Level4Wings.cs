@@ -15,6 +15,59 @@ namespace Client.Main.Core.Utilities
         // Angel, Devil, Genius, Destruction, Control, Eternal, Judgment
         private static readonly short[] ThirdWings = { 37, 36, 38, 39, 40, 43, 50 };
 
+        /// <summary>
+        /// Looks for the level 4 wings, all from the client data. A null file means the wing of the class: Magic Gladiator
+        /// gets Wings of Punishment, the wing later seasons give this class, the others keep their own.
+        /// </summary>
+        private static readonly (string Label, string File)[] Looks =
+        {
+            ("Theo class", null),
+            ("Punishment (đỏ pha lê)", "Wing504.bmd"),
+            ("Annihilation (gốc MG)", "Wing404.bmd"),
+            ("Destruction (đỏ)", "Wing502.bmd"),
+            ("Virtue (vàng)", "Wing501.bmd"),
+            ("Fantasy (tím hồng)", "Wing503.bmd"),
+            ("Barrier (tím)", "Wing506.bmd"),
+            ("Condemnation (lửa cam)", "Wing55.bmd"),
+            ("Fate (bướm xanh)", "Wing53.bmd"),
+            ("Genius (bướm tím)", "Wing403.bmd"),
+            ("Eternal (lông tím)", "Wing406.bmd"),
+            ("Blood (đỏ nâu)", "guncrasherwing4th.bmd"),
+            ("Storm (trắng xanh)", "ManaBurstWing.bmd"),
+            ("Angel", "Wing401.bmd"),
+            ("Devil", "Wing402.bmd"),
+            ("Angel and Devil", "angel_devil_wing.bmd"),
+            ("Conqueror", "ConquerorWing.bmd"),
+            ("Chaos", "chaoswing.bmd"),
+            ("Magic", "magic_wing.bmd"),
+            ("Life", "flamewing.bmd"),
+            ("Power", "WingsOfPower.bmd"),
+            ("Crimson", "Wing511.bmd"),
+            ("Inevitability", "Wing509.bmd"),
+            ("Jaan", "Wing510.bmd"),
+            ("Eternity", "Wing513.bmd"),
+        };
+
+        private const short MagicGladiatorWing = 417;
+        private const string MagicGladiatorFile = "Wing504.bmd";
+
+        public static System.Collections.Generic.IReadOnlyList<string> LookNames { get; } = System.Array.ConvertAll(Looks, l => l.Label);
+
+        public static int Look { get; private set; }
+
+        /// <summary>Model of the wing with the chosen look; <paramref name="own"/> is the model of the item table.</summary>
+        public static string GetModelPath(int number, string own)
+        {
+            string file = Looks[Look].File ?? (number == MagicGladiatorWing ? MagicGladiatorFile : null);
+            return file == null ? own : "Item/" + file;
+        }
+
+        public static void SetLook(int index)
+        {
+            Look = System.Math.Clamp(index, 0, Looks.Length - 1);
+            ItemDatabase.RefreshLevel4WingModels();
+        }
+
         public static bool Contains(int group, int number) => group == Group && number is >= First and <= Last;
 
         public static bool IsThirdWing(int group, int number) => group == Group && System.Array.IndexOf(ThirdWings, (short)number) >= 0;

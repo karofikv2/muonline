@@ -143,9 +143,10 @@ namespace Client.Main.Objects.Wings
                 return CapeClothKind.CapeOfEmperor;
             if (path.Contains("DarkLordRobe", StringComparison.OrdinalIgnoreCase))
                 return CapeClothKind.CapeOfLord;
-            if (path.Contains("Wing51", StringComparison.OrdinalIgnoreCase))
+            // Exact names: Wing501.bmd to Wing514.bmd are other wings.
+            if (path.EndsWith("Wing51.bmd", StringComparison.OrdinalIgnoreCase))
                 return CapeClothKind.CapeOfOverrule;
-            if (path.Contains("Wing50", StringComparison.OrdinalIgnoreCase))
+            if (path.EndsWith("Wing50.bmd", StringComparison.OrdinalIgnoreCase))
                 return CapeClothKind.CapeOfFighter;
 
             return CapeClothKind.None;

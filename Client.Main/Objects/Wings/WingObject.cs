@@ -248,6 +248,16 @@ namespace Client.Main.Objects.Wings
             UpdateStatusAfterAsyncResolve(resolvedModel != null);
         }
 
+        /// <summary>Loads the model of the current item again after its look was changed.</summary>
+        public void ReloadItemModel()
+        {
+            if (itemIndex < 0)
+                return;
+
+            int changeVersion = Interlocked.Increment(ref _changeVersion);
+            _ = OnChangeIndex(itemIndex, changeVersion);
+        }
+
         private async Task OnChangeIndex(short requestedItemIndex, int changeVersion)
         {
             if (!IsCurrentChangeVersion(changeVersion))
@@ -284,6 +294,13 @@ namespace Client.Main.Objects.Wings
                 string normalized = NormalizeItemModelPath(modelPath);
                 modelPath = normalized;
                 resolvedModel = await BMDLoader.Instance.Prepare(normalized);
+
+                if (resolvedModel == null && Level4Wings.Contains(12, requestedItemIndex) &&
+                    ItemDatabase.GetOwnLevel4WingModel(requestedItemIndex) is { } ownModel)
+                {
+                    modelPath = NormalizeItemModelPath(ownModel);
+                    resolvedModel = await BMDLoader.Instance.Prepare(modelPath);
+                }
 
                 if (resolvedModel == null && normalized.EndsWith("DarkLordRobe.bmd", StringComparison.OrdinalIgnoreCase))
                 {

@@ -129,6 +129,8 @@ namespace Client.Main.Core.Utilities
 
                     if (Level4Wings.Contains(key.Item1, key.Item2))
                     {
+                        s_level4WingModels[key.Item2] = definition.TexturePath;
+                        definition.TexturePath = Level4Wings.GetModelPath(key.Item2, definition.TexturePath);
                         definition.RequiredLevel = Level4Wings.RequiredLevel;
                         definition.RequireClass = Array.ConvertAll(definition.RequireClass, c => c == 0 ? (byte)0 : (byte)Level4Wings.ThirdClass);
                     }
@@ -145,6 +147,26 @@ namespace Client.Main.Core.Utilities
 
             return data;
         }
+
+        private static readonly Dictionary<short, string> s_level4WingModels = new();
+
+        /// <summary>Applies the chosen look to the loaded level 4 wings; a table loaded later picks it up by itself.</summary>
+        public static void RefreshLevel4WingModels()
+        {
+            if (!_definitionsTask.IsValueCreated)
+                return;
+
+            var definitions = Definitions; // waits for a table that is still loading
+            foreach (var (number, own) in s_level4WingModels)
+            {
+                if (definitions.TryGetValue((Level4Wings.Group, number), out var definition))
+                    definition.TexturePath = Level4Wings.GetModelPath(number, own);
+            }
+        }
+
+        /// <summary>The model of the item table, used when the chosen look is missing in the client data.</summary>
+        public static string GetOwnLevel4WingModel(short number)
+            => s_level4WingModels.TryGetValue(number, out var own) ? own : null;
 
         /// <summary>
         /// The item table of the client data has no jewel bundles (group 12), so bundles from shops and mixes stayed
