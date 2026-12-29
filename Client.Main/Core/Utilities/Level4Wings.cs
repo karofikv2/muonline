@@ -65,6 +65,15 @@ namespace Client.Main.Core.Utilities
             return System.Array.Exists(Looks, l => string.Equals(l.File, file, System.StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// Models which belong on the neck bone instead of the wing bone: the capes of level 4 (Wing405, Wing407) and
+        /// every wing of level 5 (Wing501 and higher). Their origin lies between the shoulders and their back is -Y.
+        /// </summary>
+        public static bool HangsFromNeck(string path) =>
+            path != null && System.Text.RegularExpressions.Regex.IsMatch(
+                System.IO.Path.GetFileName(path.Replace('\\', '/')), @"^wing(405|407|5\d\d)\.bmd$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
         public static void SetLook(int index)
         {
             Look = System.Math.Clamp(index, 0, Looks.Length - 1);

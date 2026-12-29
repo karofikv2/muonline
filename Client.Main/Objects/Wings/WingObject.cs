@@ -244,6 +244,8 @@ namespace Client.Main.Objects.Wings
                 return;
 
             ApplyWingState();
+            if (Level4Wings.HangsFromNeck(modelPath))
+                AttachToNeck();
             Model = resolvedModel;
             UpdateStatusAfterAsyncResolve(resolvedModel != null);
         }
@@ -341,6 +343,8 @@ namespace Client.Main.Objects.Wings
             else
             {
                 ApplyWingState();
+                if (Level4Wings.HangsFromNeck(modelPath))
+                    AttachToNeck();
                 Model = resolvedModel;
             }
 
@@ -392,6 +396,19 @@ namespace Client.Main.Objects.Wings
             BlendMeshState = BlendState.Additive;
             RenderShadow = profile.RigidAttachment.Visible || !clothReady;
             InvalidateBuffers(BufferFlagAll);
+        }
+
+        /// <summary>
+        /// The level 4 capes and the wings of level 5 are made for the neck bone, turned like the Cape of Emperor.
+        /// On the usual wing bone they stand back to front, in front of the chest.
+        /// </summary>
+        private void AttachToNeck()
+        {
+            SaveBaseState(); // ApplyWingState puts it back for the next wing
+            LinkParentAnimation = false;
+            ParentBoneLink = CapeBoneLink;
+            Position = new Vector3(-47f, -7f, 0f);
+            Angle = new Vector3(0f, MathHelper.PiOver2, 0f);
         }
 
         private void ApplyWingState()
