@@ -1715,8 +1715,14 @@ namespace Client.Main.Networking.Services
         /// <summary>
         /// Sends EnterOnGatekeeperRequest (C1 D0 08) to enter Balgass Refuge during 3rd class quest.
         /// </summary>
-        public async Task SendEnterOnGatekeeperRequestAsync()
+        public async Task SendEnterOnGatekeeperRequestAsync(ushort npcNetworkId)
         {
+            // The server only lets a player in who talks to the gatekeeper.
+            if (!await SendTalkToNpcRequestAsync(npcNetworkId))
+            {
+                return;
+            }
+
             if (!_connectionManager.IsConnected)
             {
                 _logger.LogError("Not connected - cannot send EnterOnGatekeeperRequest.");

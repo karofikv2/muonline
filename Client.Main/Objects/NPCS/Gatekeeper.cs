@@ -55,7 +55,7 @@ namespace Client.Main.Objects.NPCS
 
             RequestDialog.Show(
                 "Vào Refuge of Balgass?",
-                onAccept: () => _ = svc.SendEnterOnGatekeeperRequestAsync(),
+                onAccept: () => _ = svc.SendEnterOnGatekeeperRequestAsync(NetworkId),
                 onReject: () => { },
                 acceptText: "Vào",
                 rejectText: "Thôi");
