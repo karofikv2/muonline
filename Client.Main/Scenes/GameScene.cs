@@ -474,6 +474,9 @@ namespace Client.Main.Scenes
             var eventPanel = new EventScheduleControl();
             Controls.Add(eventPanel);
             _classicTouchMenu.EventPanel = eventPanel;
+            var rankingPanel = new RankingControl();
+            Controls.Add(rankingPanel);
+            _classicTouchMenu.RankingPanel = rankingPanel;
             _activeBuffsPanel = new ActiveBuffsPanel(characterState, _currentLocationControl);
             Controls.Add(_activeBuffsPanel);
 

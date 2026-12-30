@@ -39,6 +39,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private static int MenuBtnCX => UiScaler.VirtualSize.X - MarginRight - GearSize / 2;
         private static int NotifBtnCX => MenuBtnCX - GearSize - BtnGap;
         private static int ClockBtnCX => NotifBtnCX - GearSize - BtnGap;
+        private static int RankBtnCX => ClockBtnCX - GearSize - BtnGap;
         private const int Row1CY = MarginTop + GearSize / 2;                           // ~44
         private const int Row2CY = Row1CY + GearSize + BtnGap;                         // ~117
         // Menu and notification occupy row 1; bag occupies row 2 below the menu.
@@ -85,6 +86,9 @@ namespace Client.Main.Controls.UI.Game.Hud
         /// <summary>The clock button toggles the window with the event times.</summary>
         public Map.EventScheduleControl EventPanel { get; set; }
 
+        /// <summary>The podium button toggles the ranking window.</summary>
+        public Map.RankingControl RankingPanel { get; set; }
+
         /// <summary>The Skill entry toggles the Skill Imprint screen.</summary>
         public SkillImprintControl ImprintPanel { get; set; }
 
@@ -103,6 +107,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         private Rectangle _bagRect;
         private Rectangle _notifRect;
         private Rectangle _clockRect;
+        private Rectangle _rankRect;
         private readonly MenuEntry[] _entries;
         private readonly Texture2D[] _entryTex;
         private readonly Rectangle[] _entryRects;
@@ -334,6 +339,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             var bounds = Rectangle.Union(_gearRect, _bagRect);
             bounds = Rectangle.Union(bounds, _notifRect);
             bounds = Rectangle.Union(bounds, _clockRect);
+            bounds = Rectangle.Union(bounds, _rankRect);
             if (_open)
             {
                 for (int i = 0; i < _entryRects.Length; i++)
@@ -356,6 +362,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             // Upper-right corner: notification and menu on row 1, bag on row 2.
             _notifRect = new Rectangle(NotifBtnCX - GearSize / 2, Row1CY - GearSize / 2, GearSize, GearSize);
             _clockRect = new Rectangle(ClockBtnCX - GearSize / 2, Row1CY - GearSize / 2, GearSize, GearSize);
+            _rankRect = new Rectangle(RankBtnCX - GearSize / 2, Row1CY - GearSize / 2, GearSize, GearSize);
             _gearRect = new Rectangle(MenuBtnCX - GearSize / 2, MenuBtnCY - GearSize / 2, GearSize, GearSize);
             _bagRect = new Rectangle(SideBtnX - GearSize / 2, BagBtnCY - GearSize / 2, GearSize, GearSize);
 
@@ -423,6 +430,15 @@ namespace Client.Main.Controls.UI.Game.Hud
                 Close();
                 if (EventPanel is { } panel)
                     MuGame.ScheduleOnMainThread(panel.Toggle);
+                return;
+            }
+
+            if (_rankRect.Contains(p))
+            {
+                Scene?.SetMouseInputConsumed();
+                Close();
+                if (RankingPanel is { } ranking)
+                    MuGame.ScheduleOnMainThread(ranking.Toggle);
                 return;
             }
 
@@ -503,6 +519,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 DrawDisc(sb, pixel, new Vector2(_notifRect.X + GearSize / 2f, _notifRect.Y + GearSize / 2f), GearSize / 2f - 2, new Color(30, 26, 20));
 
             DrawClock(sb, pixel, _clockRect);
+            DrawPodium(sb, pixel, _rankRect);
 
             // Menu (grade 2x2): ícone bronze cru; gira um tico ao abrir o fold-out.
             if (_texGear != null && !_texGear.IsDisposed)
@@ -554,6 +571,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
                 // The fixed buttons get their captions while the menu is open.
                 DrawCaption(sb, "Sự kiện", _clockRect, 0, fa);
+                DrawCaption(sb, "Xếp hạng", _rankRect, 0, fa);
                 DrawCaption(sb, "Nhân vật", _notifRect, 0, fa);
                 DrawCaption(sb, "Túi đồ", _bagRect, 0, fa);
             }
@@ -595,6 +613,29 @@ namespace Client.Main.Controls.UI.Game.Hud
             DateTime now = DateTime.Now;
             DrawHand(sb, pixel, center, (now.Hour % 12 + now.Minute / 60f) / 12f, 0f, radius * 0.48f, 3f, bronze);
             DrawHand(sb, pixel, center, now.Minute / 60f, 0f, radius * 0.72f, 2f, bronze);
+        }
+
+        // The ranking button in the same style: a podium with the winner in the middle.
+        private static void DrawPodium(SpriteBatch sb, Texture2D pixel, Rectangle rect)
+        {
+            var bronze = new Color(196, 164, 106);
+            var center = new Vector2(rect.X + rect.Width / 2f, rect.Y + rect.Height / 2f);
+            float radius = rect.Width * 0.42f;
+            DrawDisc(sb, pixel, center, radius, bronze);
+            DrawDisc(sb, pixel, center, radius - 3f, new Color(26, 22, 17));
+
+            int unit = Math.Max(2, (int)(radius * 0.36f));
+            int bottom = (int)(center.Y + radius * 0.5f);
+            int left = (int)(center.X - unit * 1.5f) - 1;
+            Step(0, 0.55f);
+            Step(1, 0.95f);
+            Step(2, 0.35f);
+
+            void Step(int column, float height)
+            {
+                int h = (int)(radius * height);
+                sb.Draw(pixel, new Rectangle(left + column * (unit + 1), bottom - h, unit, h), bronze);
+            }
         }
 
         private static void DrawHand(SpriteBatch sb, Texture2D pixel, Vector2 center, float turn, float from, float to, float width, Color color)
