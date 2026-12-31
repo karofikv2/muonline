@@ -2,7 +2,7 @@
 cd thu-cap-nhat; mkdir -p anh; P=mu.thu.capnhat
 chup(){ adb exec-out screencap -p > anh/$1.png; }
 chu(){ adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb shell cat /sdcard/d.xml; }
-bam(){ for i in $(seq 1 ${2:-30}); do xy=$(chu | python3 -c "
+bam(){ for i in $(seq 1 ${2:-15}); do xy=$(chu | python3 -c "
 import sys,re
 for n in re.findall(r'<node[^>]*>',sys.stdin.read()):
     t=re.search(r' text=\"([^\"]*)\"',n).group(1); b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n)
