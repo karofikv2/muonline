@@ -172,7 +172,14 @@ namespace Client.Main.Controls.UI.Game
         private readonly List<string> _infoLines = new();
         private string _warningLine = "Xịt thì có thể mất đồ.";
 
-        private static readonly Dictionary<int, string> s_mixTypeNames = new();
+        private static readonly Dictionary<int, string> s_mixTypeNames = new()
+        {
+            [ChaosWeaponMix] = "Vũ khí Chaos", [2] = "Vé Devil Square", [3] = "Lên +10", [4] = "Lên +11", [5] = "Dinorant",
+            [6] = "Trái cây cộng điểm", [7] = "Cánh cấp 2", [8] = "Vé Blood Castle", [11] = "Cánh cấp 1", [13] = "Dark Horse",
+            [14] = "Dark Raven", [22] = "Lên +12", [23] = "Lên +13", [24] = "Áo choàng", [25] = "Fragment of Horn",
+            [26] = "Broken Horn", [27] = "Horn of Fenrir", [36] = "Thêm dòng Guardian", [37] = "Vé Illusion Temple",
+            [38] = "Feather of Condor", [39] = "Cánh cấp 3", [49] = "Lên +14", [50] = "Lên +15",
+        };
 
         private bool _closeRequestSent;
         private bool _mixInProgress;
@@ -877,7 +884,8 @@ namespace Client.Main.Controls.UI.Game
             var window = _window;
 
             string socket = mixId is MountSeed or RemoveSeed ? $"\nSocket: {socketSlot + 1}" : string.Empty;
-            string message = $"Ép nhé?\nTỉ lệ: {chance}%\nPhí: {FormatZen(cost)} Zen{socket}\n\nXịt thì có thể mất đồ.";
+            string risk = mixId is Level4WingMix or FenrirMix ? "Xịt chỉ mất nguyên liệu." : "Xịt thì có thể mất đồ.";
+            string message = $"{FormatMixType(mixId)}\nTỉ lệ: {chance}%\nPhí: {FormatZen(cost)} Zen{socket}\n\n{risk}";
 
             RequestDialog.Show(
                 message,
@@ -1015,6 +1023,11 @@ namespace Client.Main.Controls.UI.Game
                     RequiredZen = preview.Price
                 };
             }
+            else if (_evaluation?.CurrentRecipe?.MixId == ChaosWeaponMix && _items.Any(IsPrecious))
+            {
+                // The recipe takes any item from +4 and any number of jewels, so a miscounted upgrade would match it.
+                _evaluation = new ChaosMixEvaluation();
+            }
 
             _infoLines.Clear();
 
@@ -1045,7 +1058,7 @@ namespace Client.Main.Controls.UI.Game
             }
 
             var showRecipe = recipe ?? similar;
-            if (recipe == null && (TryAddLevel4WingChecklist() || TryAddFenrirChecklist() || TryAddThirdWingChecklist()))
+            if (recipe == null && (TryAddLevel4WingChecklist() || TryAddFenrirChecklist() || TryAddThirdWingChecklist() || TryAddUpgradeChecklist()))
             {
                 // The checklist replaces the generic list of ingredients.
             }
@@ -1071,7 +1084,41 @@ namespace Client.Main.Controls.UI.Game
         }
 
         // Mix numbers of the own server.
-        private const int FenrirMix = 28, Level4WingMix = 200;
+        private const int FenrirMix = 28, Level4WingMix = 200, ChaosWeaponMix = 1;
+
+        private const int MaxItemLevel = 15;
+
+        /// <summary>Gear nobody wants to turn into a chaos weapon. The server refuses that mix for the same items.</summary>
+        private static bool IsPrecious(InventoryItem item) =>
+            item.Definition.Group <= 12 && (item.Details.Level >= 9 || item.Details.IsExcellent || item.Details.IsAncient) && !IsJewel(item);
+
+        private static bool IsJewel(InventoryItem item) =>
+            item.Definition.Group == 14 || (item.Definition.Group == 12 && item.Definition.Id is 15 or (>= 30 and <= 31));
+
+        /// <summary>
+        /// Lists the jewels for the next level, as soon as a +9 or higher item lies in the box with nothing but the jewels
+        /// of an upgrade: one jewel too few or too many matches no recipe, and the closest one shown is misleading.
+        /// </summary>
+        private bool TryAddUpgradeChecklist()
+        {
+            var gear = _items.Where(i => !IsJewel(i)).ToList();
+            if (gear.Count != 1 || gear[0].Definition.Group > 12 || gear[0].Details.Level is < 9 or >= MaxItemLevel ||
+                _items.Any(i => IsJewel(i) && !(i.Definition is { Group: 12, Id: 15 } or { Group: 14, Id: 13 or 14 })))
+                return false;
+
+            int next = gear[0].Details.Level + 1;
+            int need = next - 9;
+            _infoLines.Clear();
+            _infoLines.Add($"Ép lên +{next}, cần đúng số ngọc:");
+            foreach (var (name, count, wanted) in new (string, int, int)[]
+            {
+                ("Chaos", CountItems(12, 15), 1),
+                ("Bless", CountItems(14, 13), need),
+                ("Soul", CountItems(14, 14), need),
+            })
+                _infoLines.Add($"{(count == wanted ? "Đủ" : count < wanted ? "THIẾU" : "THỪA")} - {wanted} {name} (đang có {count})");
+            return true;
+        }
 
         private int CountItems(int group, int id) => _items.Count(i => i.Definition.Group == group && i.Definition.Id == id && i.Details.Level == 0);
 

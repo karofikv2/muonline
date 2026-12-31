@@ -79,8 +79,9 @@ namespace Client.Main.Controls.UI.Game.Hud
             (1, 3), // Skill
             (0, 4), // Mail.
             (1, 4), // Potions.
-            (0, 5), // Settings
-            (1, 5), // Exit
+            (0, 6), // Settings
+            (1, 6), // Exit
+            (0, 5), // Duel
         };
 
         /// <summary>The clock button toggles the window with the event times.</summary>
@@ -88,6 +89,9 @@ namespace Client.Main.Controls.UI.Game.Hud
 
         /// <summary>The podium button toggles the ranking window.</summary>
         public Map.RankingControl RankingPanel { get; set; }
+
+        /// <summary>The Duel entry toggles the list of players to challenge.</summary>
+        public Map.DuelListControl DuelPanel { get; set; }
 
         /// <summary>The Skill entry toggles the Skill Imprint screen.</summary>
         public SkillImprintControl ImprintPanel { get; set; }
@@ -134,6 +138,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 new MenuEntry(PotionsLabel, "Interface/DH/mi_menu_potion_tab.OZP", OpenPotionImprint),
                 new MenuEntry("Cài đặt", "Interface/DH/mi_menu_settings.OZP", OpenExitMenu),
                 new MenuEntry("Thoát", "Interface/DH/mi_menu_exit.OZP", ConfirmAndQuit),
+                new MenuEntry(DuelLabel, null, OpenDuelList),
             };
             _entryTex = new Texture2D[_entries.Length];
             _entryRects = new Rectangle[_entries.Length];
@@ -236,6 +241,13 @@ namespace Client.Main.Controls.UI.Game.Hud
                 acceptText: "Đánh", rejectText: "Để sau");
         }
 
+        private void OpenDuelList()
+        {
+            Close();
+            if (DuelPanel is { } panel)
+                MuGame.ScheduleOnMainThread(panel.Toggle);
+        }
+
         private void OpenImprint()
         {
             _open = false;
@@ -329,7 +341,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             _texNotif = await L(NotifTexPath);
             _texSqBag = await L(SqBagTexPath);
             for (int i = 0; i < _entries.Length; i++)
-                _entryTex[i] = await L(_entries[i].TexPath);
+                _entryTex[i] = _entries[i].TexPath is { } path ? await L(path) : null;
             _loadedTheme = UiThemeManager.CurrentId;
         }
 
@@ -557,7 +569,11 @@ namespace Client.Main.Controls.UI.Game.Hud
                         int shrink = (int)(rect.Width * 0.14f);
                         rect = new Rectangle(rect.X + shrink / 2, rect.Y + shrink / 2, rect.Width - shrink, rect.Height - shrink);
                     }
-                    if (tex != null && !tex.IsDisposed)
+                    if (_entries[i].Label == DuelLabel)
+                    {
+                        DrawSwords(sb, pixel, rect, fa);
+                    }
+                    else if (tex != null && !tex.IsDisposed)
                     {
                         sb.Draw(tex, rect, Color.White * fa);
                     }
@@ -584,6 +600,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         }
 
         private const string PotionsLabel = "Gắn bình";
+        private const string DuelLabel = "Thách đấu";
         private const float CaptionFontSize = 12f;
 
         // The icons alone do not explain themselves, so the name stands in the gap below each of them.
@@ -613,6 +630,24 @@ namespace Client.Main.Controls.UI.Game.Hud
             DateTime now = DateTime.Now;
             DrawHand(sb, pixel, center, (now.Hour % 12 + now.Minute / 60f) / 12f, 0f, radius * 0.48f, 3f, bronze);
             DrawHand(sb, pixel, center, now.Minute / 60f, 0f, radius * 0.72f, 2f, bronze);
+        }
+
+        // Two crossed swords for the duel entry, in the style of the drawn buttons.
+        private static void DrawSwords(SpriteBatch sb, Texture2D pixel, Rectangle rect, float alpha)
+        {
+            var bronze = new Color(196, 164, 106) * alpha;
+            var center = new Vector2(rect.X + rect.Width / 2f, rect.Y + rect.Height / 2f);
+            float radius = rect.Width * 0.42f;
+            DrawDisc(sb, pixel, center, radius, bronze);
+            DrawDisc(sb, pixel, center, radius - 3f, new Color(26, 22, 17) * alpha);
+            foreach (float turn in new[] { 0.125f, 0.875f })
+            {
+                // The blade points up, the guard crosses it near the lower end.
+                float angle = turn * MathHelper.TwoPi - MathHelper.PiOver2;
+                var blade = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
+                DrawHand(sb, pixel, center, turn, -radius * 0.62f, radius * 0.68f, 3f, bronze);
+                DrawHand(sb, pixel, center - blade * radius * 0.34f, turn + 0.25f, -radius * 0.2f, radius * 0.2f, 3f, bronze);
+            }
         }
 
         // The ranking button in the same style: a podium with the winner in the middle.

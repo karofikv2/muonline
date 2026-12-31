@@ -477,6 +477,9 @@ namespace Client.Main.Scenes
             var rankingPanel = new RankingControl();
             Controls.Add(rankingPanel);
             _classicTouchMenu.RankingPanel = rankingPanel;
+            var duelPanel = new DuelListControl();
+            Controls.Add(duelPanel);
+            _classicTouchMenu.DuelPanel = duelPanel;
             _activeBuffsPanel = new ActiveBuffsPanel(characterState, _currentLocationControl);
             Controls.Add(_activeBuffsPanel);
 
