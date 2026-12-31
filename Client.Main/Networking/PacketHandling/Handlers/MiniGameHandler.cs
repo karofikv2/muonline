@@ -105,8 +105,12 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (packet.Length < 5) return Task.CompletedTask;
             byte result = packet.Span[4];
             if (result == 0) return Task.CompletedTask; // the server warps the player
+
+            // The server names the piece of equipment it refuses in a message right before this answer.
+            string reason = ChatMessageHandler.TryGetRecentBlueSystemMessage(2000);
             string text = result switch
             {
+                1 when reason?.StartsWith("Phải tháo", StringComparison.Ordinal) == true => $"{reason} Kéo món đó xuống túi rồi vào lại, xong trận đeo lại.",
                 1 => "Không vào được Chaos Castle: kiểm tra vé và cấp nhân vật.",
                 2 => "Chaos Castle chưa mở.",
                 5 => "Chaos Castle đã đủ người.",

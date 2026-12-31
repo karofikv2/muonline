@@ -37,6 +37,19 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             _logger = loggerFactory.CreateLogger<ChatMessageHandler>();
         }
 
+        private static readonly Regex _entranceOpenRegex = new(@"^(.+) entrance is open and closes in (\d+) minute\(s\)\.$", RegexOptions.Compiled);
+        private static readonly Regex _forbiddenItemRegex = new(@"^Can't enter event with equipped item '(.+)'\.$", RegexOptions.Compiled);
+
+        /// <summary>The server only refuses mounts and transformation rings.</summary>
+        private static string ForbiddenItemName(string name) => name switch
+        {
+            "Horn of Fenrir" => "Sừng Fenrir (sói)",
+            "Horn of Dinorant" => "Dinorant",
+            "Horn of Uniria" => "Uniria",
+            _ when name.Contains("Ring", StringComparison.OrdinalIgnoreCase) => $"nhẫn biến hình ({name})",
+            _ => name,
+        };
+
         // ─────────────────────── Packet Handlers ────────────────────────
 
         [PacketHandler(0x0D, PacketRouter.NoSubCode)]  // ServerMessage (0x0D)
@@ -48,6 +61,8 @@ namespace Client.Main.Networking.PacketHandling.Handlers
             if (Client.Main.Controls.UI.Game.Map.ServerNoticeList.TryHandle(cleaned))
                 return Task.CompletedTask;
             cleaned = _levelUpRegex.Replace(cleaned, m => $"Chúc mừng, bạn đã lên cấp {(m.Groups[1].Success ? "Master " : "")}{m.Groups[2].Value}.");
+            cleaned = _entranceOpenRegex.Replace(cleaned, m => $"Cổng {m.Groups[1].Value} đang mở, còn {m.Groups[2].Value} phút.");
+            cleaned = _forbiddenItemRegex.Replace(cleaned, m => $"Phải tháo {ForbiddenItemName(m.Groups[1].Value)} mới vào được.");
 
             var scene = MuGame.Instance?.ActiveScene as GameScene;
             if (scene == null)
