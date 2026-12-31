@@ -421,6 +421,12 @@ namespace MuAndroid
                 HideSystemUI();
 
                 _game.Run();
+
+                // Not while playing: only on the server, login and character screens.
+                AppUpdater.Start(
+                    this,
+                    () => Client.Main.MuGame.AppSettings?.ConnectServerHost,
+                    () => Client.Main.MuGame.Instance?.ActiveScene is Client.Main.Scenes.ServerConfigScene or Client.Main.Scenes.LoginScene or Client.Main.Scenes.SelectCharacterScene);
             }
             catch (Exception ex)
             {
