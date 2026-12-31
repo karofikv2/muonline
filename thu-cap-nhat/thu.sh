@@ -2,12 +2,7 @@
 cd thu-cap-nhat; mkdir -p anh; P=mu.thu.capnhat
 chup(){ adb exec-out screencap -p > anh/$1.png; }
 chu(){ adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb shell cat /sdcard/d.xml; }
-bam(){ for i in $(seq 1 ${2:-15}); do xy=$(chu | python3 -c "
-import sys,re
-for n in re.findall(r'<node[^>]*>',sys.stdin.read()):
-    t=re.search(r' text=\"([^\"]*)\"',n).group(1); b=re.search(r'bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n)
-    if re.fullmatch(sys.argv[1],t,re.I): a=list(map(int,b.groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
-" "$1"); [ -n "$xy" ] && { echo "bam $1 ($xy)"; adb shell input tap $xy; return 0; }; sleep 1; done; echo "KHONG THAY $1"; chu | grep -o ' text="[^"]\+"'; return 1; }
+bam(){ for i in $(seq 1 ${2:-15}); do xy=$(chu | python3 tim.py "$1"); [ -n "$xy" ] && { echo "bam $1 ($xy)"; adb shell input tap $xy; return 0; }; sleep 1; done; echo "KHONG THAY $1"; chu | grep -o ' text="[^"]\+"'; return 1; }
 ban(){ adb shell dumpsys package $P | grep -m1 -o 'versionCode=[0-9]*'; }
 cho(){ for i in $(seq 1 60); do [ "$(ban)" = "versionCode=$1" ] && { echo "DA LEN BAN $1"; return 0; }; sleep 1; done; echo "KHONG LEN BAN $1: $(ban)"; return 1; }
 adb logcat -c; adb install v1.apk; ban
