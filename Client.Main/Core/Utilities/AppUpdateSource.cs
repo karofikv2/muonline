@@ -54,7 +54,7 @@ namespace Client.Main.Core.Utilities
                 {
                     using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
                     limit.CancelAfter(TimeSpan.FromSeconds(8));
-                    using var response = await _http.GetAsync(baseUrl + "/cap-nhat", HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
+                    using var response = await _http.GetAsync($"{baseUrl}/cap-nhat?ma={currentVersionCode}", HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
                     if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength is not (> 0 and < 65536))
                         continue;
                     answer = await response.Content.ReadAsByteArrayAsync(limit.Token).ConfigureAwait(false);
