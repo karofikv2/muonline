@@ -465,7 +465,7 @@ namespace Client.Main.Scenes
                 this,
                 _modernHud,
                 _logger,
-                _duelController.IsDuelAttackTarget);
+                PvpTargets.IsEnemy);
             ApplyUiThemeVisibility();
 
             _currentLocationControl = new CurrentLocationControl(characterState) { Tapped = _miniMap.Toggle };
@@ -973,11 +973,11 @@ namespace Client.Main.Scenes
                 }
             }
 
-            // Handle attack clicks on duel opponent players (treat as monster during duel)
+            // Handle attack clicks on enemy players (treat as monster)
             if (!IsMouseInputConsumedThisFrame &&
                 MouseHoverObject is PlayerObject targetPlayer &&
                 targetPlayer != _hero &&
-                (_duelController?.IsDuelAttackTarget(targetPlayer) == true) &&
+                PvpTargets.IsEnemy(targetPlayer) &&
                 MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
                 MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released) // Fresh press
             {

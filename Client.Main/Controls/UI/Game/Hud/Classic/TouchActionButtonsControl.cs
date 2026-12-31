@@ -39,6 +39,8 @@ namespace Client.Main.Controls.UI.Game.Hud
         // Keep all seven skill slots available and use a separate circular target for reset.
         private const int ResetSize = 56;
         private static readonly Vector2 ResetCenter = new(-320f, 58f);
+        // Attacking players is off until this button is tapped (Ctrl + click with a mouse).
+        private static readonly Vector2 ForceAttackCenter = new(-320f, 128f);
 
         // ════════════════════════════════════════════════════════════════════════
         // Exact positions from the main_mainskillui.u3d prefab. They are derived from each
@@ -89,6 +91,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
         private Rectangle _attackRect;
         private Rectangle _resetRect;
+        private Rectangle _forceAttackRect;
         private readonly Rectangle[] _skillRects = new Rectangle[SkillArc.Length];
         private bool _attackPressed;
         private int _pressedSkill = -1;
@@ -156,6 +159,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             var resetCenter = new Vector2(cornerX + ResetCenter.X, cornerY - ResetCenter.Y);
             _resetRect = CenteredRect(resetCenter, ResetSize / 2f);
+            _forceAttackRect = CenteredRect(new Vector2(cornerX + ForceAttackCenter.X, cornerY - ForceAttackCenter.Y), ResetSize / 2f);
 
             BuildFan();
             for (int i = 0; i < SkillArc.Length; i++)
@@ -228,12 +232,17 @@ namespace Client.Main.Controls.UI.Game.Hud
                 Scene.SetMouseInputConsumed();
                 gs.ModernHud?.ResetActiveSkillSet();
             }
+            else if (justPressed && _forceAttackRect.Contains(p))
+            {
+                Scene.SetMouseInputConsumed();
+                ToggleForceAttack(gs);
+            }
             else if (justPressed && _attackRect.Contains(p))
             {
                 Scene.SetMouseInputConsumed();
                 DoAttack(gs);
             }
-            else if (down && (_attackRect.Contains(p) || _resetRect.Contains(p) || hitSkill >= 0))
+            else if (down && (_attackRect.Contains(p) || _resetRect.Contains(p) || _forceAttackRect.Contains(p) || hitSkill >= 0))
             {
                 Scene.SetMouseInputConsumed();
             }
@@ -241,15 +250,33 @@ namespace Client.Main.Controls.UI.Game.Hud
 
         private void DoAttack(GameScene gs)
         {
-            var target = FindNearestMonster(gs);
-            if (target != null)
-                gs.Hero.Attack(target);
+            switch (FindTarget(gs))
+            {
+                case PlayerObject player:
+                    gs.Hero.Attack(player);
+                    break;
+                case MonsterObject monster:
+                    gs.Hero.Attack(monster);
+                    break;
+            }
         }
 
         private void CastSkill(GameScene gs, SkillEntryState skill)
         {
-            var target = FindNearestMonster(gs);
+            var target = FindTarget(gs);
             gs.SkillController?.CastSkillFromHotbar(skill, target);
+        }
+
+        private static WalkerObject FindTarget(GameScene gs) =>
+            gs.Hero == null ? null : (WalkerObject)PvpTargets.FindNearest(gs.World, gs.Hero.Location) ?? FindNearestMonster(gs);
+
+        private static void ToggleForceAttack(GameScene gs)
+        {
+            PvpTargets.ForceAttack = !PvpTargets.ForceAttack;
+            gs.ShowNotificationMessage(MUnique.OpenMU.Network.Packets.ServerToClient.ServerMessage.MessageType.BlueNormal,
+                PvpTargets.ForceAttack
+                    ? "Bật đánh người: nút đánh nhắm người gần nhất, trừ tổ đội và bang. Giết người sẽ bị phạt PK."
+                    : "Tắt đánh người. Đấu tay đôi, công thành và Chaos Castle vẫn đánh được.");
         }
 
         private static MonsterObject FindNearestMonster(GameScene gs)
@@ -335,9 +362,12 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             // Dedicated circular reset target for touch users. It clears the active set,
             // not learned skills or server-side character data.
+            DrawRoundButton(_resetRect, "R", new Color(235, 200, 120));
+            DrawRoundButton(_forceAttackRect, "PK", PvpTargets.ForceAttack ? new Color(255, 70, 60) : new Color(150, 145, 140));
+
+            void DrawRoundButton(Rectangle rect, string text, Color color)
             {
                 float a = Alpha;
-                var rect = _resetRect;
                 if (Tex(_texSocketRing))
                     sb.Draw(_texSocketRing, ScaledRect(rect, 88f / 75f), Color.White * a);
                 if (Tex(_texHoleBase))
@@ -347,14 +377,13 @@ namespace Client.Main.Controls.UI.Game.Hud
                 if (font != null)
                 {
                     const float textScale = 0.56f;
-                    const string text = "R";
                     var size = font.MeasureString(text) * textScale;
                     var pos = new Vector2(
                         rect.X + (rect.Width - size.X) / 2f,
                         rect.Y + (rect.Height - size.Y) / 2f);
                     sb.DrawString(font, text, pos + Vector2.One, Color.Black * 0.8f * a,
                         0f, Vector2.Zero, textScale, SpriteEffects.None, 0f);
-                    sb.DrawString(font, text, pos, new Color(235, 200, 120) * a,
+                    sb.DrawString(font, text, pos, color * a,
                         0f, Vector2.Zero, textScale, SpriteEffects.None, 0f);
                 }
             }

@@ -70,7 +70,7 @@ namespace Client.Main.Core.Utilities
                 { 58, "Buhwajang" },
                 { 62, "Santa" },
                 { 63, "Vulcanus" },
-                { 64, "Terrain64" },
+                { 64, "Đấu trường" },
                 { 65, "65_Doppelganger1" },
                 { 66, "66_Doppelganger2" },
                 { 67, "67_Doppelganger3" },

@@ -748,10 +748,10 @@ namespace Client.Main.Scenes
 
         /// <summary>
         /// Casts a skill activated by the Classic touch hotbar using its declared usage type.
-        /// Target skills use the nearest monster, area skills use that monster's position,
+        /// Target skills use the nearest enemy, area skills use that enemy's position,
         /// and self skills target the player's own character.
         /// </summary>
-        internal bool CastSkillFromHotbar(Core.Client.SkillEntryState skill, MonsterObject target)
+        internal bool CastSkillFromHotbar(Core.Client.SkillEntryState skill, WalkerObject target)
         {
             var hero = _scene.Hero;
             if (skill == null || hero == null || hero.IsDead)
@@ -771,7 +771,12 @@ namespace Client.Main.Scenes
                 return UseAreaSkill(skill, targetId, targetLocation);
             }
 
-            return target != null && UseSkillOnTarget(skill, target);
+            return target switch
+            {
+                MonsterObject monster => UseSkillOnTarget(skill, monster),
+                PlayerObject player => UseSkillOnPlayerTarget(skill, player),
+                _ => false,
+            };
         }
 
         internal void TryCastIllusionTempleSkill(ushort skill)

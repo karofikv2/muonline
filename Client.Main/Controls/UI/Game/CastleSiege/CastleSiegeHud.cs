@@ -39,7 +39,7 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
             // Top-right event-HUD column, below the FPS/ping labels and above the letter notifier (Top 220);
             // the top-left belongs to the party panel.
             Align = ControlAlign.Top | ControlAlign.Right;
-            Margin = new Margin { Top = 36, Right = 10 };
+            Margin = new Margin { Top = 150, Right = 10 };
             Visible = false;
         }
 
@@ -79,12 +79,12 @@ namespace Client.Main.Controls.UI.Game.CastleSiege
                 var info = pair.Value;
                 string holder = info.IsOccupied
                     ? $"{info.UserName}{(info.GuildName.Length > 0 ? " [" + info.GuildName + "]" : "")} ({GetSideName(info.Side)})"
-                    : "free";
+                    : "trống";
                 _lines.Add(($"Công tắc {number++}: {holder}", info.IsOccupied ? SideColor(siege, info.Side) : ModernHudTheme.TextGray));
             }
 
             if (siege.CrownAccessible is { } accessible)
-                _lines.Add(($"Vương miện: {(accessible ? "unprotected" : "protected")}", accessible ? ModernHudTheme.Warning : ModernHudTheme.TextWhite));
+                _lines.Add(($"Vương miện: {(accessible ? "hết khiên, chiếm được" : "có khiên bảo vệ")}", accessible ? ModernHudTheme.Warning : ModernHudTheme.TextWhite));
             if (siege.CrownAccessState == CrownAccess.Started)
                 _lines.Add(($"Đang chiếm: {siege.CrownAccumulatedMs / 1000f:0.0} giây", ModernHudTheme.Warning));
 

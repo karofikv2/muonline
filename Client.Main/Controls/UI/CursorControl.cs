@@ -86,21 +86,14 @@ public class CursorControl : SpriteControl
         }
     }
 
-    private static bool IsDuelAttackTarget(object hoveredObject)
+    private static bool IsEnemyPlayer(object hoveredObject)
     {
         if (hoveredObject is not PlayerObject player || player.IsDead)
         {
             return false;
         }
 
-        var state = MuGame.Network?.GetCharacterState();
-        if (state == null || !state.IsDuelActive)
-        {
-            return false;
-        }
-
-        ushort enemyId = state.GetDuelPlayerId(Client.Main.Core.Client.CharacterState.DuelPlayerType.Enemy);
-        return enemyId != 0 && player.NetworkId == enemyId;
+        return PvpTargets.IsEnemy(player);
     }
 
     public override void Update(GameTime gameTime)
@@ -160,7 +153,7 @@ public class CursorControl : SpriteControl
             {
                 SetCursorState("Interface/CursorPush.ozt", DefaultAnimation);
             }
-            else if ((hoveredObject is MonsterObject monster && !monster.IsDead && !monster.IsSummoned) || IsDuelAttackTarget(hoveredObject))
+            else if ((hoveredObject is MonsterObject monster && !monster.IsDead && !monster.IsSummoned) || IsEnemyPlayer(hoveredObject))
             {
                 SetCursorState("Interface/CursorAttack.ozt", DefaultAnimation);
             }
@@ -220,7 +213,7 @@ public class CursorControl : SpriteControl
                     npc.OnClick();
                 }
             }
-            else if ((hoveredObject is MonsterObject monster && !monster.IsDead && !monster.IsSummoned) || IsDuelAttackTarget(hoveredObject))
+            else if ((hoveredObject is MonsterObject monster && !monster.IsDead && !monster.IsSummoned) || IsEnemyPlayer(hoveredObject))
             {
                 SetCursorState("Interface/CursorAttack.ozt", DefaultAnimation);
             }
