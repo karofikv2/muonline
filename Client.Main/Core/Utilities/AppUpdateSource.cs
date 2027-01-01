@@ -72,6 +72,27 @@ namespace Client.Main.Core.Utilities
             throw new IOException("No update server answered.");
         }
 
+        /// <summary>Leaves a note in the server's log. Nobody waits for it.</summary>
+        public async Task ReportAsync(string host, int currentVersionCode, string text, CancellationToken cancel)
+        {
+            foreach (int port in Ports)
+            {
+                try
+                {
+                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+                    limit.CancelAfter(TimeSpan.FromSeconds(8));
+                    using var response = await _http.GetAsync(
+                        $"http://{host}:{port}/cap-nhat?ma={currentVersionCode}&cai={Uri.EscapeDataString(text)}", limit.Token).ConfigureAwait(false);
+                    if (response.IsSuccessStatusCode)
+                        return;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
+                {
+                    // Only a note.
+                }
+            }
+        }
+
         /// <summary>First line: signature. Everything after it: the signed description.</summary>
         private AppUpdate Read(byte[] answer, string baseUrl)
         {
