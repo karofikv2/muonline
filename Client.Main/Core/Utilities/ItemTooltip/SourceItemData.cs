@@ -174,6 +174,7 @@ namespace Client.Main.Core.Utilities.ItemTooltip
     public struct SetOptionEntry
     {
         public bool IsActive;
+        public int RequiredItemCount;
         public bool IsFullOption;
         public bool IsExtOption;
         public bool FulfillsClassRequirement;

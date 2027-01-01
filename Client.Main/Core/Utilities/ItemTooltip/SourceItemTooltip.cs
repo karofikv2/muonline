@@ -3810,13 +3810,7 @@ public sealed partial class SourceItemTooltip
 
     if (!bItemTextListBoxUse)
     {
-        bool bThisisEquippedItem = false;
-
-        bThisisEquippedItem = Context.IsEquipped;
-
-
-
-        TextNum = g_csItemOption.RenderSetOptionListInItem(ip, TextNum, bThisisEquippedItem);
+        TextNum = g_csItemOption.RenderSetOptionListInItem(ip, TextNum);
 
         TextNum = AttachToolTipForSocketItem(ip, TextNum);
     }

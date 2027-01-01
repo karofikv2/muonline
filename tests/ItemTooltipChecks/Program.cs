@@ -67,7 +67,7 @@ Check(box.Count > 0 && box[0].text == GlobalText.Get(106), "box of luck +2 name"
 Show("Wizard's Ring +0", Item(13, 20, 0, 255));
 Show("Jewel of Bless in NPC shop", Item(14, 13, 0, 1), new ItemTooltipContext { Type = ItemTooltipType.NpcShop, NpcShopOpen = true });
 var anc = Show("Ancient item (set A, +5 stamina option)", Item(7, 3, 6, 40, ancient: 0x11));
-Check(anc.Any(l => l.text == GlobalText.Get(1089) + " " + GlobalText.Get(159)), "ancient set option header");
+Check(anc.Any(l => l.text.StartsWith(GlobalText.Get(1089) + " - ") && l.text.Contains("0/")), "ancient set header with the worn pieces");
 
 var sock = Show("Socket item: Flamberge with Fire seed sphere lv1 + empty socket", Item(0, 26, 0, 50, sockets: new byte[] { 0, 0xFE }));
 Check(sock.Any(l => l.text == GlobalText.Get(2650) + " " + GlobalText.Get(159)), "socket option header");

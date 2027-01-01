@@ -14,7 +14,6 @@ public sealed partial class SourceItemTooltip
 
         private readonly SourceItemTooltip _t;
         private readonly ItemSetOptionData _data = ItemSetOptionData.Instance;
-        private readonly List<SetSearchResult> m_SetSearchResult = new();
 
         public ItemSetOptionRenderer(SourceItemTooltip owner) => _t = owner;
 
@@ -124,11 +123,11 @@ public sealed partial class SourceItemTooltip
         }
 
         // CSItemOption::TryAddSetOption (CSItemOption.cpp:393)
-        private static void TryAddSetOption(int option, int value, int optionIndex, SetSearchResult set, ItemSetOptionData.SetOption setOptions,
-            bool isThisSetComplete, bool isFullOption, bool isExtOption, bool fulfillsClassRequirement, int firstClass, int secondClass)
+        private static void TryAddSetOption(int option, int value, int optionIndex, SetSearchResult set,
+            bool isThisSetComplete, bool isFullOption, bool isExtOption, bool fulfillsClassRequirement)
         {
-            if (option == ItemSetOptionData.EMPTY_OPTION || value == 0
-                || (option >= ItemSetOptionData.MASTERY_OPTION && (setOptions.byRequireClass[firstClass] != 0 && secondClass >= setOptions.byRequireClass[firstClass] - 1)))
+            // A mastery option of another class is listed too; RenderSetOptionList marks it red.
+            if (option == ItemSetOptionData.EMPTY_OPTION || value == 0)
                 return;
             set.SetOption.Add(new SetOptionEntry
             {
@@ -136,18 +135,18 @@ public sealed partial class SourceItemTooltip
                 FulfillsClassRequirement = fulfillsClassRequirement,
                 Value = value,
                 IsActive = isThisSetComplete || optionIndex < set.ItemCount - 1,
+                RequiredItemCount = isFullOption ? set.CompleteSetItemCount : Math.Min(optionIndex + 2, set.CompleteSetItemCount),
                 IsFullOption = isFullOption,
                 IsExtOption = isExtOption,
             });
         }
 
         /// <summary>
-        /// CSItemOption::CheckItemSetOptions (CSItemOption.cpp:870) for the worn items. The original first pass only feeds
-        /// getAllAddStateOnlyAddValue; here the server-provided stat totals are used for the requirement pass.
+        /// CSItemOption::CheckItemSetOptions (CSItemOption.cpp:870) for one set. The original only knows the sets of which
+        /// two pieces are worn; here every set is described, with the number of its pieces which are worn right now.
         /// </summary>
-        private void CheckItemSetOptions()
+        private SetSearchResult DescribeSet(int setNumber)
         {
-            m_SetSearchResult.Clear();
             var optionList = new List<SetSearchResult>();
             var equipment = _t._equipment;
             SourceItem itemRight = null;
@@ -165,22 +164,25 @@ public sealed partial class SourceItemTooltip
 
             int firstClass = ItemTooltipHero.GetBaseClass(_t.Hero.Class);
             int secondClass = ItemTooltipHero.IsSecondClass(_t.Hero.Class) ? 1 : 0;
-            foreach (var set in optionList)
+            var setOptions = _data.m_ItemSetOption[setNumber];
+            var set = new SetSearchResult
             {
-                if (set.ItemCount < 2) continue;
-                m_SetSearchResult.Add(set);
-                var setOptions = _data.m_ItemSetOption[set.SetNumber];
-                bool isThisSetComplete = set.CompleteSetItemCount <= set.ItemCount;
-                bool requireClass = isClassRequirementFulfilled(setOptions, firstClass, secondClass);
-                int standardOptionCount = Math.Min(set.CompleteSetItemCount - 1, ItemSetOptionData.MAX_ITEM_SET_STANDARD_OPTION_COUNT);
-                for (int o = 0; o < standardOptionCount; ++o)
-                    for (int n = 0; n < ItemSetOptionData.MAX_ITEM_SET_STANDARD_OPTION_PER_ITEM_COUNT; ++n)
-                        TryAddSetOption(setOptions.byStandardOption[o, n], setOptions.byStandardOptionValue[o, n], o, set, setOptions, isThisSetComplete, false, false, requireClass, firstClass, secondClass);
-                for (int o = 0; o < ItemSetOptionData.MAX_ITEM_SET_EXT_OPTION_COUNT; ++o)
-                    TryAddSetOption(setOptions.byExtOption[o], setOptions.byExtOptionValue[o], 0, set, setOptions, isThisSetComplete, false, true, requireClass, firstClass, secondClass);
-                for (int o = 0; o < ItemSetOptionData.MAX_ITEM_SET_FULL_OPTION_COUNT; ++o)
-                    TryAddSetOption(setOptions.byFullOption[o], setOptions.byFullOptionValue[o], 255, set, setOptions, isThisSetComplete, true, false, requireClass, firstClass, secondClass);
-            }
+                SetNumber = setNumber,
+                CompleteSetItemCount = setOptions.bySetItemCount,
+                ItemCount = optionList.Find(worn => worn.SetNumber == setNumber)?.ItemCount ?? 0,
+                SetName = setOptions.strSetName,
+            };
+            bool isThisSetComplete = set.CompleteSetItemCount <= set.ItemCount;
+            bool requireClass = isClassRequirementFulfilled(setOptions, firstClass, secondClass);
+            int standardOptionCount = Math.Min(set.CompleteSetItemCount - 1, ItemSetOptionData.MAX_ITEM_SET_STANDARD_OPTION_COUNT);
+            for (int o = 0; o < standardOptionCount; ++o)
+                for (int n = 0; n < ItemSetOptionData.MAX_ITEM_SET_STANDARD_OPTION_PER_ITEM_COUNT; ++n)
+                    TryAddSetOption(setOptions.byStandardOption[o, n], setOptions.byStandardOptionValue[o, n], o, set, isThisSetComplete, false, false, requireClass);
+            for (int o = 0; o < ItemSetOptionData.MAX_ITEM_SET_EXT_OPTION_COUNT; ++o)
+                TryAddSetOption(setOptions.byExtOption[o], setOptions.byExtOptionValue[o], 0, set, isThisSetComplete, false, true, requireClass);
+            for (int o = 0; o < ItemSetOptionData.MAX_ITEM_SET_FULL_OPTION_COUNT; ++o)
+                TryAddSetOption(setOptions.byFullOption[o], setOptions.byFullOptionValue[o], 255, set, isThisSetComplete, true, false, requireClass);
+            return set;
         }
 
         // CSItemOption::getExplainText (CSItemOption.cpp:476)
@@ -237,29 +239,28 @@ public sealed partial class SourceItemTooltip
             return false;
         }
 
-        // CSItemOption::RenderSetOptionList (CSItemOption.cpp:1181)
-        private int RenderSetOptionList(SetSearchResult set, int textIndex, bool bIsEquippedItem, bool bShowInactive)
+        // CSItemOption::RenderSetOptionList (CSItemOption.cpp:1181), but inactive options are listed as well, in gray
+        // and with the number of pieces they need.
+        private int RenderSetOptionList(SetSearchResult set, int textIndex)
         {
             foreach (var option in set.SetOption)
             {
-                if (!bShowInactive && !option.IsActive) break;
                 if (getExplainText(out var text, option.OptionNumber, option.Value))
                 {
-                    _t.TextList[textIndex] = text;
-                    if (!bIsEquippedItem || !option.IsActive) _t.TextListColor[textIndex] = TEXT_COLOR_GRAY;
-                    else if (option.OptionNumber >= AT_SET_OPTION_IMPROVE_ATTACK_1 && !option.FulfillsClassRequirement) _t.TextListColor[textIndex] = TEXT_COLOR_RED;
-                    else _t.TextListColor[textIndex] = option.IsFullOption ? TEXT_COLOR_YELLOW : option.IsExtOption ? TEXT_COLOR_GREEN : TEXT_COLOR_BLUE;
-                    _t.TextBold[textIndex] = false;
+                    _t.TextList[textIndex] = option.IsActive ? text
+                        : option.RequiredItemCount >= set.CompleteSetItemCount ? $"{text} (đủ bộ)" : $"{text} ({option.RequiredItemCount} món)";
+                    if (!option.IsActive) _t.TextListColor[textIndex] = TEXT_COLOR_GRAY;
+                    else if (option.OptionNumber + AT_SET_OPTION_IMPROVE_STRENGTH >= AT_SET_OPTION_IMPROVE_ATTACK_1 && !option.FulfillsClassRequirement) _t.TextListColor[textIndex] = TEXT_COLOR_RED;
+                    else _t.TextListColor[textIndex] = TEXT_COLOR_GREEN;
+                    _t.TextBold[textIndex] = option.IsActive;
                     textIndex++;
                 }
             }
-            _t.swprintf(textIndex, "\n");
-            textIndex++;
             return textIndex;
         }
 
         // CSItemOption::RenderSetOptionListInItem (CSItemOption.cpp:1137)
-        public int RenderSetOptionListInItem(SourceItem ip, int TextNum, bool bIsEquippedItem)
+        public int RenderSetOptionListInItem(SourceItem ip, int TextNum)
         {
             if (ip.AncientDiscriminator <= 0 || ip.Type < 0 || ip.Type >= MAX_ITEM) return TextNum;
             int index = ip.AncientDiscriminator - 1;
@@ -271,25 +272,12 @@ public sealed partial class SourceItemTooltip
             var setOption = _data.m_ItemSetOption[selected];
             if (setOption.byOptionCount >= 255) return TNum;
 
-            CheckItemSetOptions();
-
+            var set = DescribeSet(selected);
             _t.swprintf(TNum, "\n"); TNum++;
-            _t.swprintf(TNum, "%s %s", GlobalText[1089], GlobalText[159]);
+            _t.TextList[TNum] = $"{GlobalText[1089]} - {set.SetName.Trim()}: đang mặc {Math.Min(set.ItemCount, set.CompleteSetItemCount)}/{set.CompleteSetItemCount} món";
             _t.TextListColor[TNum] = TEXT_COLOR_YELLOW;
             TNum++;
-            _t.swprintf(TNum, "\n"); TNum++;
-            _t.swprintf(TNum, "\n"); TNum++;
-
-            foreach (var set in m_SetSearchResult)
-            {
-                if (set.SetName == setOption.strSetName)
-                {
-                    TNum = RenderSetOptionList(set, TNum, bIsEquippedItem, true);
-                    break;
-                }
-            }
-
-            _t.swprintf(TNum, "\n"); TNum++;
+            TNum = RenderSetOptionList(set, TNum);
             _t.swprintf(TNum, "\n"); TNum++;
             return TNum;
         }
