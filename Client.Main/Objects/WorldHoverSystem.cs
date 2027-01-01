@@ -189,6 +189,25 @@ namespace Client.Main.Objects
         /// scan the complete visible snapshot instead of trusting the round-robin hover
         /// result, because a player or a fading corpse may intersect the ray first.
         /// </summary>
+        /// <summary>The player under the finger. Unlike the hover object it is right in the very frame of a tap.</summary>
+        internal static PlayerObject FindPlayer(IReadOnlyList<PlayerObject> players, Ray ray, WorldControl world)
+        {
+            PlayerObject best = null;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; players != null && i < players.Count; i++)
+            {
+                var player = players[i];
+                if (player == null || player.IsMainWalker || !player.Visible || !ReferenceEquals(player.World, world) ||
+                    !TryGetIntersectionDistance(player, ray, out float distance) || distance >= bestDistance)
+                    continue;
+
+                bestDistance = distance;
+                best = player;
+            }
+
+            return best;
+        }
+
         internal static MonsterObject FindBestLiveMonster(
             IReadOnlyList<WorldObject> objects,
             Ray mouseRay,

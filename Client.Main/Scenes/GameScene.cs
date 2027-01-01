@@ -101,6 +101,7 @@ namespace Client.Main.Scenes
         private bool _modernMasteryWasInteractive;
         private bool _uiThemeVisibilityInitialized;
         private UiThemeId _lastAppliedUiTheme;
+        private CharacterInspectHint _inspectHint; // "Xem <name>" after tapping a character
         private CurrentLocationControl _currentLocationControl; // Current map + coordinates (top-left)
         private ActiveBuffsPanel _activeBuffsPanel; // Active buffs display (top-left corner)
         private Client.Main.Effects.BuffEffectController _buffEffectController;
@@ -480,6 +481,10 @@ namespace Client.Main.Scenes
             var duelPanel = new DuelListControl();
             Controls.Add(duelPanel);
             _classicTouchMenu.DuelPanel = duelPanel;
+            var inspectWindow = new CharacterInspectControl();
+            Controls.Add(inspectWindow);
+            _inspectHint = new CharacterInspectHint(inspectWindow);
+            Controls.Add(_inspectHint);
             _activeBuffsPanel = new ActiveBuffsPanel(characterState, _currentLocationControl);
             Controls.Add(_activeBuffsPanel);
 
@@ -975,13 +980,19 @@ namespace Client.Main.Scenes
 
             // Handle attack clicks on enemy players (treat as monster)
             if (!IsMouseInputConsumedThisFrame &&
-                MouseHoverObject is PlayerObject targetPlayer &&
-                targetPlayer != _hero &&
-                PvpTargets.IsEnemy(targetPlayer) &&
                 MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
-                MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released) // Fresh press
+                MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released && // Fresh press
+                MouseHoverObject is not (DroppedItemObject or NPCObject) &&
+                WorldHoverSystem.FindPlayer(World.Players, MuGame.Instance.MouseRay, World) is { } targetPlayer)
             {
-                if (Hero != null &&
+                if (!PvpTargets.IsEnemy(targetPlayer))
+                {
+                    // Anybody else: offer the details of this character.
+                    _inspectHint?.Offer(targetPlayer.Name, MuGame.Instance.UiMouseState.Position);
+                    if (!MuHelperState.IsRunning)
+                        SetMouseInputConsumed();
+                }
+                else if (Hero != null &&
                     !Hero.IsDead &&
                     !targetPlayer.IsDead &&
                     targetPlayer.World == World)

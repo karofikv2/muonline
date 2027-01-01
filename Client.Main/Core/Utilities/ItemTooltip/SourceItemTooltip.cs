@@ -36,6 +36,8 @@ public sealed class ItemTooltipContext
     public bool NpcRepairShop;
     /// <summary>Overrides MuGame.Network's character (tests).</summary>
     public global::Client.Main.Core.Client.CharacterState Character;
+    /// <summary>Worn items by slot of another character whose item is shown; null for the own ones.</summary>
+    public IReadOnlyDictionary<byte, byte[]> WornItems;
 }
 
 public readonly record struct SourceTooltipLine(string Text, int TextColor, bool Bold);
@@ -153,7 +155,7 @@ public sealed partial class SourceItemTooltip
         var ip = CreateSourceItem(item);
         if (ip == null) return result;
         ip.PetInfo = Context.PetInfo;
-        _equipment = BuildEquipment(state);
+        _equipment = BuildEquipment(state, Context.WornItems);
 
         bool sell = Context.Type == ItemTooltipType.NpcShop;
         int inventype = (int)Context.Type;
@@ -179,12 +181,12 @@ public sealed partial class SourceItemTooltip
         return result;
     }
 
-    private static List<SourceItem> BuildEquipment(global::Client.Main.Core.Client.CharacterState state)
+    private static List<SourceItem> BuildEquipment(global::Client.Main.Core.Client.CharacterState state, IReadOnlyDictionary<byte, byte[]> worn)
     {
         var list = new List<SourceItem>();
-        if (state == null) return list;
+        if (state == null && worn == null) return list;
         IReadOnlyDictionary<byte, byte[]> items;
-        try { items = state.GetInventoryItems(); } catch { return list; }
+        try { items = worn ?? state.GetInventoryItems(); } catch { return list; }
         for (byte slot = 0; slot < 12; slot++)
         {
             SourceItem ip = null;

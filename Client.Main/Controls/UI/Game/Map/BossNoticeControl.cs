@@ -30,6 +30,9 @@ namespace Client.Main.Controls.UI.Game.Map
         /// <summary>One table of the ranking, sent when the ranking window asks for it.</summary>
         public static readonly ServerNoticeList Ranking = new("#RANK#", TimeSpan.FromMinutes(10));
 
+        /// <summary>Level, stats and equipment of one character, sent when the details window asks for them.</summary>
+        public static readonly ServerNoticeList Info = new("#INFO#", TimeSpan.FromMinutes(10));
+
         private readonly string _prefix;
         private readonly TimeSpan _lifetime;
         private string[] _pending = Array.Empty<string>();
@@ -49,7 +52,7 @@ namespace Client.Main.Controls.UI.Game.Map
         public string[] Lines => DateTime.UtcNow - _received < _lifetime ? _lines : Array.Empty<string>();
 
         /// <summary>Takes the message if it belongs to one of the lists.</summary>
-        public static bool TryHandle(string message) => Bosses.TryTake(message) || Quests.TryTake(message) || Events.TryTake(message) || Ranking.TryTake(message);
+        public static bool TryHandle(string message) => Bosses.TryTake(message) || Quests.TryTake(message) || Events.TryTake(message) || Ranking.TryTake(message) || Info.TryTake(message);
 
         private bool TryTake(string message)
         {
