@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Client.Main.Controllers;
 using Client.Main.Controls.UI.Game.Common;
+using Client.Main.Controls.UI.Ornate;
 using Client.Main.Controls.UI.Game.Inventory;
 using Client.Main.Core.Utilities.ItemTooltip;
 using Client.Main.Models;
