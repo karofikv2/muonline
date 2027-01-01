@@ -21,6 +21,8 @@ namespace MuAndroid
     {
         private const string Tag = "MuUpdate";
         private const string PackageFolder = "app-update";
+        private const string SettingsName = "app-update";
+        private const string UseSystemInstaller = "system-installer";
         private const long PendingMs = 3 * 60 * 1000;
 
         private static AppUpdater _current;
@@ -32,6 +34,7 @@ namespace MuAndroid
         private readonly long _versionCode;
         private int _declined;
         private AppUpdate _update;
+        private string _package;
         private bool _busy;
         private AlertDialog _progress;
 
@@ -59,7 +62,9 @@ namespace MuAndroid
             }
         }
 
-        private string Folder => Path.Combine(_activity.CacheDir!.AbsolutePath, PackageFolder);
+        private string Folder => FolderOf(_activity);
+
+        internal static string FolderOf(Context context) => Path.Combine(context.CacheDir!.AbsolutePath, PackageFolder);
 
         private async Task WatchAsync()
         {
@@ -245,6 +250,14 @@ namespace MuAndroid
 
                 _progress?.GetButton((int)DialogButtonType.Negative)!.Enabled = false;
                 _progress?.SetMessage("Đang cài, chờ khoảng nửa phút. Máy hỏi thì bấm Cập nhật. Cài xong game tự đóng, lúc đó hãy mở lại.");
+                _package = path;
+                if (PrefersSystemInstaller)
+                {
+                    CloseProgress();
+                    OpenSystemInstaller();
+                    return;
+                }
+
                 await Task.Run(() => Install(path));
             }
             catch (System.OperationCanceledException) when (cancel.IsCancellationRequested)
@@ -275,7 +288,7 @@ namespace MuAndroid
                 if (_update is { } update)
                 {
                     // The package is still there, so this goes straight to the installation.
-                    dialog.SetPositiveButton("Thử lại", (_, _) => Guard(() => Begin(update)));
+                    dialog.SetPositiveButton("Cài tiếp", (_, _) => Guard(() => Begin(update)));
                     dialog.SetNegativeButton("Để sau", (_, _) => Later(update));
                 }
                 else
@@ -285,6 +298,30 @@ namespace MuAndroid
 
                 dialog.Show();
             }));
+
+        private ISharedPreferences Preferences => _activity.GetSharedPreferences(SettingsName, FileCreationMode.Private)!;
+
+        /// <summary>
+        /// Some phones cancel an installation which an app runs by itself. Once that has happened, the package is handed
+        /// to the installer of the phone instead, the same one that opens for a downloaded file.
+        /// </summary>
+        private bool PrefersSystemInstaller => Preferences.GetBoolean(UseSystemInstaller, false);
+
+        private void OpenSystemInstaller()
+        {
+            var view = new Intent(Intent.ActionView);
+            view.SetDataAndType(AppUpdateProvider.UriFor(_activity, _package), AppUpdateProvider.PackageType);
+            view.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.NewTask);
+            _activity.StartActivity(view);
+            Report("system installer opened");
+
+            // Seen only by somebody who comes back without installing.
+            var update = _update;
+            NewDialog("Cài bản mới", "Bấm Cập nhật trong bảng cài đặt của máy. Cài xong thì mở lại game.")
+                .SetPositiveButton("Mở lại bảng cài", (_, _) => Guard(OpenSystemInstaller))!
+                .SetNegativeButton("Để sau", (_, _) => Later(update))!
+                .Show();
+        }
 
         /// <summary>Tells the server why an installation failed, which only Android knows.</summary>
         private void Report(string text)
@@ -341,11 +378,13 @@ namespace MuAndroid
                     break;
                 case PackageInstallStatus.Success:
                     break;
-                case PackageInstallStatus.FailureAborted:
-                    _current?.Fail($"Bước cài bị hủy. Bấm Thử lại, máy hỏi thì bấm Cập nhật. ({message})");
-                    break;
                 default:
-                    _current?.Fail($"Android không cho cài: {message}");
+                    if (_current is { } updater)
+                    {
+                        updater.Preferences.Edit()!.PutBoolean(UseSystemInstaller, true)!.Apply();
+                        updater.Fail($"Máy không cho app tự cài. Bấm Cài tiếp để mở bảng cài đặt của máy. ({message})");
+                    }
+
                     break;
             }
         }
@@ -359,5 +398,45 @@ namespace MuAndroid
             if (context != null && intent != null)
                 AppUpdater.Installed(context, intent);
         }
+    }
+
+    /// <summary>Lets the installer of the phone read the downloaded package, and nothing else.</summary>
+    [ContentProvider(new[] { "${applicationId}.appupdate" }, Exported = false, GrantUriPermissions = true)]
+    public sealed class AppUpdateProvider : ContentProvider
+    {
+        public const string PackageType = "application/vnd.android.package-archive";
+
+        public static Android.Net.Uri UriFor(Context context, string path)
+            => new Android.Net.Uri.Builder().Scheme("content")!.Authority(context.PackageName + ".appupdate")!.AppendPath(Path.GetFileName(path))!.Build()!;
+
+        private Java.IO.File Find(Android.Net.Uri uri)
+        {
+            string name = uri?.LastPathSegment;
+            if (string.IsNullOrEmpty(name) || name != Path.GetFileName(name) || !name.EndsWith(".apk", StringComparison.Ordinal))
+                throw new Java.IO.FileNotFoundException();
+            var file = new Java.IO.File(Path.Combine(AppUpdater.FolderOf(Context), name));
+            return file.Exists() ? file : throw new Java.IO.FileNotFoundException();
+        }
+
+        public override bool OnCreate() => true;
+
+        public override string GetType(Android.Net.Uri uri) => PackageType;
+
+        public override ParcelFileDescriptor OpenFile(Android.Net.Uri uri, string mode)
+            => ParcelFileDescriptor.Open(Find(uri), ParcelFileMode.ReadOnly);
+
+        public override Android.Database.ICursor Query(Android.Net.Uri uri, string[] projection, string selection, string[] selectionArgs, string sortOrder)
+        {
+            var file = Find(uri);
+            var cursor = new Android.Database.MatrixCursor(new[] { IOpenableColumns.DisplayName, IOpenableColumns.Size });
+            cursor.AddRow(new Java.Lang.Object[] { file.Name, Java.Lang.Long.ValueOf(file.Length()) });
+            return cursor;
+        }
+
+        public override Android.Net.Uri Insert(Android.Net.Uri uri, ContentValues values) => throw new NotSupportedException();
+
+        public override int Update(Android.Net.Uri uri, ContentValues values, string selection, string[] selectionArgs) => throw new NotSupportedException();
+
+        public override int Delete(Android.Net.Uri uri, string selection, string[] selectionArgs) => throw new NotSupportedException();
     }
 }

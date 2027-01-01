@@ -18,7 +18,7 @@ jobs:
           K=$(openssl ec -in khoa.pem -pubout 2>/dev/null | grep -v -- --- | tr -d '\n')
           echo "namespace MuAndroid; static class Khoa { public const string CongKhai = \"$K\"; }" > Khoa.cs
           dotnet build -t:InstallAndroidDependencies -p:AndroidSdkDirectory=$ANDROID_SDK_ROOT -p:AcceptAndroidSdkLicenses=true
-          for v in 1 2 3; do cp ../MuAndroid/AppUpdater.cs /tmp/goc.cs; [ $v = 2 ] && sed -i "s/PackageInstallUserAction.NotRequired/PackageInstallUserAction.Required/" ../MuAndroid/AppUpdater.cs; dotnet publish -c Release -p:ApplicationVersion=$v -p:AndroidSdkDirectory=$ANDROID_SDK_ROOT -o ra$v 2>&1 | grep -E 'error|warning CA|Elapsed|->' | sort -u; cp ra$v/*-Signed.apk v$v.apk; cp /tmp/goc.cs ../MuAndroid/AppUpdater.cs; done; ls -la *.apk
+          for v in 1 2 3 4; do cp ../MuAndroid/AppUpdater.cs /tmp/goc.cs; [ $v = 2 ] && sed -i "s/PackageInstallUserAction.NotRequired/PackageInstallUserAction.Required/" ../MuAndroid/AppUpdater.cs; dotnet publish -c Release -p:ApplicationVersion=$v -p:AndroidSdkDirectory=$ANDROID_SDK_ROOT -o ra$v 2>&1 | grep -E 'error|warning CA|Elapsed|->' | sort -u; cp ra$v/*-Signed.apk v$v.apk; cp /tmp/goc.cs ../MuAndroid/AppUpdater.cs; done; ls -la *.apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm

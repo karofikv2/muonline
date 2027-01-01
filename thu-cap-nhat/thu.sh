@@ -18,9 +18,11 @@ mo(){ adb shell am start -n $(adb shell cmd package resolve-activity --brief $P 
 phien(){ adb shell dumpsys package installs 2>/dev/null | grep -c 'mCommitted=true\|committed=true' ; }
 mo; sleep 6; bam 'Cập nhật'; sleep 8; chup 7-hoi; chu | grep -o ' text="[^"]\+"'
 adb shell input keyevent 4; sleep 3; chup 8-huy; chu | grep -o ' text="[^"]\+"'
-bam 'Thử lại'; sleep 8; chup 9-hoilai; chu | grep -o ' text="[^"]\+"' | head -5
-adb root; sleep 4; adb shell dumpsys package installs > truoc.txt; adb shell kill -9 $(adb shell pidof $P); sleep 2; mo; sleep 8; adb shell dumpsys package installs > sau.txt; chup 10-molai
-for f in truoc sau; do echo "$f: $(grep -ciE 'mCommitted=true|mCommitted: true|committed=true' $f.txt) phien, $(grep -c "$P" $f.txt) dong"; done; grep -iE 'committed|destroyed' sau.txt | tail -6
-chu | grep -o ' text="[^"]\+"' | head; adb shell am kill-all >/dev/null; adb shell input keyevent 187; sleep 3; chup 11-ganday
-grep -a 'GET' mc.log | grep cai= | tail -5
-adb logcat -d | grep -E 'MuUpdate|AndroidRuntime|FATAL' | tail -40; kill $S; exit 0
+bam 'Cài tiếp'; sleep 6; chup 9-trinhcai; chu | grep -o ' text="[^"]\+"'
+bam 'Update|Install' 20; sleep 2; chup 10-dangcai; cho 3; sleep 3; chup 11-xong; chu | grep -o ' text="[^"]\+"'
+grep -a 'GET' mc.log | grep cai= | tail -5; kill $S; sleep 1
+echo '== lan ba: thang trinh cai cua may'; python3 may-chu.py v4.apk 4 > mc2.log 2>&1 & S=$!; sleep 1
+mo; sleep 7; bam 'Cập nhật'; sleep 6; chup 12-lan3; chu | grep -o ' text="[^"]\+"'
+adb shell input keyevent 4; sleep 2; chup 13-quaylai; chu | grep -o ' text="[^"]\+"'
+bam 'Mở lại bảng cài'; sleep 4; bam 'Update|Install' 20; cho 4; grep -a 'GET' mc2.log | grep cai= | tail -5
+adb logcat -d | grep -E 'MuUpdate|FATAL|AndroidRuntime: (java|android|  *at mu)|MonoDroid' | tail -30; kill $S; exit 0
