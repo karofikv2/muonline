@@ -21,6 +21,7 @@ namespace MuAndroid
     {
         private const string Tag = "MuUpdate";
         private const string PackageFolder = "app-update";
+        private const long PendingMs = 3 * 60 * 1000;
 
         private static AppUpdater _current;
 
@@ -30,6 +31,7 @@ namespace MuAndroid
         private readonly AppUpdateSource _source;
         private readonly long _versionCode;
         private int _declined;
+        private AppUpdate _update;
         private bool _busy;
         private AlertDialog _progress;
 
@@ -68,7 +70,7 @@ namespace MuAndroid
                 try
                 {
                     string host = _host();
-                    if (!string.IsNullOrWhiteSpace(host) && !_busy && _mayAsk())
+                    if (!string.IsNullOrWhiteSpace(host) && !_busy && _mayAsk() && !IsInstalling())
                     {
                         var update = await _source.FindAsync(host, (int)_versionCode, CancellationToken.None).ConfigureAwait(false);
                         pause = TimeSpan.FromMinutes(5);
@@ -109,12 +111,32 @@ namespace MuAndroid
 
                 var installer = _activity.PackageManager!.PackageInstaller;
                 foreach (var session in installer.MySessions)
-                    installer.AbandonSession(session.SessionId);
+                {
+                    // The player may open the game again while Android still checks or asks: never cancel that one.
+                    if (!IsPending(session))
+                        installer.AbandonSession(session.SessionId);
+                }
             }
             catch (Exception ex)
             {
                 Android.Util.Log.Warn(Tag, $"Clean-up: {ex.Message}");
             }
+        }
+
+        /// <summary>An installation which was handed over to Android moments ago and has no result yet.</summary>
+        private static bool IsPending(PackageInstaller.SessionInfo session)
+            => OperatingSystem.IsAndroidVersionAtLeast(30) && session.IsCommitted &&
+               DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - session.CreatedDateMillis < PendingMs;
+
+        private bool IsInstalling()
+        {
+            foreach (var session in _activity.PackageManager!.PackageInstaller.MySessions)
+            {
+                if (IsPending(session))
+                    return true;
+            }
+
+            return false;
         }
 
         private void Guard(Action action)
@@ -196,6 +218,7 @@ namespace MuAndroid
             using var cancel = new CancellationTokenSource();
             try
             {
+                _update = update;
                 Directory.CreateDirectory(Folder);
                 string path = Path.Combine(Folder, $"{update.VersionCode}-{update.Sha256[..12]}.apk");
 
@@ -221,7 +244,7 @@ namespace MuAndroid
                 }, cancel.Token));
 
                 _progress?.GetButton((int)DialogButtonType.Negative)!.Enabled = false;
-                _progress?.SetMessage("Đang cài. Game sẽ tự đóng, anh mở lại là vào bản mới. Nếu máy hỏi thì bấm Cập nhật.");
+                _progress?.SetMessage("Đang cài, chờ khoảng nửa phút. Máy hỏi thì bấm Cập nhật. Cài xong game tự đóng, lúc đó hãy mở lại.");
                 await Task.Run(() => Install(path));
             }
             catch (System.OperationCanceledException) when (cancel.IsCancellationRequested)
@@ -247,8 +270,29 @@ namespace MuAndroid
             => _activity.RunOnUiThread(() => Guard(() =>
             {
                 CloseProgress();
-                NewDialog("Chưa cập nhật được", text).SetPositiveButton("Đóng", (_, _) => _busy = false)!.Show();
+                _busy = true;
+                var dialog = NewDialog("Chưa cập nhật được", text);
+                if (_update is { } update)
+                {
+                    // The package is still there, so this goes straight to the installation.
+                    dialog.SetPositiveButton("Thử lại", (_, _) => Guard(() => Begin(update)));
+                    dialog.SetNegativeButton("Để sau", (_, _) => Later(update));
+                }
+                else
+                {
+                    dialog.SetPositiveButton("Đóng", (_, _) => _busy = false);
+                }
+
+                dialog.Show();
             }));
+
+        /// <summary>Tells the server why an installation failed, which only Android knows.</summary>
+        private void Report(string text)
+        {
+            string host = _host();
+            if (!string.IsNullOrWhiteSpace(host))
+                _ = Task.Run(() => _source.ReportAsync(host, (int)_versionCode, text, CancellationToken.None));
+        }
 
         private void Install(string path)
         {
@@ -281,6 +325,8 @@ namespace MuAndroid
             int status = intent.GetIntExtra(PackageInstaller.ExtraStatus, (int)PackageInstallStatus.Failure);
             string message = intent.GetStringExtra(PackageInstaller.ExtraStatusMessage);
             Android.Util.Log.Info(Tag, $"Install status {status}: {message}");
+            if (status != (int)PackageInstallStatus.PendingUserAction)
+                _current?.Report($"{status} {message}");
             switch ((PackageInstallStatus)status)
             {
                 case PackageInstallStatus.PendingUserAction:
@@ -296,7 +342,7 @@ namespace MuAndroid
                 case PackageInstallStatus.Success:
                     break;
                 case PackageInstallStatus.FailureAborted:
-                    _current?.Fail("Anh chưa đồng ý cài. Lần sau mở game sẽ hỏi lại.");
+                    _current?.Fail($"Bước cài bị hủy. Bấm Thử lại, máy hỏi thì bấm Cập nhật. ({message})");
                     break;
                 default:
                     _current?.Fail($"Android không cho cài: {message}");

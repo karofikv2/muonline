@@ -54,7 +54,7 @@ namespace Client.Main.Core.Utilities
                 {
                     using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
                     limit.CancelAfter(TimeSpan.FromSeconds(8));
-                    using var response = await _http.GetAsync(baseUrl + "/cap-nhat", HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
+                    using var response = await _http.GetAsync($"{baseUrl}/cap-nhat?ma={currentVersionCode}", HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
                     if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength is not (> 0 and < 65536))
                         continue;
                     answer = await response.Content.ReadAsByteArrayAsync(limit.Token).ConfigureAwait(false);
@@ -70,6 +70,27 @@ namespace Client.Main.Core.Utilities
             }
 
             throw new IOException("No update server answered.");
+        }
+
+        /// <summary>Leaves a note in the server's log. Nobody waits for it.</summary>
+        public async Task ReportAsync(string host, int currentVersionCode, string text, CancellationToken cancel)
+        {
+            foreach (int port in Ports)
+            {
+                try
+                {
+                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+                    limit.CancelAfter(TimeSpan.FromSeconds(8));
+                    using var response = await _http.GetAsync(
+                        $"http://{host}:{port}/cap-nhat?ma={currentVersionCode}&cai={Uri.EscapeDataString(text)}", limit.Token).ConfigureAwait(false);
+                    if (response.IsSuccessStatusCode)
+                        return;
+                }
+                catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
+                {
+                    // Only a note.
+                }
+            }
         }
 
         /// <summary>First line: signature. Everything after it: the signed description.</summary>

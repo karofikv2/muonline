@@ -13,7 +13,7 @@ sig=base64.b64encode(ints(der))
 class H(BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
     def do_GET(s):
-        d=sig+b'\n'+j if s.path=='/cap-nhat' else b if s.path=='/app.apk' else None
+        d=sig+b'\n'+j if s.path.startswith('/cap-nhat') else b if s.path=='/app.apk' else None
         code=200; r=s.headers.get('Range')
         if d is None: s.send_response(404); s.send_header('Content-Length','0'); s.end_headers(); return
         if r: n=int(r[6:-1]); d=d[n:]; code=206
