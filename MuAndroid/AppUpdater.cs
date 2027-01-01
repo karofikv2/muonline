@@ -126,7 +126,7 @@ namespace MuAndroid
         /// <summary>An installation which was handed over to Android moments ago and has no result yet.</summary>
         private static bool IsPending(PackageInstaller.SessionInfo session)
             => OperatingSystem.IsAndroidVersionAtLeast(30) && session.IsCommitted &&
-               DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - session.CreatedDateMillis < PendingMs;
+               DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - session.CreatedMillis < PendingMs;
 
         private bool IsInstalling()
         {
