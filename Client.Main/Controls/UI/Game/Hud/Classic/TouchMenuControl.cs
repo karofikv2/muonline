@@ -234,13 +234,13 @@ namespace Client.Main.Controls.UI.Game.Hud
             });
         }
 
-        // Starts a castle siege against the soldiers of the private server (its add-on handles the command).
+        // Joins the castle siege of the guilds (Wednesday and Saturday, 20:00); at other times it starts a practice siege. The add-on of the server decides.
         private void ConfirmCastleSiege()
         {
             Close();
-            RequestDialog.Show("Mở trận công thành ngay bây giờ?\nBạn cùng 5 lính đánh chiếm thành trong 30 phút.",
+            RequestDialog.Show("Trận chính thức: 20:00 thứ Tư và thứ Bảy, bấm trước giờ 10 phút hoặc trong trận để vào.\nLúc khác là trận tập với 5 lính.",
                 () => _ = MuGame.Network?.SendPublicChatMessageAsync("/congthanh"),
-                acceptText: "Đánh", rejectText: "Để sau");
+                acceptText: "Vào", rejectText: "Để sau");
         }
 
         private const int ResetLevel = 400;
