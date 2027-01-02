@@ -82,6 +82,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             (0, 6), // Settings
             (1, 6), // Exit
             (0, 5), // Duel
+            (1, 5), // Reset
         };
 
         /// <summary>The clock button toggles the window with the event times.</summary>
@@ -139,6 +140,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 new MenuEntry("Cài đặt", "Interface/DH/mi_menu_settings.OZP", OpenExitMenu),
                 new MenuEntry("Thoát", "Interface/DH/mi_menu_exit.OZP", ConfirmAndQuit),
                 new MenuEntry(DuelLabel, null, OpenDuelList),
+                new MenuEntry(ResetLabel, null, ConfirmReset),
             };
             _entryTex = new Texture2D[_entries.Length];
             _entryRects = new Rectangle[_entries.Length];
@@ -239,6 +241,28 @@ namespace Client.Main.Controls.UI.Game.Hud
             RequestDialog.Show("Mở trận công thành ngay bây giờ?\nBạn cùng 5 lính đánh chiếm thành trong 30 phút.",
                 () => _ = MuGame.Network?.SendPublicChatMessageAsync("/congthanh"),
                 acceptText: "Đánh", rejectText: "Để sau");
+        }
+
+        private const int ResetLevel = 400;
+
+        // Resets the character (command of the server): level 400 back to 10, all points stay and 500 come on top.
+        // It can not be undone, so the dialog says what happens first.
+        private void ConfirmReset()
+        {
+            Close();
+            var state = MuGame.Network?.GetCharacterState();
+            if (state == null)
+                return;
+
+            if (state.Level < ResetLevel)
+            {
+                RequestDialog.ShowInfo($"Cần cấp {ResetLevel} mới reset được.\n{state.Name} đang cấp {state.Level}.");
+                return;
+            }
+
+            RequestDialog.Show($"Reset {state.Name}?\nCấp {ResetLevel} về cấp 10, giữ điểm, thêm 500 điểm.\nKhông quay lại được.",
+                () => _ = MuGame.Network?.SendPublicChatMessageAsync("/reset"),
+                acceptText: "Reset", rejectText: "Thôi");
         }
 
         private void OpenDuelList()
@@ -573,6 +597,10 @@ namespace Client.Main.Controls.UI.Game.Hud
                     {
                         DrawSwords(sb, pixel, rect, fa);
                     }
+                    else if (_entries[i].Label == ResetLabel)
+                    {
+                        DrawResetArrow(sb, pixel, rect, fa);
+                    }
                     else if (tex != null && !tex.IsDisposed)
                     {
                         sb.Draw(tex, rect, Color.White * fa);
@@ -601,6 +629,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
         private const string PotionsLabel = "Gắn bình";
         private const string DuelLabel = "Thách đấu";
+        private const string ResetLabel = "Reset";
         private const float CaptionFontSize = 12f;
 
         // The icons alone do not explain themselves, so the name stands in the gap below each of them.
@@ -647,6 +676,37 @@ namespace Client.Main.Controls.UI.Game.Hud
                 var blade = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
                 DrawHand(sb, pixel, center, turn, -radius * 0.62f, radius * 0.68f, 3f, bronze);
                 DrawHand(sb, pixel, center - blade * radius * 0.34f, turn + 0.25f, -radius * 0.2f, radius * 0.2f, 3f, bronze);
+            }
+        }
+
+        // A circle that ends in an arrow head for the reset entry, in the same style.
+        private static void DrawResetArrow(SpriteBatch sb, Texture2D pixel, Rectangle rect, float alpha)
+        {
+            var bronze = new Color(196, 164, 106) * alpha;
+            var center = new Vector2(rect.X + rect.Width / 2f, rect.Y + rect.Height / 2f);
+            float radius = rect.Width * 0.42f;
+            DrawDisc(sb, pixel, center, radius, bronze);
+            DrawDisc(sb, pixel, center, radius - 3f, new Color(26, 22, 17) * alpha);
+
+            const int steps = 20;
+            const float from = 0.08f, to = 0.86f;
+            float ring = radius * 0.5f;
+            float length = ring * MathHelper.TwoPi * (to - from) / steps + 1f;
+            for (int i = 0; i < steps; i++)
+            {
+                float turn = from + (to - from) * (i + 0.5f) / steps;
+                DrawHand(sb, pixel, OnRing(turn), turn + 0.25f, -length / 2f, length / 2f, 3f, bronze);
+            }
+
+            // Two strokes running back from the tip.
+            var tip = OnRing(to + 0.03f);
+            DrawHand(sb, pixel, tip, to + 0.03f + 0.62f, 0f, radius * 0.38f, 3f, bronze);
+            DrawHand(sb, pixel, tip, to + 0.03f + 0.88f, 0f, radius * 0.38f, 3f, bronze);
+
+            Vector2 OnRing(float turn)
+            {
+                float angle = turn * MathHelper.TwoPi - MathHelper.PiOver2;
+                return center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * ring;
             }
         }
 
