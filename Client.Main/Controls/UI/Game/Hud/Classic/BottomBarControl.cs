@@ -605,6 +605,10 @@ namespace Client.Main.Controls.UI.Game.Hud
             string s = string.IsNullOrEmpty(overrideText) ? $"{cur} / {max}" : overrideText;
             float sc = BottomBarLayout.SideBarTextFont / 25f;
 
+            // Numbers of six digits do not fit twice: then only the current value.
+            if (string.IsNullOrEmpty(overrideText) && font.MeasureString(s).X * sc > bar.Width * 0.72f)
+                s = cur.ToString();
+
             // Centraliza pela CAIXA DE TINTA dos dígitos. ATENÇÃO: Cropping/BoundsInTexture
             // já estão em pixels DA TEXTURA da fonte; ao desenhar com escala `sc` a tinta
             // também escala — por isso inkTop e inkH entram AMBOS multiplicados por sc

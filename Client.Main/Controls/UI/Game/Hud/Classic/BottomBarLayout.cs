@@ -63,8 +63,8 @@ namespace Client.Main.Controls.UI.Game.Hud
         public static float SideBarTextLeftX = -12f;
         public static float SideBarTextRightX = 12f;
         public static float SideBarTextShadow = 1f;
-        public static string SideBarTextLeftOverride = "69 / 69";
-        public static string SideBarTextRightOverride = "24 / 24";
+        public static string SideBarTextLeftOverride = "";
+        public static string SideBarTextRightOverride = "";
 
         public static bool SideBarFadeEnabled = true;
         public static bool FadeSnapToTrough = true;

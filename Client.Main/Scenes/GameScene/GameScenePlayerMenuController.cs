@@ -153,7 +153,7 @@ namespace Client.Main.Scenes
             bool ctrlDown = keyboardState.IsKeyDown(Keys.LeftControl) || keyboardState.IsKeyDown(Keys.RightControl);
             bool menuOpen = _playerContextMenu?.Visible == true;
             bool playerValid = hoveredPlayer != null && hoveredPlayer != _scene.Hero && hoveredPlayer.World == _scene.World;
-            bool shouldShow = playerValid && !ctrlDown && !menuOpen && _playerMenuHintCooldown <= 0;
+            bool shouldShow = !System.OperatingSystem.IsAndroid() && playerValid && !ctrlDown && !menuOpen && _playerMenuHintCooldown <= 0;
 
             if (!playerValid)
             {

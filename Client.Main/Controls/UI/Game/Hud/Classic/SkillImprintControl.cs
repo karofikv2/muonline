@@ -69,6 +69,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         // Editing (drag/remove/reset/tab changes) updates these copies only. Cancel/Close
         // discards the draft and reloads the current hotbar state.
         private readonly ushort?[][] _draftSets = { new ushort?[4], new ushort?[7] };
+        private ushort? _draftAttack;      // skill on the large attack button, shared by both sets
         private int _draftActiveSet = 1;   // Set that becomes active after saving.
         private bool _wasVisible;          // Detects opening the screen to load the draft.
 
@@ -343,6 +344,7 @@ namespace Client.Main.Controls.UI.Game.Hud
                 for (int i = 0; i < n; i++)
                     _draftSets[set][i] = _hud?.GetSetSkillAt(set, i)?.SkillId;
             }
+            _draftAttack = _hud?.MainAttackSkill?.SkillId;
             _draftActiveSet = _hud?.ActiveSet ?? 1;
             _set2Selected = _draftActiveSet == 1;
         }
@@ -364,6 +366,8 @@ namespace Client.Main.Controls.UI.Game.Hud
                     if (entry != null) _hud.SetSetSkillAt(set, i, entry);
                 }
             }
+            _hud.SetHotbarSkillAt(ModernBottomHud.MainAttackIndex,
+                _draftAttack is { } attack ? _state?.GetSkills()?.FirstOrDefault(s => s.SkillId == attack) : null);
             _hud.ActivateSet(_draftActiveSet);
         }
 
@@ -433,6 +437,8 @@ namespace Client.Main.Controls.UI.Game.Hud
                     var slots = _set2Selected ? _bottomRects : _set1Rects;
                     for (int i = 0; i < slots.Count; i++)
                         if (slots[i].Contains(p)) { DraftSet(set, i, _dragSkillId); break; }
+                    if (ImprintLayout.AttackBtnEnabled && _attackBtnRect.Contains(p))
+                        _draftAttack = _dragSkillId;
                 }
                 _dragSkill = false;
                 Scene?.SetMouseInputConsumed();
@@ -515,6 +521,17 @@ namespace Client.Main.Controls.UI.Game.Hud
                 }
             }
 
+            // The large attack button works like the other slots: a tap puts the selected skill on it or takes it off.
+            if (ImprintLayout.AttackBtnEnabled && _attackBtnRect.Contains(p))
+            {
+                if (_draftAttack.HasValue)
+                    _draftAttack = null;
+                else if (_selectedSkillId != 0 && _state?.GetSkills()?.Any(s => s.SkillId == _selectedSkillId) == true)
+                    _draftAttack = _selectedSkillId;
+                Scene?.SetMouseInputConsumed();
+                return;
+            }
+
             // Clique num slot da grade: seleciona a skill (Skill Info mostra ela).
             foreach (var hit in _gridHits)
                 if (hit.Rect.Contains(p)) { _selectedSkillId = hit.SkillId; Scene?.SetMouseInputConsumed(); return; }
@@ -595,7 +612,12 @@ namespace Client.Main.Controls.UI.Game.Hud
                 // (attack_icon) por cima, centralizada. Antes só desenhava o disco = slot cinza.
                 var r = _attackBtnRect;
                 if (Tex(_texAttackRing)) sb.Draw(_texAttackRing, r, Color.White);
-                if (Tex(_texAttackIcon))
+                var attackCut = _draftAttack is { } attackId ? SkillIconRenderer.GetCircleIconTexture(attackId, disabled: !SkillManager.MeetsDemandConditions(attackId)) : null;
+                if (attackCut != null)
+                {
+                    sb.Draw(attackCut, ShrinkToSquare(r, 0.72f), Color.White);
+                }
+                else if (Tex(_texAttackIcon))
                 {
                     var mid = new Vector2(r.X + r.Width / 2f, r.Y + r.Height / 2f);
                     int iw = (int)(r.Width * 84f / 142f);

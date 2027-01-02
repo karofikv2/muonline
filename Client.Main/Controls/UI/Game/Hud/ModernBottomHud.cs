@@ -117,6 +117,13 @@ namespace Client.Main.Controls.UI.Game.Hud
         public int ActiveSet => _activeSet;
         public int VisibleSkillCount => SetSlotCounts[Math.Clamp(_activeSet, 0, SetSlotCounts.Length - 1)];
         public IReadOnlyList<SkillEntryState?> HotbarSkills => _hotbarSkills;
+
+        /// <summary>Hotbar slot of the skill on the large attack button of the touch controls (key 0).</summary>
+        public const int MainAttackIndex = SlotCount - PotionSlotCount - 1;
+
+        /// <summary>The skill on the large attack button, or null for the normal attack.</summary>
+        public SkillEntryState? MainAttackSkill => _hotbarSkills[MainAttackIndex];
+
         public bool IsModernRenderer => UiThemeManager.CurrentId == UiThemeId.Modern;
 
         public ModernBottomHud(CharacterState state, SkillSelectionPanel skillPanel)
@@ -450,18 +457,23 @@ namespace Client.Main.Controls.UI.Game.Hud
                 targetSlot = 3;
 
             _slotSkills[targetSlot] = skill;
+            if (targetSlot - PotionSlotCount < _imprintSets[_activeSet].Length)
+                _imprintSets[_activeSet][targetSlot - PotionSlotCount] = skill.SkillId;
             _activeSkillSlot = targetSlot;
             _pendingAssignSlot = -1;
             SyncHotbarSkills();
             PersistQuickSlots();
         }
 
+        private string SlotLabel(int slot)
+            => !IsModernRenderer && slot == PotionSlotCount + MainAttackIndex ? "nút đánh" : SlotKeyLabels[slot];
+
         /// <summary>Key label of the skill slot holding <paramref name="skillId"/>, or null.</summary>
         private string? HotbarKeyOf(ushort skillId)
         {
             for (int i = PotionSlotCount; i < _slotSkills.Length; i++)
                 if (_slotSkills[i]?.SkillId == skillId)
-                    return SlotKeyLabels[i];
+                    return SlotLabel(i);
             return null;
         }
 
@@ -476,7 +488,7 @@ namespace Client.Main.Controls.UI.Game.Hud
 
             _pendingAssignSlot = PotionSlotCount + hotbarIndex;
             _skillPanel.Interactive = true;
-            _skillPanel.TargetSlotLabel = SlotKeyLabels[_pendingAssignSlot];
+            _skillPanel.TargetSlotLabel = SlotLabel(_pendingAssignSlot);
             _skillPanel.Open(_state);
             _skillPanel.BringToFront();
             if (Scene != null)
@@ -489,6 +501,7 @@ namespace Client.Main.Controls.UI.Game.Hud
         public void ResetActiveSkillSet()
         {
             ClearSet(_activeSet);
+            _slotSkills[PotionSlotCount + MainAttackIndex] = null;
             ActivateSet(_activeSet);
             _pendingAssignSlot = -1;
         }
@@ -585,6 +598,9 @@ namespace Client.Main.Controls.UI.Game.Hud
             _activeSet = set;
             for (int i = 0; i < _hotbarSkills.Length; i++)
             {
+                if (i == MainAttackIndex)
+                    continue; // belongs to both sets
+
                 SkillEntryState? skill = i < _imprintSets[set].Length ? GetSetSkillAt(set, i) : null;
                 _slotSkills[PotionSlotCount + i] = skill;
             }

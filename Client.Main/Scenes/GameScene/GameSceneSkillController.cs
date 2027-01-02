@@ -45,6 +45,7 @@ namespace Client.Main.Scenes
         private bool _pendingSkillHasLocation;
         private uint _pendingSkillRange;
         private bool _pendingSkillIsArea;
+        private bool _pendingSkillFromTouch; // from the attack button, not the selected skill
         private bool _pendingSkillTargetIsPlayer;
         private readonly Dictionary<ushort, double> _nextSkillAllowedMs = new();
         private byte _nextAreaSkillAnimationCounter;
@@ -577,6 +578,7 @@ namespace Client.Main.Scenes
                 return;
 
             _pendingSkill = skill;
+            _pendingSkillFromTouch = false;
             _pendingSkillTargetId = target.NetworkId;
             _pendingSkillRange = allowedRange;
             _pendingSkillIsArea = isAreaSkill;
@@ -613,7 +615,8 @@ namespace Client.Main.Scenes
                 return;
             }
 
-            if (_hud.SelectedSkill == null || _hud.SelectedSkill.SkillId != _pendingSkill.SkillId)
+            if (!_pendingSkillFromTouch &&
+                (_hud.SelectedSkill == null || _hud.SelectedSkill.SkillId != _pendingSkill.SkillId))
             {
                 ClearPendingSkill();
                 return;
@@ -699,6 +702,7 @@ namespace Client.Main.Scenes
         private void ClearPendingSkill()
         {
             _pendingSkill = null;
+            _pendingSkillFromTouch = false;
             _pendingSkillTargetId = 0;
             _pendingSkillTargetLocation = Vector2.Zero;
             _pendingSkillHasLocation = false;
@@ -751,7 +755,8 @@ namespace Client.Main.Scenes
         /// Target skills use the nearest enemy, area skills use that enemy's position,
         /// and self skills target the player's own character.
         /// </summary>
-        internal bool CastSkillFromHotbar(Core.Client.SkillEntryState skill, WalkerObject target)
+        /// <param name="approach">Walk to a target which is out of reach and cast there, like the normal attack.</param>
+        internal bool CastSkillFromHotbar(Core.Client.SkillEntryState skill, WalkerObject target, bool approach = false)
         {
             var hero = _scene.Hero;
             if (skill == null || hero == null || hero.IsDead)
@@ -763,6 +768,17 @@ namespace Client.Main.Scenes
             if (SkillDatabase.IsSelfSkill(skill.SkillId) || skill.SkillId == SoulBarrierSkillId ||
                 IsElfSupportSkill(skill.SkillId))
                 return UseSelfSkill(skill, hero);
+
+            uint range = SkillDatabase.GetSkillRange(skill.SkillId);
+            if (range == 0 && approach)
+                range = (uint)Math.Max(1, Math.Ceiling(hero.GetAttackRangeTiles()));
+            if (approach && target != null && !IsInSkillRange(target.Location, range) &&
+                skill.SkillId is not (HellFireSkillId or InfernoSkillId or EvilSpiritSkillId or TeleportSkillId))
+            {
+                QueueSkillCast(skill, target, range, IsAreaSkill(skill.SkillId));
+                _pendingSkillFromTouch = true;
+                return true;
+            }
 
             if (SkillDatabase.IsAreaSkill(skill.SkillId))
             {
@@ -1087,6 +1103,16 @@ namespace Client.Main.Scenes
             _pendingSkillTargetIsPlayer = false;
 
             MoveHeroTowardsTarget(targetLocation, force: true);
+        }
+
+        /// <summary>Whether mana, AG and the requirements of the skill are met.</summary>
+        internal bool CanAfford(Core.Client.SkillEntryState skill)
+        {
+            var state = MuGame.Network?.GetCharacterState();
+            return skill != null && state != null &&
+                   state.CurrentMana >= SkillDatabase.GetSkillManaCost(skill.SkillId) &&
+                   state.CurrentAbility >= SkillDatabase.GetSkillAGCost(skill.SkillId) &&
+                   Core.Client.SkillManager.GetUnmetDemand(state, skill.SkillId, out _) == Core.Client.SkillManager.SkillDemand.None;
         }
 
         private bool TryBeginSkillCast(Core.Client.SkillEntryState skill, PlayerObject hero)

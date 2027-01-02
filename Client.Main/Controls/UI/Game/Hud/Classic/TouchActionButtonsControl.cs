@@ -96,6 +96,13 @@ namespace Client.Main.Controls.UI.Game.Hud
         private bool _attackPressed;
         private int _pressedSkill = -1;
 
+        // Keeping a finger on a button opens the skill picker for it.
+        private const double HoldSeconds = 0.7;
+        private const int AttackHold = -2;
+        private const int NoHold = -1;
+        private int _holdButton = NoHold;
+        private double _holdTime;
+
         /// <summary>
         /// Alpha global do cluster (0..1), animado pelo TouchMenuControl pra fazer o
         /// crossfade suave quando o menu/painel abre. Abaixo de ~0.95 o input é ignorado
@@ -196,6 +203,7 @@ namespace Client.Main.Controls.UI.Game.Hud
             {
                 _attackPressed = false;
                 _pressedSkill = -1;
+                _holdButton = NoHold;
                 return;
             }
 
@@ -217,6 +225,9 @@ namespace Client.Main.Controls.UI.Game.Hud
                 if (_skillRects[i].Contains(p)) { hitSkill = i; break; }
             }
             if (down && hitSkill >= 0) _pressedSkill = hitSkill;
+
+            if (UpdateHold(gs, gameTime, down, justPressed, hitSkill >= 0 ? hitSkill : _attackPressed ? AttackHold : NoHold))
+                return;
 
             if (justPressed && hitSkill >= 0)
             {
@@ -248,9 +259,41 @@ namespace Client.Main.Controls.UI.Game.Hud
             }
         }
 
+        private bool UpdateHold(GameScene gs, GameTime gameTime, bool down, bool justPressed, int button)
+        {
+            if (justPressed)
+            {
+                _holdButton = button;
+                _holdTime = 0;
+                return false;
+            }
+
+            if (!down || button != _holdButton)
+                _holdButton = NoHold;
+            if (_holdButton == NoHold)
+                return false;
+
+            _holdTime += gameTime.ElapsedGameTime.TotalSeconds;
+            if (_holdTime < HoldSeconds)
+                return false;
+
+            _holdButton = NoHold;
+            Scene.SetMouseInputConsumed();
+            gs.ModernHud?.BeginSkillAssignment(button == AttackHold ? ModernBottomHud.MainAttackIndex : button);
+            return true;
+        }
+
         private void DoAttack(GameScene gs)
         {
-            switch (FindTarget(gs))
+            // Without enough mana or AG the button still does the normal attack.
+            var target = FindTarget(gs);
+            if (gs.ModernHud?.MainAttackSkill is { } skill && gs.SkillController?.CanAfford(skill) == true)
+            {
+                gs.SkillController.CastSkillFromHotbar(skill, target, approach: true);
+                return;
+            }
+
+            switch (target)
             {
                 case PlayerObject player:
                     gs.Hero.Attack(player);
@@ -408,7 +451,12 @@ namespace Client.Main.Controls.UI.Game.Hud
                 }
                 // Emblema btn_AttackChange (84x94 no aro 142x133, o mesmo do settings):
                 // o mi_attack do DH é escuro e some sobre o interior assado do Attack.png.
-                if (Tex(_texAttackIcon))
+                if (gs.ModernHud?.MainAttackSkill is { } mainSkill && DrawSkillIcon(sb, ScaledRect(rect, 0.72f), mainSkill, a))
+                {
+                    if (Tex(_texHoleGlow))
+                        sb.Draw(_texHoleGlow, ScaledRect(rect, 0.66f), Color.White * a);
+                }
+                else if (Tex(_texAttackIcon))
                 {
                     var mid2 = Mid(rect);
                     // Espada reduzida 15% (estava grande demais): fator 0.85 sobre a

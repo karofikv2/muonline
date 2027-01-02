@@ -20,6 +20,7 @@ namespace Client.Main.Controls
         // --- Fields ---
 
         private CursorObject _cursor;
+        private bool _tappedPlayer;
         private float _cursorNextMoveTime;
         private int _previousScrollValue;
         private float _targetCameraDistance;
@@ -121,7 +122,8 @@ namespace Client.Main.Controls
             bool helperRunning = Core.Client.MuHelperState.IsRunning;
 
             // Handle click‐to‐move with a simple cooldown
-            if (!Scene.IsMouseInputConsumedThisFrame && // check if UI already handled the click
+            if (!_tappedPlayer && // else the finger still rests on a character
+                !Scene.IsMouseInputConsumedThisFrame && // check if UI already handled the click
                 (Scene.MouseControl == this || Scene.MouseControl == World) && // ensure this world or its base is the target
                 MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
                 _cursorNextMoveTime <= 0f)
@@ -141,6 +143,19 @@ namespace Client.Main.Controls
                     _cursorNextMoveTime = 250f;
                     return;
                 }
+
+                // A new tap on a character attacks or shows it and is no order to walk there. While the MU Helper
+                // fights, the tap does both: in a crowd of characters it may also say where to go.
+                if (hoveredMonster == null &&
+                    MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released &&
+                    (Scene as Client.Main.Scenes.GameScene)?.TryTapPlayer() == true &&
+                    !helperRunning)
+                {
+                    _tappedPlayer = true;
+                    (Scene as Client.Main.Scenes.BaseScene)?.SetMouseInputConsumed();
+                    return;
+                }
+
                 if (Walker is PlayerObject player && !helperRunning)
                 {
                     MonsterObject monster = hoveredMonster ?? FindMonsterAtTile(MouseTileX, MouseTileY);
@@ -197,6 +212,7 @@ namespace Client.Main.Controls
 
             if (MuGame.Instance.Mouse.LeftButton == ButtonState.Released)
             {
+                _tappedPlayer = false;
                 _lastMoveTargetX = -1;
                 _lastMoveTargetY = -1;
             }

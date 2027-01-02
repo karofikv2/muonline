@@ -978,30 +978,6 @@ namespace Client.Main.Scenes
                 }
             }
 
-            // Handle attack clicks on enemy players (treat as monster)
-            if (!IsMouseInputConsumedThisFrame &&
-                MuGame.Instance.Mouse.LeftButton == ButtonState.Pressed &&
-                MuGame.Instance.PrevMouseState.LeftButton == ButtonState.Released && // Fresh press
-                MouseHoverObject is not (DroppedItemObject or NPCObject) &&
-                WorldHoverSystem.FindPlayer(World.Players, MuGame.Instance.MouseRay, World) is { } targetPlayer)
-            {
-                if (!PvpTargets.IsEnemy(targetPlayer))
-                {
-                    // Anybody else: offer the details of this character.
-                    _inspectHint?.Offer(targetPlayer.Name, MuGame.Instance.UiMouseState.Position);
-                    if (!MuHelperState.IsRunning)
-                        SetMouseInputConsumed();
-                }
-                else if (Hero != null &&
-                    !Hero.IsDead &&
-                    !targetPlayer.IsDead &&
-                    targetPlayer.World == World)
-                {
-                    Hero.Attack(targetPlayer);
-                    SetMouseInputConsumed();
-                }
-            }
-
             UpdatePassProfiler.AddGameAttackInput(attackInputStarted);
 
             // Handle skill usage with right-click. These paths are measured independently so
@@ -1032,6 +1008,28 @@ namespace Client.Main.Scenes
                 UpdateFpsLabel();
             }
             UpdatePassProfiler.AddGameHousekeeping(housekeepingStarted);
+        }
+
+        /// <summary>
+        /// Handles a tap on another character: attacks an enemy, offers the details of anybody else.
+        /// Called by the world, which would otherwise take the tap as an order to walk there.
+        /// </summary>
+        internal bool TryTapPlayer()
+        {
+            if (Hero == null || Hero.IsDead || World is not WalkableWorldControl world ||
+                MouseHoverObject is DroppedItemObject or NPCObject ||
+                WorldHoverSystem.FindPlayer(world.Players, MuGame.Instance.MouseRay, world) is not { } target)
+            {
+                return false;
+            }
+
+            bool enemy = PvpTargets.IsEnemy(target);
+            bool safe = world.Terrain.RequestTerrainFlag((int)Hero.Location.X, (int)Hero.Location.Y).HasFlag(Client.Data.ATT.TWFlags.SafeZone);
+            if (!enemy || safe || PvpTargets.ForceAttack)
+                _inspectHint?.Offer(target.Name, MuGame.Instance.UiMouseState.Position);
+            if (enemy && !safe)
+                Hero.Attack(target);
+            return true;
         }
 
         internal void ScheduleMapNameUpdateNextFrame(string actionName)
